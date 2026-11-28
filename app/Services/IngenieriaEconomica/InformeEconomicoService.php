@@ -75,6 +75,7 @@ class InformeEconomicoService
         }
         $snapshot['folio'] = (string) Str::uuid();
         $snapshot['fecha_emision'] = now()->toIso8601String();
+        $snapshot['numero_version'] = $p->informesEconomicos()->count() + 1;
         $pdf = $this->pdf($snapshot);
         $ruta = 'informes/'.$snapshot['folio'].'.pdf';
         $this->archivos->disco()->put($ruta,$pdf);
@@ -97,7 +98,16 @@ class InformeEconomicoService
         $dompdf = $pdf->getDomPDF();
         $canvas = $dompdf->getCanvas();
         $font = $dompdf->getFontMetrics()->getFont('DejaVu Sans');
-        $canvas->page_text(440,765,'Página {PAGE_NUM} de {PAGE_COUNT}',$font,8,[0.21,0.29,0.35]);
+        $color = [0.25, 0.35, 0.42];
+        $canvas->page_script(static function ($pagina, $total, $paginaPdf) use ($font, $color, $informe): void {
+            if ($pagina > 1) {
+                $paginaPdf->text(47, 28, 'ASAGUA · Ingeniería Económica', $font, 8, $color);
+                $paginaPdf->line(47, 42, 565, 42, $color, 0.5);
+            }
+            $paginaPdf->line(47, 748, 565, 748, $color, 0.5);
+            $paginaPdf->text(47, 757, 'Folio '.$informe['folio'], $font, 7, $color);
+            $paginaPdf->text(465, 757, "Página {$pagina} de {$total}", $font, 8, $color);
+        });
 
         return $pdf->output();
     }
