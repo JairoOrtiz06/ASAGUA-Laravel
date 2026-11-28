@@ -119,6 +119,15 @@ class ExpedienteDocumentalTest extends TestCase
         $this->assertSame($version->sha256,hash('sha256',$pdf));
         $url = route(self::R.'informes.download',[$p,$version]);
         $this->assertSame($pdf,$this->get($url)->assertDownload()->streamedContent());
+        $this->assertSame(1, $version->instantanea['numero_version']);
+        $this->post(route(self::R.'informes.store', $p), $d + ['firma' => $preview->viewData('firma')])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $nuevaVersion = InformeEconomico::query()->latest('id')->firstOrFail();
+        $this->assertSame(2, $nuevaVersion->instantanea['numero_version']);
+        $this->assertSame($version->evaluacion_id, $nuevaVersion->evaluacion_id);
+        $this->assertNotSame($version->folio, $nuevaVersion->folio);
+        $this->assertSame($pdf, $this->get($url)->assertDownload()->streamedContent());
+
         $instantanea = $version->instantanea;
         $instantaneaEvaluacion = $evaluacion->fresh()->instantanea;
         $p->update(['horizonte_anios' => 101]);
@@ -147,6 +156,61 @@ class ExpedienteDocumentalTest extends TestCase
         $this->assertSame($instantanea,$version->fresh()->instantanea);
         $this->assertSame($pdf,$this->get($url)->assertOk()->streamedContent());
         $this->actingAs($otro)->get($url)->assertForbidden();
+    }
+
+    public function test_pdf_con_tres_alternativas_distingue_el_mayor_van_del_menor_costo(): void
+    {
+        Storage::fake('ingenieria_privada');
+        [$proyecto, $usuario, $escenario, $base, $concepto] = $this->proyecto();
+        $nombreLargo = 'Intervención integral con mantenimiento programado, seguimiento técnico y beneficios operativos';
+        $base->update(['viabilidad_tecnica' => 'viable']);
+        $concepto->update(['monto' => '20', 'periodicidad' => 'anual']);
+        $ids = [$base->id];
+
+        foreach ([[$nombreLargo, '100', '300'], ['Intervención complementaria', '80', '40']] as [$nombre, $costo, $beneficio]) {
+            $alternativa = $proyecto->alternativas()->create([
+                'nombre' => $nombre,
+                'estado_implementacion' => 'no_implementada',
+                'viabilidad_tecnica' => 'viable',
+            ]);
+            $ids[] = $alternativa->id;
+            foreach ([['costo_operativo', 'desembolso_real', $costo], ['ahorro', 'ahorro_estimado', $beneficio]] as [$tipo, $naturaleza, $monto]) {
+                $movimiento = $proyecto->conceptos()->make([
+                    'nombre' => $tipo, 'tipo_concepto' => $tipo, 'naturaleza_economica' => $naturaleza,
+                    'monto' => $monto, 'moneda' => 'USD', 'periodicidad' => 'anual', 'momento_pago' => 'fin',
+                    'clasificacion_decision' => 'diferencial', 'estado_dato' => 'estimado',
+                    'observaciones' => 'Supuesto de valoración registrado para verificar la presentación del informe.',
+                ]);
+                $movimiento->alternativa()->associate($alternativa);
+                $movimiento->save();
+            }
+        }
+
+        $resultado = app(EvaluacionService::class)->preparar($proyecto, $escenario, [
+            'periodicidad' => 'anual', 'moneda' => 'USD', 'perspectiva' => 'economica',
+            'alternativas' => $ids, 'equivalencia' => false,
+        ]);
+        $evaluacion = $proyecto->evaluaciones()->make([
+            'moneda' => 'USD', 'perspectiva' => 'economica', 'version_motor' => $resultado['version'],
+            'instantanea' => $resultado,
+        ]);
+        $evaluacion->escenario()->associate($escenario);
+        $evaluacion->usuario()->associate($usuario);
+        $evaluacion->save();
+
+        $datos = ['evaluacion_id' => $evaluacion->id, 'estado' => 'preliminar'];
+        $previa = $this->actingAs($usuario)->post(route(self::R.'informes.preview', $proyecto), $datos)->assertOk();
+        $this->post(route(self::R.'informes.store', $proyecto), $datos + ['firma' => $previa->viewData('firma')])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $version = $proyecto->informesEconomicos()->sole();
+        $html = view('ingenieria-economica.documental.pdf', ['informe' => $version->instantanea])->render();
+        $this->assertStringContainsString('Mayor VAN · '.$nombreLargo, $html);
+        $this->assertStringContainsString($base->nombre.' registra el menor VPC', $html);
+        $this->assertStringContainsString('Decisión condicionada', $html);
+        $this->assertStringContainsString('barra negativa', $html);
+        $this->assertSame($resultado, $evaluacion->fresh()->instantanea);
+        $this->assertStringStartsWith('%PDF-', $this->get(route(self::R.'informes.download', [$proyecto, $version]))
+            ->assertDownload()->streamedContent());
     }
 
     public function test_validado_requiere_respaldos_y_evaluacion_vigente(): void

@@ -12,6 +12,7 @@ use App\Services\IngenieriaEconomica\EvaluacionService;
 use App\Services\IngenieriaEconomica\SensibilidadService;
 use Brick\Math\BigDecimal;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class SensibilidadTest extends TestCase
@@ -138,11 +139,21 @@ class SensibilidadTest extends TestCase
         $registro->usuario()->associate($u);
         $registro->escenario()->associate($e);
         $registro->save();
-        $this->post(route('ingenieria-economica.proyectos.informes.preview', $p), [
+        Storage::fake('ingenieria_privada');
+        $datosInforme = [
             'evaluacion_id' => $registro->id,
             'sensibilidad_id' => $s->id,
             'estado' => 'preliminar',
-        ])->assertOk()->assertSee('Análisis de sensibilidad')->assertSee('1462.55');
+        ];
+        $vistaInforme = $this->post(route('ingenieria-economica.proyectos.informes.preview', $p), $datosInforme)
+            ->assertOk()->assertSee('Análisis de sensibilidad')->assertSee('1462.55');
+        $this->post(route('ingenieria-economica.proyectos.informes.store', $p), $datosInforme + ['firma' => $vistaInforme->viewData('firma')])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $informe = $p->informesEconomicos()->sole();
+        $this->assertSame($s->id, $informe->instantanea['sensibilidad']['id']);
+        $this->assertSame($snapshot['simulaciones'], $informe->instantanea['sensibilidad']['datos']['simulaciones']);
+        $this->assertStringStartsWith('%PDF-', $this->get(route('ingenieria-economica.proyectos.informes.download', [$p, $informe]))
+            ->assertDownload()->streamedContent());
         $validacion = $this->get(route('ingenieria-economica.proyectos.validacion', [
             $p, 'evaluacion_id' => $registro->id, 'sensibilidad_id' => $s->id,
         ]))->assertOk();

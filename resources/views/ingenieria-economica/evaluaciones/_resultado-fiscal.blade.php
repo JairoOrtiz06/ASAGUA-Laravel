@@ -1,8 +1,8 @@
 @php
     $fiscal = $r['fiscal'];
     $parametrosFiscales = $fiscal['parametros'];
-    $dineroFiscal = fn ($valor) => \App\Services\IngenieriaEconomica\DecimalFinanciero::dinero(\Brick\Math\BigDecimal::of($valor));
-    $tasaFiscal = fn ($valor) => (string) \Brick\Math\BigDecimal::of($valor)->multipliedBy(100)->strippedOfTrailingZeros().' %';
+    $dineroFiscal = ($pdf ?? false) ? $importe : fn ($valor) => \App\Services\IngenieriaEconomica\DecimalFinanciero::dinero(\Brick\Math\BigDecimal::of($valor));
+    $tasaFiscal = ($pdf ?? false) ? $porcentaje : fn ($valor) => (string) \Brick\Math\BigDecimal::of($valor)->multipliedBy(100)->strippedOfTrailingZeros().' %';
 @endphp
 <section class="section">
     <h3>Memoria de evaluación después de impuestos</h3>
