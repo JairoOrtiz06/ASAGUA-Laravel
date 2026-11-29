@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0c3767">
     <title>@yield('title', 'ASAGUA')</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/asagua-gota.svg') }}">
     <link rel="stylesheet" href="{{ asset('css/asagua-app.css') }}">
     @stack('styles')
 </head>
@@ -12,7 +13,7 @@
 <div class="app">
     <aside class="sidebar">
         <a class="brand" href="{{ auth()->check() && auth()->user()->rol === 'Contador' ? route('portal.contador') : route('dashboard') }}" aria-label="ASAGUA, inicio">
-            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3C12 9 6 15 6 21a10 10 0 0 0 20 0c0-6-6-12-10-18Z" fill="currentColor"/><path d="M11 21c0 2.9 2.1 5 5 5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span>
+            <span class="brand-mark" aria-hidden="true"><img src="{{ asset('images/asagua-gota.svg') }}" alt=""></span>
             <span class="brand-copy"><strong>ASAGUA</strong><small>Sistema de gestión</small></span>
         </a>
         @auth
@@ -71,7 +72,7 @@
             @if($errors->any())<div class="errors" role="alert"><strong>Revisa la información ingresada.</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
             @yield('content')
         </section>
-        <footer class="app-footer"><span class="footer-brand"><span class="footer-mark" aria-hidden="true">A</span><span><strong>ASAGUA</strong><small>Sistema institucional de gesti&oacute;n</small></span></span><span class="footer-meta"><i></i> Plataforma de uso interno</span></footer>
+        <footer class="app-footer"><span class="footer-brand"><span class="footer-mark" aria-hidden="true"><img src="{{ asset('images/asagua-gota.svg') }}" alt=""></span><span><strong>ASAGUA</strong><small>Sistema institucional de gesti&oacute;n</small></span></span><span class="footer-meta"><i></i> Plataforma de uso interno</span></footer>
     </main>
 </div>
 </body>

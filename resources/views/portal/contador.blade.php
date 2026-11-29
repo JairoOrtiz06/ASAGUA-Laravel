@@ -3,7 +3,7 @@
 @section('content')
 <header class="portal-header">
     <a class="portal-marca" href="{{ route('portal.contador') }}" aria-label="ASAGUA, inicio">
-        <span class="portal-gota" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3C12 9 6 15 6 21a10 10 0 0 0 20 0c0-6-6-12-10-18Z" fill="currentColor"/><path d="M11 21c0 2.9 2.1 5 5 5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <span class="portal-gota" aria-hidden="true"><img src="{{ asset('images/asagua-gota.svg') }}" alt=""></span>
         <span><h1>ASAGUA</h1><p>Col. Las Flores, Mazariego y Suárez</p></span>
     </a>
     <div class="portal-cuenta">
