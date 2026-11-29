@@ -16,6 +16,9 @@
         .password-input-wrap{position:relative;display:flex;align-items:center}.password-input-wrap input{padding-right:83px!important}.password-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);padding:6px 9px;border:0;border-radius:6px;background:transparent;color:#1674ac;cursor:pointer;font:700 .73rem 'DM Sans',sans-serif}.password-toggle:hover{background:#eaf4fa}.password-toggle:focus-visible{outline:2px solid #2589d4;outline-offset:1px}
         .brand-mark{width:70px;height:70px;border:1px solid #ffffffa8;border-radius:20px;background:#fff;box-shadow:0 10px 24px #001d3c30}.brand-mark img{width:62px;height:62px;object-fit:contain}.brand{gap:16px}.brand-name{font-size:1.5rem}.brand-message h1{max-width:365px;font-size:clamp(2rem,3.3vw,2.45rem);line-height:1.1}.brand-message p{max-width:360px}.brand-foot{margin-top:8px}@media(max-width:700px){.brand-mark{width:58px;height:58px;border-radius:16px}.brand-mark img{width:51px;height:51px}.brand-message h1{max-width:100%;font-size:1.7rem}}
     </style>
+    <style>
+        .success{margin:0 0 15px;padding:12px 14px;border:1px solid #bfebdc;border-radius:10px;background:#effaf6;color:#13644f;font-size:.84rem;line-height:1.5}.recovery-link{display:block;margin-top:15px;color:#1674ac;font-size:.8rem;font-weight:700;text-align:center;text-decoration:none}.recovery-link:hover{text-decoration:underline}
+    </style>
 </head>
 <body>
     <main class="login-shell">
@@ -26,12 +29,14 @@
         </section>
         <section class="form-panel" aria-labelledby="login-title">
             <h2 id="login-title">Bienvenido</h2><p class="intro">Ingresa tus credenciales para continuar al sistema.</p>
+            @if(session('status'))<div class="success" role="status">{{ session('status') }}</div>@endif
             @if($errors->any())<div class="error" role="alert">{{ $errors->first() }}</div>@endif
             <form method="POST" action="{{ route('login.store') }}">@csrf
                 <div class="field"><label for="usuario">Usuario</label><input id="usuario" name="usuario" value="{{ old('usuario') }}" autocomplete="username" placeholder="Tu nombre de usuario" required autofocus></div>
                 <div class="field"><label for="password">Contraseña</label><input id="password" type="password" name="password" autocomplete="current-password" placeholder="Tu contraseña" required></div>
                 <button class="submit" type="submit">Iniciar sesión <span aria-hidden="true">→</span></button>
             </form>
+            <a class="recovery-link" href="{{ route('password.recovery') }}">¿Olvidaste tu contraseña?</a>
             <div class="secure-note"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5 16 5v4.4c0 3.7-2.5 6.6-6 8.1-3.5-1.5-6-4.4-6-8.1V5l6-2.5Z" stroke="currentColor" stroke-width="1.5"/><path d="m7.5 9.7 1.7 1.7 3.4-3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Acceso protegido para personal autorizado</div>
         </section>
     </main>

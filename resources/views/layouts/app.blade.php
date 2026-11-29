@@ -63,7 +63,7 @@
                 default => 'Panel de trabajo',
             })
             <header class="app-topbar"><div class="topbar-context"><span class="topbar-kicker">ASAGUA <span aria-hidden="true">/</span> <span>@yield('section-name', $routeTitle)</span></span><span class="topbar-date">Sistema administrativo y contable</span></div>
-                <div class="topbar-user"><span class="user-avatar">{{ substr(auth()->user()->nombre ?? 'U', 0, 1) }}{{ substr(auth()->user()->apellido ?? '', 0, 1) }}</span><span class="user-details"><strong>{{ auth()->user()->nombre }} {{ auth()->user()->apellido }}</strong><small>{{ auth()->user()->rol }}</small></span></div>
+                <div class="topbar-user"><span class="user-avatar">{{ substr(auth()->user()->nombre ?? 'U', 0, 1) }}{{ substr(auth()->user()->apellido ?? '', 0, 1) }}</span><span class="user-details"><strong>{{ auth()->user()->nombre }}</strong><small>{{ auth()->user()->rol }}</small></span></div>
             </header>
         @endauth
         <section class="card">

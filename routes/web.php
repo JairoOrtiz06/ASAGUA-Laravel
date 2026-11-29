@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\PasswordRecoveryController;
 use App\Http\Controllers\AjusteController;
 use App\Http\Controllers\CuentaContableController;
 use App\Http\Controllers\BalanceComprobacionController;
@@ -38,6 +39,12 @@ Route::get('/', function () {
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
+    Route::get('/recuperar-contrasena', [PasswordRecoveryController::class, 'create'])->name('password.recovery');
+    Route::post('/recuperar-contrasena/codigo', [PasswordRecoveryController::class, 'sendCode'])->name('password.recovery.send');
+    Route::get('/recuperar-contrasena/codigo', [PasswordRecoveryController::class, 'codeForm'])->name('password.recovery.code');
+    Route::post('/recuperar-contrasena/verificar', [PasswordRecoveryController::class, 'verifyCode'])->name('password.recovery.verify');
+    Route::get('/recuperar-contrasena/nueva', [PasswordRecoveryController::class, 'resetForm'])->name('password.recovery.reset');
+    Route::post('/recuperar-contrasena/nueva', [PasswordRecoveryController::class, 'resetPassword'])->name('password.recovery.update');
 });
 
 Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->group(function (): void {
