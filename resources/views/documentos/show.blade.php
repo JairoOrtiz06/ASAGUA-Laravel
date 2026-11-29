@@ -2,36 +2,28 @@
 @section('title', 'ASAGUA — Documento '.$documento->id_documento)
 @section('content')
 <div class="topbar">
-    <div><h2>{{ $documento->nombre_documento }}</h2><p class="muted">Documento fuente #{{ $documento->id_documento }}</p></div>
+    <h2>{{ $documento->nombre_documento }}</h2>
     <a class="button secondary" href="{{ route('documentos.index') }}">Volver</a>
 </div>
 <div class="form-grid">
-    <p><strong>Tipo:</strong> {{ $documento->tipo_documento }}</p>
-    <p><strong>Fecha:</strong> {{ $documento->fecha_creacion?->format('d/m/Y H:i:s') ?? '—' }}</p>
-    <p class="field-full"><strong>Descripción:</strong> {{ $documento->descripcion ?? '—' }}</p>
-</div>
-<h3>Detalles asociados</h3>
-<div class="table-wrap">
-    <table>
-        <thead><tr><th>Partida</th><th>Cuenta</th><th>Descripción</th></tr></thead>
-        <tbody>
-        @forelse($documento->detalles as $detalle)
-            <tr>
-                <td>#{{ $detalle->partida?->numero_partida }}</td>
-                <td>{{ $detalle->cuenta?->codigo_cuenta }} — {{ $detalle->cuenta?->nombre_cuenta }}</td>
-                <td>{{ $detalle->descripcion }}</td>
-            </tr>
+    <p><strong>Tipo</strong> {{ $documento->tipo_documento }}</p>
+    <p><strong>Fecha</strong> {{ $documento->fecha_creacion?->format('d/m/Y') ?? '—' }}</p>
+    <p class="field-full">
+        <strong>{{ $partidas->count() > 1 ? 'Partidas asociadas' : 'Partida asociada' }}</strong>
+        @forelse($partidas as $partida)
+            <a href="{{ route('partidas.show', $partida) }}">#{{ $partida->numero_partida }}</a>@unless($loop->last), @endunless
         @empty
-            <tr><td colspan="3" class="muted">No hay detalles asociados.</td></tr>
+            —
         @endforelse
-        </tbody>
-    </table>
+    </p>
 </div>
 <div class="actions" style="margin-top:18px">
     @if($documento->archivo !== null)
-        <a class="button" href="{{ route('documentos.download', $documento) }}" target="_blank">Ver / descargar archivo</a>
+        @include('partidas._preview', ['previewUrl' => route('documentos.preview', $documento), 'abrirVistaPrevia' => true])
+        <a class="button" href="{{ route('documentos.download', $documento) }}">Descargar archivo</a>
     @else
-        <span class="muted">Este documento no contiene archivo binario.</span>
+        <span class="muted">Este documento no tiene un archivo adjunto.</span>
     @endif
 </div>
+@include('partidas._scripts')
 @endsection

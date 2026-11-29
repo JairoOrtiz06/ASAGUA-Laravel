@@ -15,79 +15,52 @@ class PartidaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'fecha' => ['required', 'date'],
-            'concepto' => ['nullable', 'string'],
-            'detalles' => ['required', 'array', 'min:1'],
-            'detalles.*.id_cuenta' => [
-                'required', 'integer',
-                Rule::exists('tblcuentascontables', 'id_cuenta')
-                    ->where('estado', true)
-                    ->where('nivel', 4),
-            ],
-            'detalles.*.modo_documento' => ['nullable', Rule::in(['ninguno', 'existente', 'nuevo'])],
-            'detalles.*.id_documento' => [
-                'nullable', 'integer',
-                Rule::exists('tbldocumentos_fuente', 'id_documento'),
-            ],
-            'detalles.*.documento_nuevo' => ['nullable', 'array'],
-            'detalles.*.documento_nuevo.nombre_documento' => ['nullable', 'string', 'max:255'],
-            'detalles.*.documento_nuevo.tipo_documento' => ['nullable', 'string', 'max:50'],
-            'detalles.*.documento_nuevo.fecha_creacion' => ['nullable', 'date'],
-            'detalles.*.documento_nuevo.descripcion' => ['nullable', 'string'],
-            'detalles.*.documento_nuevo.archivo' => ['nullable', 'file', 'max:39062'],
-            'detalles.*.descripcion' => ['nullable', 'string'],
-            'detalles.*.debe' => ['required', 'regex:/^\d+(?:\.\d{1,2})?$/'],
-            'detalles.*.haber' => ['required', 'regex:/^\d+(?:\.\d{1,2})?$/'],
+            'fecha' => ['required', 'date_format:Y-m-d', 'after_or_equal:0001-01-01'],
+            'concepto' => ['nullable', 'string', 'max:255'],
+            'accion' => ['nullable', Rule::in(['borrador', 'contabilizar'])],
+            'clave_operacion' => ['required', 'uuid'],
+            'revision' => ['nullable', 'integer', 'min:1'],
+            'detalles' => ['nullable', 'array', 'max:100'],
+            'detalles.*' => ['array:id_cuenta,descripcion,debe,haber,modo_documento,id_documento,documento_nuevo'],
+            'detalles.*.id_cuenta' => ['nullable', 'integer', 'min:1', 'max:2147483647'],
+            'detalles.*.descripcion' => ['nullable', 'string', 'max:255'],
+            'detalles.*.debe' => ['nullable', 'regex:/^\d{1,64}(?:\.\d{1,2})?$/D'],
+            'detalles.*.haber' => ['nullable', 'regex:/^\d{1,64}(?:\.\d{1,2})?$/D'],
+        ] + self::reglasDocumentos('documentos.*') + self::reglasDocumentos('detalles.*');
+    }
+
+    public function messages(): array
+    {
+        return [
+            'documentos.*.documento_nuevo.required' => 'Completa los datos del documento adjunto o quita el respaldo si lo agregaste por error.',
+            'documentos.*.documento_nuevo.nombre_documento.required' => 'Escribe el nombre del documento adjunto.',
+            'documentos.*.documento_nuevo.nombre_documento.max' => 'El nombre del documento adjunto debe tener como máximo 255 caracteres.',
+            'documentos.*.documento_nuevo.tipo_documento.required' => 'Indica el tipo de documento, por ejemplo, factura o recibo.',
+            'documentos.*.documento_nuevo.tipo_documento.max' => 'El tipo de documento debe tener como máximo 50 caracteres.',
+            'documentos.*.documento_nuevo.archivo.required_if' => 'Vuelve a seleccionar el archivo del documento adjunto.',
+            'documentos.*.documento_nuevo.archivo.uploaded' => 'No se pudo cargar el archivo adjunto. Comprueba su tamaño y vuelve a seleccionarlo.',
+            'documentos.*.documento_nuevo.archivo.max' => 'El archivo adjunto debe pesar como máximo 40 MB.',
         ];
     }
 
-    public function after(): array
+    public static function reglasDocumentos(string $prefijo): array
     {
-        return [function ($validator): void {
-            foreach ((array) $this->input('detalles', []) as $index => $detalle) {
-                $modo = (string) ($detalle['modo_documento'] ?? 'ninguno');
-                $idDocumento = $detalle['id_documento'] ?? null;
-                $nuevo = (array) ($detalle['documento_nuevo'] ?? []);
-                $tieneNuevo = collect($nuevo)->contains(
-                    static fn (mixed $valor): bool => $valor !== null && $valor !== ''
-                );
+        $reglas = $prefijo === 'documentos.*' ? [
+            'documentos' => ['nullable', 'array', 'max:20'],
+            'documentos.*' => ['array:modo_documento,id_documento,documento_nuevo'],
+        ] : [];
 
-                if ($modo === 'existente' && ! $idDocumento) {
-                    $validator->errors()->add(
-                        "detalles.{$index}.id_documento",
-                        'Seleccione un documento fuente existente.'
-                    );
-                }
-
-                if ($modo === 'nuevo') {
-                    if (trim((string) ($nuevo['nombre_documento'] ?? '')) === '') {
-                        $validator->errors()->add(
-                            "detalles.{$index}.documento_nuevo.nombre_documento",
-                            'Indique el nombre del documento fuente.'
-                        );
-                    }
-                    if (trim((string) ($nuevo['tipo_documento'] ?? '')) === '') {
-                        $validator->errors()->add(
-                            "detalles.{$index}.documento_nuevo.tipo_documento",
-                            'Indique el tipo del documento fuente.'
-                        );
-                    }
-                }
-
-                if ($modo !== 'existente' && $idDocumento) {
-                    $validator->errors()->add(
-                        "detalles.{$index}.id_documento",
-                        'El documento seleccionado no coincide con el modo indicado.'
-                    );
-                }
-
-                if ($modo !== 'nuevo' && $tieneNuevo) {
-                    $validator->errors()->add(
-                        "detalles.{$index}.documento_nuevo",
-                        'Los datos de documento nuevo requieren seleccionar ese modo.'
-                    );
-                }
-            }
-        }];
+        return $reglas + [
+            "$prefijo.modo_documento" => ['nullable', Rule::in(['ninguno', 'existente', 'nuevo'])],
+            "$prefijo.id_documento" => ["exclude_unless:$prefijo.modo_documento,existente", 'required', 'integer', 'min:1', 'max:2147483647', Rule::exists('tbldocumentos_fuente', 'id_documento')],
+            "$prefijo.documento_nuevo" => ["exclude_unless:$prefijo.modo_documento,nuevo", 'required', 'array:nombre_documento,tipo_documento,fecha_creacion,descripcion,archivo,espera_archivo'],
+            "$prefijo.documento_nuevo.nombre_documento" => ["exclude_unless:$prefijo.modo_documento,nuevo", 'required', 'string', 'max:255'],
+            "$prefijo.documento_nuevo.tipo_documento" => ["exclude_unless:$prefijo.modo_documento,nuevo", 'required', 'string', 'max:50'],
+            "$prefijo.documento_nuevo.fecha_creacion" => ["exclude_unless:$prefijo.modo_documento,nuevo", 'nullable', 'date_format:Y-m-d\\TH:i'],
+            "$prefijo.documento_nuevo.descripcion" => ["exclude_unless:$prefijo.modo_documento,nuevo", 'nullable', 'string', 'max:2000'],
+            "$prefijo.documento_nuevo.espera_archivo" => ["exclude_unless:$prefijo.modo_documento,nuevo", 'nullable', 'boolean'],
+            "$prefijo.documento_nuevo.archivo" => ["exclude_unless:$prefijo.modo_documento,nuevo",
+                "required_if:$prefijo.documento_nuevo.espera_archivo,1", 'nullable', 'file', 'max:39062'],
+        ];
     }
 }

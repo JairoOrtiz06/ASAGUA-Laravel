@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AjusteRequest;
 use App\Models\CuentaContable;
+use App\Models\DocumentoFuente;
+use App\Services\PartidaService;
+use Illuminate\Support\Str;
 use App\Models\Partida;
 use App\Services\AjusteService;
 use Illuminate\Http\RedirectResponse;
@@ -24,15 +27,18 @@ class AjusteController extends Controller
         return view('ajustes.index', compact('ajustes'));
     }
 
-    public function create(): View
+    public function create(PartidaService $partidas): View
     {
         $cuentas = CuentaContable::query()
             ->where('estado', true)
-            ->orderBy('codigo_cuenta')
-            ->get();
+            ->where('nivel', 4)->with('padre.padre.padre')->withExists('hijos')
+            ->orderBy('codigo_cuenta')->get()->filter(PartidaService::cuentaContabilizable(...));
 
         return view('ajustes.create', [
             'cuentas' => $cuentas,
+            'cierre' => $partidas->ultimoCierre(),
+            'clave' => (string) Str::uuid(),
+            'documentos' => DocumentoFuente::orderByDesc('id_documento')->get(DocumentoFuente::METADATOS),
             'tiposAjuste' => AjusteService::TIPOS_AJUSTE,
         ]);
     }
