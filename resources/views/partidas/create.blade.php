@@ -24,7 +24,7 @@
         </table>
     </div>
     <div class="actions" style="margin-top:15px">
-        <button type="button" class="button secondary" id="agregar-detalle">＋ Agregar detalle</button>
+        <button type="button" class="button secondary" id="agregar-detalle">＋ Agregar movimiento</button>
         <button type="submit" class="button success">Guardar partida</button>
         <a class="button secondary" href="{{ route('partidas.index') }}">Cancelar</a>
     </div>
