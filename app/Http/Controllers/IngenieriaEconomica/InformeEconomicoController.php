@@ -6,20 +6,22 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\IngenieriaEconomica\InformeEconomicoRequest;
 use App\Models\IngenieriaEconomica\CalculoActivo;
 use App\Models\IngenieriaEconomica\Evaluacion;
+use App\Models\IngenieriaEconomica\InformeEconomico;
 use App\Models\IngenieriaEconomica\Proyecto;
 use App\Services\IngenieriaEconomica\ArchivoDocumentalService;
 use App\Services\IngenieriaEconomica\ContextoEvaluacion;
 use App\Services\IngenieriaEconomica\CalidadProyectoService;
 use App\Services\IngenieriaEconomica\GuardarEvaluacionService;
 use App\Services\IngenieriaEconomica\InformeEconomicoService;
+use App\Services\IngenieriaEconomica\PublicacionInformeEconomico;
 use App\Services\IngenieriaEconomica\ReferenciaDocumentalService;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class InformeEconomicoController extends Controller
 {
@@ -32,7 +34,8 @@ class InformeEconomicoController extends Controller
         $sensibilidades = $proyecto->analisisSensibilidad()->select(['id','nombre','escenario_id','perspectiva'])->latest('id')->get();
         $calculos = CalculoActivo::query()->whereHas('activo',fn ($q)=>$q->where('proyecto_id',$proyecto->id))
             ->with('activo:id,nombre')->select(['id','activo_id','metodo'])->latest('id')->get();
-        $historial = $proyecto->informesEconomicos()->select(['id','evaluacion_id','estado','folio','created_at'])->latest('id')->paginate(20)->withQueryString();
+        $historial = $proyecto->informesEconomicos()->select(['id','evaluacion_id','estado','folio','created_at'])
+            ->withExists('pdfPendiente')->latest('id')->paginate(20)->withQueryString();
         $informe = null;
         $aviso = null;
         $d = $this->seleccion($request, $proyecto);
@@ -124,31 +127,72 @@ class InformeEconomicoController extends Controller
             ->header('Cache-Control','private, no-store');
     }
 
-    public function store(InformeEconomicoRequest $request, Proyecto $proyecto, InformeEconomicoService $servicio, GuardarEvaluacionService $firmas): RedirectResponse
+    public function store(InformeEconomicoRequest $request, Proyecto $proyecto, InformeEconomicoService $servicio, GuardarEvaluacionService $firmas, PublicacionInformeEconomico $publicacion): RedirectResponse
     {
         Gate::authorize('update',$proyecto);
         $d = $request->safe()->except('firma');
+        $conexion = $proyecto->getConnection();
+        $publicado = false;
         try {
-            $guardado = DB::transaction(function () use ($proyecto, $servicio, $request, $d, $firmas) {
-                Proyecto::query()->lockForUpdate()->findOrFail($proyecto->id);
+            $guardado = $conexion->transaction(function () use ($proyecto, $servicio, $request, $d, $firmas, $conexion, $publicacion, &$publicado) {
+                $proyecto->newQuery()->lockForUpdate()->findOrFail($proyecto->id);
                 $informe = $this->preparar($proyecto,$servicio,$request,$d);
                 if (! hash_equals($firmas->firma($informe,$request->user()),$request->validated('firma'))) {
                     throw new DomainException('Cambió algún dato o evidencia desde la vista previa. Genera otra antes de guardar.');
                 }
 
-                return $servicio->guardar($proyecto,$informe);
+                $guardado = $servicio->guardar($proyecto, $informe);
+                $conexion->afterCommit(function () use ($publicacion, $guardado, &$publicado): void {
+                    $publicado = $this->publicarPdf($publicacion, $guardado);
+                });
+
+                return $guardado;
             });
         } catch (DomainException $error) {
             return $this->error($proyecto,$d,$error);
         }
 
-        return redirect()->route(self::RUTA.'show',[$proyecto,$guardado])->with('status','Versión y PDF guardados.');
+        return $this->resultadoPublicacion($proyecto, $guardado, $publicado);
+    }
+
+    public function publicar(Proyecto $proyecto, string $informe, PublicacionInformeEconomico $publicacion): RedirectResponse
+    {
+        Gate::authorize('update', $proyecto);
+        $guardado = $proyecto->informesEconomicos()->findOrFail($informe);
+        $publicado = false;
+        $guardado->getConnection()->afterCommit(function () use ($publicacion, $guardado, &$publicado): void {
+            $publicado = $this->publicarPdf($publicacion, $guardado);
+        });
+
+        return $this->resultadoPublicacion($proyecto, $guardado, $publicado);
+    }
+
+    private function publicarPdf(PublicacionInformeEconomico $publicacion, InformeEconomico $informe): bool
+    {
+        try {
+            $publicacion->publicar($informe);
+
+            return true;
+        } catch (Throwable $error) {
+            report($error);
+
+            return false;
+        }
+    }
+
+    private function resultadoPublicacion(Proyecto $proyecto, InformeEconomico $informe, bool $publicado): RedirectResponse
+    {
+        $respuesta = redirect()->route(self::RUTA.'show', [$proyecto, $informe]);
+
+        return $publicado
+            ? $respuesta->with('status', 'Versión y PDF guardados.')
+            : $respuesta->withErrors(['informe' => 'El PDF aún no está disponible. Revisa el informe para reintentar su publicación.']);
     }
 
     public function show(Proyecto $proyecto, string $informe): View
     {
         Gate::authorize('view',$proyecto);
-        $guardado = $proyecto->informesEconomicos()->findOrFail($informe);
+        $guardado = $proyecto->informesEconomicos()->withExists('pdfPendiente')->findOrFail($informe);
         $informe = $guardado->instantanea;
         $evaluacion = $proyecto->evaluaciones()->findOrFail($guardado->evaluacion_id);
         $seleccion = array_filter([
@@ -167,6 +211,7 @@ class InformeEconomicoController extends Controller
     {
         Gate::authorize('view',$proyecto);
         $version = $proyecto->informesEconomicos()->select(['id','folio','sha256'])->findOrFail($informe);
+        abort_if($version->pdfPendiente()->exists(), 409, 'La publicación del PDF está pendiente.');
 
         return $archivos->descargarInforme($version->folio,$version->sha256);
     }

@@ -79,7 +79,13 @@
         <tbody>@forelse ($historial as $item)
             <tr><th scope="row"><a href="{{ route($ruta.'show',[$proyecto,$item]) }}">Informe #{{ $item->id }}</a></th>
                 <td>#{{ $item->evaluacion_id }}</td><td>{{ $item->created_at->format('d/m/Y H:i') }}</td><td>{{ $item->estado }}</td>
-                <td><a href="{{ route($ruta.'download',[$proyecto,$item]) }}">Descargar versión</a></td></tr>
+                <td>
+                    @if ($item->pdf_pendiente_exists)
+                        <a href="{{ route($ruta.'show',[$proyecto,$item]) }}">Publicación pendiente</a>
+                    @else
+                        <a href="{{ route($ruta.'download',[$proyecto,$item]) }}">Descargar versión</a>
+                    @endif
+                </td></tr>
         @empty
             <tr><td colspan="5">Aún no hay versiones guardadas.</td></tr>
         @endforelse</tbody>

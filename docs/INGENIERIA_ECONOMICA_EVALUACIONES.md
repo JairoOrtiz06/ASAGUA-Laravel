@@ -31,3 +31,13 @@ Una malla finita puede omitir raíces muy próximas, particularmente raíces tan
 ## Instantáneas
 
 `ie_evaluaciones` guarda proyecto, escenario, autor, fecha, perspectiva, moneda, estado y versión del motor. Su documento `JSONB` conserva configuración, alternativas, tasa original y convertida, supuestos, referencias a los movimientos, exclusiones, fuentes, indicadores y memoria por período. Las consultas históricas leen esa instantánea. Los datos de conceptos, fuentes o escenarios editados posteriormente se usan en nuevas evaluaciones.
+
+## Publicación y recuperación de informes
+
+La emisión guarda el informe, su folio, su SHA-256 y los bytes del PDF pendiente en una sola transacción de PostgreSQL. La presencia de una fila en `ie_pdf_informes_pendientes` indica que falta confirmar la publicación. Los informes anteriores a esta tabla conservan sus archivos y se descargan por el mismo folio.
+
+La publicación empieza después de confirmar la transacción exterior. En el disco privado local se escribe un temporal junto al destino, se verifica su SHA-256 y se publica con un enlace de sistema de archivos que conserva cualquier destino existente. La recuperación bloquea la fila pendiente durante este proceso. Después de verificar el archivo definitivo se retira el temporal y se elimina la fila pendiente.
+
+Ante un fallo, el historial identifica la publicación pendiente y el propietario puede reintentar desde ese informe. El reintento usa los mismos bytes, folio y versión. Si el archivo definitivo ya existe y coincide con el SHA-256, se confirma la publicación sin reemplazarlo. Si existe con otro contenido, la operación queda pendiente y requiere revisar el almacenamiento antes de continuar.
+
+El disco debe ser local y admitir enlaces duros. Tras una interrupción abrupta puede quedar un temporal, que el reintento retira o vuelve a escribir según el estado del destino. Los bytes pendientes se retiran al finalizar, por lo que la recuperación por pérdida del disco después de publicar depende de los respaldos. Un nuevo envío del formulario de emisión crea otra versión. Para recuperar una operación interrumpida, usa el reintento del folio existente.

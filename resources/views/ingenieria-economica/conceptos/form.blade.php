@@ -65,6 +65,9 @@
     </section>
     <section class="section">
         <h3>Clasificación económica</h3>
+        @if ($editando && $concepto->tipo_concepto === 'ahorro' && $concepto->naturaleza_economica === 'ingreso_real')
+            <p class="economia-aviso" role="status">Este ahorro se guardó como ingreso de efectivo. Revisa si corresponde a un beneficio estimado, a un cobro o a un pago menor antes de guardar. Las evaluaciones ya emitidas conservan sus datos.</p>
+        @endif
         <div class="form-grid section">
         @include('ingenieria-economica.conceptos._movimiento', [
             'grupoMovimiento' => 'clasificacion',

@@ -7,13 +7,22 @@ use App\Models\DetallePartida;
 use App\Models\DocumentoFuente;
 use App\Models\IngenieriaEconomica\EvidenciaDocumental;
 use App\Models\IngenieriaEconomica\InformeEconomico;
+use App\Models\IngenieriaEconomica\PdfInformePendiente;
 use App\Models\IngenieriaEconomica\Proyecto;
 use App\Models\Partida;
 use App\Models\User;
 use App\Services\IngenieriaEconomica\EvaluacionService;
+use App\Services\IngenieriaEconomica\ArchivoDocumentalService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
+use Mockery;
+use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
+use stdClass;
 use Tests\TestCase;
 
 class ExpedienteDocumentalTest extends TestCase
@@ -158,6 +167,146 @@ class ExpedienteDocumentalTest extends TestCase
         $this->actingAs($otro)->get($url)->assertForbidden();
     }
 
+    public function test_el_rollback_exterior_no_deja_un_pdf_huerfano(): void
+    {
+        $disco = Storage::fake('ingenieria_privada');
+        [$proyecto, $datos] = $this->emisionPreliminar();
+        try {
+            DB::transaction(function () use ($proyecto, $datos, $disco): void {
+                $this->post(route(self::R.'informes.store', $proyecto), $datos)
+                    ->assertRedirect()->assertSessionHasErrors('informe')->assertSessionMissing('status');
+                $this->assertDatabaseCount('ie_informes', 1);
+                $this->assertDatabaseCount('ie_pdf_informes_pendientes', 1);
+                $this->assertSame([], $disco->allFiles('informes'));
+                throw new RuntimeException('Rollback exterior de prueba.');
+            });
+        } catch (RuntimeException $error) {
+            $this->assertSame('Rollback exterior de prueba.', $error->getMessage());
+        }
+        $this->assertDatabaseCount('ie_informes', 0);
+        $this->assertDatabaseCount('ie_pdf_informes_pendientes', 0);
+        $this->assertSame([], $disco->allFiles('informes'));
+    }
+
+    #[DataProvider('fallosAntesDeConfirmar')]
+    public function test_un_fallo_antes_de_confirmar_revierte_el_informe_y_su_pdf(string $fase): void
+    {
+        $disco = Storage::fake('ingenieria_privada');
+        [$proyecto, $datos] = $this->emisionPreliminar();
+        if ($fase === 'generacion') {
+            Pdf::shouldReceive('setOption')->once()->andThrow(new RuntimeException('Fallo de Dompdf.'));
+        } elseif ($fase === 'insercion') {
+            Event::listen('eloquent.creating: '.InformeEconomico::class, static function (InformeEconomico $informe): void {
+                $informe->evaluacion_id = 0;
+            });
+        } else {
+            Event::listen('eloquent.created: '.PdfInformePendiente::class, static function (): void {
+                throw new RuntimeException('Fallo antes de confirmar ambos registros.');
+            });
+        }
+
+        $this->post(route(self::R.'informes.store', $proyecto), $datos)->assertServerError()->assertSessionMissing('status');
+        $this->assertDatabaseCount('ie_informes', 0);
+        $this->assertDatabaseCount('ie_pdf_informes_pendientes', 0);
+        $this->assertSame([], $disco->allFiles('informes'));
+    }
+
+    public static function fallosAntesDeConfirmar(): array
+    {
+        return [
+            'generación' => ['generacion'],
+            'inserción' => ['insercion'],
+            'después de insertar' => ['antes del commit'],
+        ];
+    }
+
+    public function test_un_fallo_de_escritura_se_recupera_con_el_mismo_folio_y_protege_la_descarga(): void
+    {
+        $disco = Storage::fake('ingenieria_privada');
+        [$proyecto, $datos, $usuario] = $this->emisionPreliminar();
+        $rutaEmision = route(self::R.'informes.store', $proyecto);
+        $this->post($rutaEmision, $datos)->assertRedirect()->assertSessionHasNoErrors();
+        $anterior = $proyecto->informesEconomicos()->sole();
+        $rutaAnterior = 'informes/'.$anterior->folio.'.pdf';
+        $pdfAnterior = $disco->get($rutaAnterior);
+
+        $discoConFallo = Mockery::mock($disco);
+        $discoConFallo->shouldReceive('put')->once()->andReturnUsing(function ($ruta) use ($disco): never {
+            $disco->put($ruta, 'PDF parcial');
+            throw new RuntimeException('Fallo de escritura después de escribir algunos bytes.');
+        });
+        $archivos = $this->partialMock(ArchivoDocumentalService::class);
+        $archivos->shouldReceive('disco')->andReturn($discoConFallo);
+        $this->post($rutaEmision, $datos)->assertRedirect()->assertSessionHasErrors('informe')->assertSessionMissing('status');
+        $informe = $proyecto->informesEconomicos()->latest('id')->firstOrFail();
+        $rutaPdf = 'informes/'.$informe->folio.'.pdf';
+        $this->assertSame(2, $informe->instantanea['numero_version']);
+        $this->assertDatabaseCount('ie_pdf_informes_pendientes', 1);
+        $this->assertSame([$rutaAnterior], $disco->allFiles('informes'));
+        $pdf = base64_decode($informe->pdfPendiente()->sole()->pdf_base64, true);
+        $this->assertSame($informe->sha256, hash('sha256', $pdf));
+        $this->get(route(self::R.'informes.index', $proyecto))->assertOk()->assertSee('Publicación pendiente');
+        $this->get(route(self::R.'informes.show', [$proyecto, $informe]))->assertOk()->assertSee('Reintentar publicación del PDF');
+        $descarga = route(self::R.'informes.download', [$proyecto, $informe]);
+        $reintento = route(self::R.'informes.publicar', [$proyecto, $informe]);
+        $this->get($descarga)->assertConflict();
+        $this->actingAs(User::factory()->create())->post($reintento)->assertForbidden();
+
+        $this->app->instance(ArchivoDocumentalService::class, new ArchivoDocumentalService);
+        // Un temporal parcial también puede quedar tras una interrupción abrupta.
+        $disco->put($rutaPdf.'.pendiente', 'PDF parcial');
+        $this->actingAs($usuario)->post($reintento)->assertRedirect()->assertSessionHasNoErrors()->assertSessionHas('status');
+        $this->post($reintento)->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('ie_informes', 2);
+        $this->assertDatabaseCount('ie_pdf_informes_pendientes', 0);
+        $disco->assertMissing($rutaPdf.'.pendiente');
+        $this->assertSame($pdfAnterior, $disco->get($rutaAnterior));
+        $this->assertSame($pdf, $this->get($descarga)->assertDownload()->streamedContent());
+        $disco->put($rutaPdf, 'archivo alterado en el disco de pruebas');
+        $this->get($descarga)->assertConflict();
+    }
+
+    public function test_un_fallo_despues_de_publicar_se_recupera_sin_reemplazar_el_pdf(): void
+    {
+        $disco = Storage::fake('ingenieria_privada');
+        [$proyecto, $datos] = $this->emisionPreliminar();
+        $interrumpir = true;
+        Event::listen('eloquent.deleting: '.PdfInformePendiente::class, static function () use (&$interrumpir): void {
+            if ($interrumpir) {
+                throw new RuntimeException('Interrupción antes de confirmar la publicación.');
+            }
+        });
+
+        $this->post(route(self::R.'informes.store', $proyecto), $datos)
+            ->assertRedirect()->assertSessionHasErrors('informe')->assertSessionMissing('status');
+        $informe = $proyecto->informesEconomicos()->sole();
+        $this->assertDatabaseCount('ie_pdf_informes_pendientes', 1);
+        $ruta = 'informes/'.$informe->folio.'.pdf';
+        $this->assertSame($informe->sha256, hash('sha256', $disco->get($ruta)));
+        $identidadArchivo = fileinode($disco->path($ruta));
+        $descarga = route(self::R.'informes.download', [$proyecto, $informe]);
+        $this->get($descarga)->assertConflict();
+
+        $interrumpir = false;
+        $this->post(route(self::R.'informes.publicar', [$proyecto, $informe]))->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('ie_informes', 1);
+        $this->assertDatabaseCount('ie_pdf_informes_pendientes', 0);
+        $this->assertSame([$ruta], $disco->allFiles('informes'));
+        clearstatcache(true, $disco->path($ruta));
+        $this->assertSame($identidadArchivo, fileinode($disco->path($ruta)));
+        $this->get($descarga)->assertDownload();
+    }
+
+    private function emisionPreliminar(): array
+    {
+        [$proyecto, $usuario, $escenario, $alternativa] = $this->proyecto();
+        $evaluacion = $this->evaluacion($proyecto, $usuario, $escenario, $alternativa);
+        $datos = ['evaluacion_id' => $evaluacion->id, 'estado' => 'preliminar'];
+        $previa = $this->actingAs($usuario)->post(route(self::R.'informes.preview', $proyecto), $datos)->assertOk();
+
+        return [$proyecto, $datos + ['firma' => $previa->viewData('firma')], $usuario];
+    }
+
     public function test_pdf_con_tres_alternativas_distingue_el_mayor_van_del_menor_costo(): void
     {
         Storage::fake('ingenieria_privada');
@@ -196,21 +345,38 @@ class ExpedienteDocumentalTest extends TestCase
         ]);
         $evaluacion->escenario()->associate($escenario);
         $evaluacion->usuario()->associate($usuario);
+        $jsonOriginal = $evaluacion->getAttributes()['instantanea'];
         $evaluacion->save();
+
+        $jsonAntes = $evaluacion->fresh()->getRawOriginal('instantanea');
+        $original = json_decode($jsonOriginal, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame(
+            $this->normalizarJson($original),
+            $this->normalizarJson(json_decode($jsonAntes, flags: JSON_THROW_ON_ERROR)),
+        );
 
         $datos = ['evaluacion_id' => $evaluacion->id, 'estado' => 'preliminar'];
         $previa = $this->actingAs($usuario)->post(route(self::R.'informes.preview', $proyecto), $datos)->assertOk();
         $this->post(route(self::R.'informes.store', $proyecto), $datos + ['firma' => $previa->viewData('firma')])
             ->assertRedirect()->assertSessionHasNoErrors();
         $version = $proyecto->informesEconomicos()->sole();
+        $this->assertSame($evaluacion->id, $version->evaluacion_id);
+        $instantaneaInforme = json_decode($version->getRawOriginal('instantanea'), flags: JSON_THROW_ON_ERROR);
+        $this->assertSame($evaluacion->id, $instantaneaInforme->evaluacion_id);
+        unset($original->insumos);
+        $this->assertSame(
+            $this->normalizarJson($original),
+            $this->normalizarJson($instantaneaInforme->evaluacion),
+        );
+
         $html = view('ingenieria-economica.documental.pdf', ['informe' => $version->instantanea])->render();
         $this->assertStringContainsString('Mayor VAN · '.$nombreLargo, $html);
         $this->assertStringContainsString($base->nombre.' registra el menor VPC', $html);
         $this->assertStringContainsString('Decisión condicionada', $html);
         $this->assertStringContainsString('barra negativa', $html);
-        $this->assertSame($resultado, $evaluacion->fresh()->instantanea);
         $this->assertStringStartsWith('%PDF-', $this->get(route(self::R.'informes.download', [$proyecto, $version]))
             ->assertDownload()->streamedContent());
+        $this->assertSame($jsonAntes, $evaluacion->fresh()->getRawOriginal('instantanea'));
     }
 
     public function test_validado_requiere_respaldos_y_evaluacion_vigente(): void
@@ -502,6 +668,22 @@ class ExpedienteDocumentalTest extends TestCase
         $this->delete(route(self::R.'alternativas.destroy',[$p,$sinDependencias]))->assertSessionHasErrors('alternativa');
         $this->assertModelExists($sinDependencias);
         $this->assertSame($original, $evaluacion->fresh()->getRawOriginal('instantanea'));
+    }
+
+    private function normalizarJson(mixed $valor): mixed
+    {
+        if ($valor instanceof stdClass) {
+            $propiedades = get_object_vars($valor);
+            ksort($propiedades, SORT_STRING);
+
+            return ['objeto', array_map($this->normalizarJson(...), $propiedades)];
+        }
+
+        if (is_array($valor)) {
+            return ['lista', array_map($this->normalizarJson(...), $valor)];
+        }
+
+        return $valor;
     }
 
     private function proyecto(): array
