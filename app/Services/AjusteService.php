@@ -64,6 +64,9 @@ class AjusteService
                 'debe' => $detalle['debe'],
                 'haber' => $detalle['haber'],
                 'fecha_creacion' => $fecha,
+                'modo_documento' => $detalle['modo_documento'] ?? null,
+                'documento_nuevo' => $detalle['documento_nuevo'] ?? null,
+                'id_documento' => $detalle['id_documento'] ?? null,
             ];
         }, $data['detalles'] ?? []);
 
@@ -71,6 +74,8 @@ class AjusteService
             'fecha' => $fecha,
             'concepto' => '[AJUSTE:'.$tipo.'] '.$concepto,
             'detalles' => $detalles,
+            'documentos' => $data['documentos'] ?? [],
+            'clave_operacion' => $data['clave_operacion'] ?? null,
         ], $tipo);
     }
 }

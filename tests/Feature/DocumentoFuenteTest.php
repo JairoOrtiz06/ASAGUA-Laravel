@@ -8,17 +8,17 @@ use App\Models\DocumentoFuente;
 use App\Models\Partida;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
+use Tests\Support\RespaldoContable;
 
 class DocumentoFuenteTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, RespaldoContable;
 
     public function test_contador_can_register_and_download_a_document(): void
     {
         $usuario = User::factory()->create(['rol' => 'Contador']);
-        $archivo = UploadedFile::fake()->createWithContent('factura.pdf', '%PDF-asagua');
+        $archivo = $this->pdf('factura.pdf');
 
         $response = $this->actingAs($usuario)->post(route('documentos.store'), [
             'nombre_documento' => 'factura.pdf',
@@ -37,10 +37,14 @@ class DocumentoFuenteTest extends TestCase
         ]);
 
         $this->actingAs($usuario)->get(route('documentos.index'))
-            ->assertOk()->assertSee('factura.pdf')->assertSee('Factura de prueba');
+            ->assertOk()->assertSee('factura.pdf')->assertSee('Número de partida')
+            ->assertDontSee('Factura de prueba')->assertDontSee('Detalles asociados');
+        $this->get(route('documentos.show', $documento))->assertOk()
+            ->assertSee('30/06/2026')->assertSee('Vista previa')->assertSee('Descargar archivo')
+            ->assertDontSee('Factura de prueba')->assertDontSee('Detalles asociados');
         $this->actingAs($usuario)->get(route('documentos.download', $documento))
             ->assertOk()->assertHeader('Content-Type', 'application/pdf')
-            ->assertSee('%PDF-asagua');
+            ->assertContent($archivo->get());
     }
 
     public function test_document_can_be_associated_with_a_detail(): void
@@ -52,7 +56,7 @@ class DocumentoFuenteTest extends TestCase
             'nombre_documento' => 'recibo.pdf',
             'tipo_documento' => 'PDF',
             'id_detalle' => $detalle->id_detalle,
-            'archivo' => UploadedFile::fake()->createWithContent('recibo.pdf', '%PDF-recibo'),
+            'archivo' => $this->pdf('recibo.pdf'),
         ]);
 
         $documento = DocumentoFuente::query()->firstOrFail();
@@ -63,6 +67,11 @@ class DocumentoFuenteTest extends TestCase
             'id_documento' => $documento->id_documento,
         ]);
         $this->assertCount(1, $documento->fresh()->detalles);
+        $this->get(route('documentos.index'))->assertOk()
+            ->assertSee(route('partidas.show', $partida))->assertSee('#'.$partida->numero_partida);
+        $this->get(route('documentos.show', $documento))->assertOk()
+            ->assertSee('Partida asociada')->assertSee(route('partidas.show', $partida))
+            ->assertDontSee('Detalles asociados');
     }
 
     public function test_auditor_can_consult_and_download_but_cannot_register(): void
@@ -92,7 +101,7 @@ class DocumentoFuenteTest extends TestCase
         $this->actingAs($usuario)->post(route('documentos.store'), [
             'nombre_documento' => 'nuevo.pdf', 'tipo_documento' => 'PDF',
             'id_detalle' => $detalle->id_detalle,
-            'archivo' => UploadedFile::fake()->createWithContent('nuevo.pdf', '%PDF-nuevo'),
+            'archivo' => $this->pdf('nuevo.pdf'),
         ])->assertSessionHasErrors('id_detalle');
 
         $this->assertDatabaseCount('tbldocumentos_fuente', 1);
@@ -109,7 +118,7 @@ class DocumentoFuenteTest extends TestCase
         $this->actingAs($usuario)->post(route('documentos.store'), [
             'nombre_documento' => 'huerfano.pdf', 'tipo_documento' => 'PDF',
             'id_detalle' => 999999,
-            'archivo' => UploadedFile::fake()->createWithContent('huerfano.pdf', '%PDF-huerfano'),
+            'archivo' => $this->pdf('huerfano.pdf'),
         ])->assertSessionHasErrors('id_detalle');
 
         $this->assertDatabaseCount('tbldocumentos_fuente', 0);

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\CuentaContable;
+use Brick\Math\BigDecimal;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +15,7 @@ class LibroContableService
         $query = $this->movimientosQuery()
             // Ordinary details may not have fecha_creacion. The Python
             // movement query uses the partida date for the accounting books.
-            ->selectRaw('p.fecha AS fecha, p.numero_partida, p.concepto, p.tipo_ajuste, '
+            ->selectRaw('p.fecha AS fecha, p.numero_partida, p.concepto, p.tipo_ajuste, p.reversa_de, '
                 .'d.id_detalle, d.descripcion, c.id_cuenta, c.codigo_cuenta, '
                 .'c.nombre_cuenta, c.tipo_cuenta, d.debe, d.haber, '
                 .'d.id_documento, d.fecha_creacion')
@@ -33,7 +34,7 @@ class LibroContableService
         $cuenta = CuentaContable::query()->find($cuentaId);
         $query = $this->movimientosQuery()
             ->where('d.id_cuenta', $cuentaId)
-            ->selectRaw('p.fecha AS fecha, p.numero_partida, p.concepto, p.tipo_ajuste, '
+            ->selectRaw('p.fecha AS fecha, p.numero_partida, p.concepto, p.tipo_ajuste, p.reversa_de, '
                 .'d.id_detalle, d.descripcion, c.id_cuenta, c.codigo_cuenta, '
                 .'c.nombre_cuenta, c.tipo_cuenta, d.debe, d.haber, '
                 .'d.id_documento, d.fecha_creacion')
@@ -44,17 +45,17 @@ class LibroContableService
         $this->applyDateFilters($query, $fechaInicio, $fechaFin);
         $movimientos = $query->get()->map(fn (object $row): array => $this->normalizarMovimiento($row));
 
-        $debe = array_sum(array_map(fn (array $movimiento): int => $this->centavos($movimiento['debe']), $movimientos->all()));
-        $haber = array_sum(array_map(fn (array $movimiento): int => $this->centavos($movimiento['haber']), $movimientos->all()));
-        $diferencia = $debe - $haber;
+        $debe = BigDecimal::sum('0', ...$movimientos->pluck('debe')->all());
+        $haber = BigDecimal::sum('0', ...$movimientos->pluck('haber')->all());
+        $diferencia = $debe->minus($haber);
 
         return [
             'cuenta' => $cuenta,
             'movimientos' => $movimientos,
             'total_debe' => $this->formatear($debe),
             'total_haber' => $this->formatear($haber),
-            'saldo' => $this->formatear(abs($diferencia)),
-            'naturaleza' => $diferencia >= 0 ? 'Deudor' : 'Acreedor',
+            'saldo' => $this->formatear($diferencia->abs()),
+            'naturaleza' => ! $diferencia->isNegative() ? 'Deudor' : 'Acreedor',
         ];
     }
 
@@ -79,12 +80,12 @@ class LibroContableService
                 'tipo' => $movimiento['tipo_cuenta'],
                 'cuenta' => $movimiento['nombre_cuenta'],
                 'codigo' => $movimiento['codigo_cuenta'],
-                'debe_centavos' => 0,
-                'haber_centavos' => 0,
+                'total_debe' => BigDecimal::zero(),
+                'total_haber' => BigDecimal::zero(),
                 'conceptos' => [],
             ];
-            $grupos[$clave]['debe_centavos'] += $this->centavos($movimiento['debe']);
-            $grupos[$clave]['haber_centavos'] += $this->centavos($movimiento['haber']);
+            $grupos[$clave]['total_debe'] = $grupos[$clave]['total_debe']->plus($movimiento['debe']);
+            $grupos[$clave]['total_haber'] = $grupos[$clave]['total_haber']->plus($movimiento['haber']);
             if ($movimiento['concepto'] !== '' && ! in_array($movimiento['concepto'], $grupos[$clave]['conceptos'], true)) {
                 $grupos[$clave]['conceptos'][] = $movimiento['concepto'];
             }
@@ -93,15 +94,15 @@ class LibroContableService
         usort($grupos, static fn (array $a, array $b): int =>
             [$a['codigo'], $a['cuenta']] <=> [$b['codigo'], $b['cuenta']]);
 
-        $totalDebe = $totalHaber = $totalDeudor = $totalAcreedor = 0;
+        $totalDebe = $totalHaber = $totalDeudor = $totalAcreedor = BigDecimal::zero();
         $cuentas = array_map(function (array $grupo) use (&$totalDebe, &$totalHaber, &$totalDeudor, &$totalAcreedor): array {
-            $saldo = $grupo['debe_centavos'] - $grupo['haber_centavos'];
-            $deudor = max($saldo, 0);
-            $acreedor = max(-$saldo, 0);
-            $totalDebe += $grupo['debe_centavos'];
-            $totalHaber += $grupo['haber_centavos'];
-            $totalDeudor += $deudor;
-            $totalAcreedor += $acreedor;
+            $saldo = $grupo['total_debe']->minus($grupo['total_haber']);
+            $deudor = BigDecimal::max($saldo, 0);
+            $acreedor = BigDecimal::max($saldo->negated(), 0);
+            $totalDebe = $totalDebe->plus($grupo['total_debe']);
+            $totalHaber = $totalHaber->plus($grupo['total_haber']);
+            $totalDeudor = $totalDeudor->plus($deudor);
+            $totalAcreedor = $totalAcreedor->plus($acreedor);
 
             return [
                 'id_cuenta' => $grupo['id_cuenta'],
@@ -109,8 +110,8 @@ class LibroContableService
                 'cuenta' => $grupo['cuenta'],
                 'codigo' => $grupo['codigo'],
                 'conceptos' => $grupo['conceptos'],
-                'debe' => $this->formatear($grupo['debe_centavos']),
-                'haber' => $this->formatear($grupo['haber_centavos']),
+                'debe' => $this->formatear($grupo['total_debe']),
+                'haber' => $this->formatear($grupo['total_haber']),
                 'saldo_deudor' => $this->formatear($deudor),
                 'saldo_acreedor' => $this->formatear($acreedor),
             ];
@@ -180,28 +181,28 @@ class LibroContableService
         $resultado = 0;
         foreach ($this->diario($fechaInicio, $fechaFin) as $movimiento) {
             $id = $movimiento['id_cuenta'];
-            $neto = $this->centavos($movimiento['debe']) - $this->centavos($movimiento['haber']);
+            $neto = BigDecimal::of($movimiento['debe'])->minus($movimiento['haber']);
             if (isset($clasificacion[$id])) {
                 [$seccion, $mayor] = $clasificacion[$id];
                 $secciones[$seccion][$mayor->id_cuenta] =
-                    ($secciones[$seccion][$mayor->id_cuenta] ?? 0)
-                    + ($movimiento['tipo_cuenta'] === 'Activo' ? $neto : -$neto);
+                    ($secciones[$seccion][$mayor->id_cuenta] ?? BigDecimal::zero())
+                    ->plus($movimiento['tipo_cuenta'] === 'Activo' ? $neto : $neto->negated());
             } elseif (in_array($movimiento['tipo_cuenta'], ['Ingreso', 'Gasto', 'Costo'], true)) {
-                $resultado -= $neto;
+                $resultado = $resultado->minus($neto);
             }
         }
 
-        if ($resultado !== 0) {
+        if (! $resultado->isZero()) {
             $id = $cuentaResultado?->id_cuenta ?? 'resultado';
-            $secciones['PATRIMONIO'][$id] = ($secciones['PATRIMONIO'][$id] ?? 0) + $resultado;
+            $secciones['PATRIMONIO'][$id] = ($secciones['PATRIMONIO'][$id] ?? BigDecimal::zero())->plus($resultado);
         }
 
         $balance = [];
         $totales = [];
         foreach ($secciones as $seccion => $saldos) {
-            $totales[$seccion] = array_sum($saldos);
+            $totales[$seccion] = BigDecimal::sum(0, ...array_values($saldos));
             $balance[$seccion] = [];
-            foreach (array_filter($saldos) as $id => $saldo) {
+            foreach (array_filter($saldos, fn (BigDecimal $saldo) => ! $saldo->isZero()) as $id => $saldo) {
                 $cuenta = $cuentas->get($id);
                 $balance[$seccion][] = [
                     'id_cuenta' => $cuenta?->id_cuenta,
@@ -213,8 +214,8 @@ class LibroContableService
             usort($balance[$seccion], static fn (array $a, array $b): int => strcmp($a['codigo'], $b['codigo']));
         }
 
-        $activos = $totales['AC_CORRIENTE'] + $totales['AC_NO_CORRIENTE'];
-        $pasivos = $totales['PAS_CORRIENTE'] + $totales['PAS_NO_CORRIENTE'];
+        $activos = $totales['AC_CORRIENTE']->plus($totales['AC_NO_CORRIENTE']);
+        $pasivos = $totales['PAS_CORRIENTE']->plus($totales['PAS_NO_CORRIENTE']);
         $patrimonio = $totales['PATRIMONIO'];
 
         return $balance + [
@@ -225,8 +226,8 @@ class LibroContableService
             'total_activos' => $this->formatear($activos),
             'total_pasivos' => $this->formatear($pasivos),
             'total_patrimonio' => $this->formatear($patrimonio),
-            'total_pasivos_patrimonio' => $this->formatear($pasivos + $patrimonio),
-            'ecuacion_ok' => $activos === $pasivos + $patrimonio,
+            'total_pasivos_patrimonio' => $this->formatear($pasivos->plus($patrimonio)),
+            'ecuacion_ok' => $activos->isEqualTo($pasivos->plus($patrimonio)),
         ];
     }
 
@@ -246,11 +247,11 @@ class LibroContableService
                 'cuenta' => $movimiento['nombre_cuenta'],
                 'codigo' => $movimiento['codigo_cuenta'],
                 'tipo' => $movimiento['tipo_cuenta'],
-                'debe_centavos' => 0,
-                'haber_centavos' => 0,
+                'total_debe' => BigDecimal::zero(),
+                'total_haber' => BigDecimal::zero(),
             ];
-            $agrupadas[$cuenta]['debe_centavos'] += $this->centavos($movimiento['debe']);
-            $agrupadas[$cuenta]['haber_centavos'] += $this->centavos($movimiento['haber']);
+            $agrupadas[$cuenta]['total_debe'] = $agrupadas[$cuenta]['total_debe']->plus($movimiento['debe']);
+            $agrupadas[$cuenta]['total_haber'] = $agrupadas[$cuenta]['total_haber']->plus($movimiento['haber']);
         }
 
         $ingresos = [];
@@ -258,13 +259,13 @@ class LibroContableService
         foreach ($agrupadas as $id => $grupo) {
             $cuenta = ['id_cuenta' => $id, 'codigo' => $grupo['codigo'], 'cuenta' => $grupo['cuenta']];
             if ($grupo['tipo'] === 'Ingreso') {
-                $saldo = $grupo['haber_centavos'] - $grupo['debe_centavos'];
-                if ($saldo !== 0) {
+                $saldo = $grupo['total_haber']->minus($grupo['total_debe']);
+                if (! $saldo->isZero()) {
                     $ingresos[] = $cuenta + ['saldo' => $this->formatear($saldo)];
                 }
             } elseif (in_array($grupo['tipo'], ['Gasto', 'Costo'], true)) {
-                $saldo = $grupo['debe_centavos'] - $grupo['haber_centavos'];
-                if ($saldo !== 0) {
+                $saldo = $grupo['total_debe']->minus($grupo['total_haber']);
+                if (! $saldo->isZero()) {
                     $gastos[] = $cuenta + ['saldo' => $this->formatear($saldo)];
                 }
             }
@@ -273,17 +274,17 @@ class LibroContableService
         usort($ingresos, static fn (array $a, array $b): int => $a['cuenta'] <=> $b['cuenta']);
         usort($gastos, static fn (array $a, array $b): int => $a['cuenta'] <=> $b['cuenta']);
 
-        $totalIngresos = array_sum(array_map(fn (array $fila): int => $this->centavos($fila['saldo']), $ingresos));
-        $totalGastos = array_sum(array_map(fn (array $fila): int => $this->centavos($fila['saldo']), $gastos));
-        $resultado = $totalIngresos - $totalGastos;
+        $totalIngresos = BigDecimal::sum(0, ...array_column($ingresos, 'saldo'));
+        $totalGastos = BigDecimal::sum(0, ...array_column($gastos, 'saldo'));
+        $resultado = $totalIngresos->minus($totalGastos);
 
         return [
             'ingresos' => $ingresos,
             'gastos' => $gastos,
             'total_ingresos' => $this->formatear($totalIngresos),
             'total_gastos' => $this->formatear($totalGastos),
-            'utilidad_neta' => $this->formatear(abs($resultado)),
-            'es_utilidad' => $resultado >= 0,
+            'utilidad_neta' => $this->formatear($resultado->abs()),
+            'es_utilidad' => ! $resultado->isNegative(),
         ];
     }
 
@@ -322,32 +323,19 @@ class LibroContableService
             'concepto_visible' => $esAjuste ? (preg_replace('/^\[AJUSTE:[^\]]+\]\s*/', '', $concepto) ?: $concepto) : $concepto,
             'es_ajuste' => $esAjuste,
             'tipo_ajuste' => $row->tipo_ajuste,
+            'reversa_de' => $row->reversa_de,
             'descripcion' => $row->descripcion,
             'codigo_cuenta' => $row->codigo_cuenta,
             'nombre_cuenta' => $row->nombre_cuenta,
             'tipo_cuenta' => $row->tipo_cuenta,
-            'debe' => $this->formatear($this->centavos($row->debe)),
-            'haber' => $this->formatear($this->centavos($row->haber)),
+            'debe' => $this->formatear(BigDecimal::of((string) $row->debe)),
+            'haber' => $this->formatear(BigDecimal::of((string) $row->haber)),
             'id_documento' => $row->id_documento,
         ];
     }
 
-    private function centavos(mixed $importe): int
+    private function formatear(BigDecimal $importe): string
     {
-        $valor = trim((string) ($importe ?? '0'));
-        $negativo = str_starts_with($valor, '-');
-        $valor = ltrim($valor, '+-');
-        [$entero, $decimal] = array_pad(explode('.', $valor, 2), 2, '');
-        $centavos = ((int) $entero * 100) + (int) str_pad(substr($decimal, 0, 2), 2, '0');
-
-        return $negativo ? -$centavos : $centavos;
-    }
-
-    private function formatear(int $centavos): string
-    {
-        $signo = $centavos < 0 ? '-' : '';
-        $absoluto = abs($centavos);
-
-        return $signo.intdiv($absoluto, 100).'.'.str_pad((string) ($absoluto % 100), 2, '0', STR_PAD_LEFT);
+        return (string) $importe->toScale(2);
     }
 }

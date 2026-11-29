@@ -11,14 +11,13 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Brick\Math\BigDecimal;
 use DomainException;
 use Illuminate\Support\Str;
-use Throwable;
+use RuntimeException;
 
 class InformeEconomicoService
 {
     public function __construct(
         private CalidadProyectoService $calidad,
         private ReferenciaDocumentalService $referencias,
-        private ArchivoDocumentalService $archivos,
         private ComparacionIncrementalService $comparacion,
     ) {}
 
@@ -26,10 +25,8 @@ class InformeEconomicoService
     {
         $r = $evaluacion->instantanea;
         unset($r['insumos']);
-        $ids = array_keys($r['alternativas']);
-        $sensibilidad = $this->sensibilidad($p,$evaluacion,$r,$d['sensibilidad_id'] ?? null);
-        $calculos = $this->calculos($p,$ids,$d['calculos'] ?? []);
-        $calidad = $this->calidad->revisar($p,$evaluacion,$sensibilidad,$calculos);
+        ['sensibilidad' => $sensibilidad, 'calculos' => $calculos, 'calidad' => $calidad] =
+            $this->revisarAlcance($p, $evaluacion, $d);
         $estado = $d['estado'] ?? 'preliminar';
 
         return [
@@ -45,25 +42,57 @@ class InformeEconomicoService
         ];
     }
 
+    public function revisarAlcance(Proyecto $proyecto, Evaluacion $evaluacion, array $seleccion, ?array $vigencia = null): array
+    {
+        $resultado = $evaluacion->instantanea;
+        $sensibilidad = $this->sensibilidad($proyecto, $evaluacion, $resultado, $seleccion['sensibilidad_id'] ?? null);
+        $calculos = $this->calculos($proyecto, array_keys($resultado['alternativas']), $seleccion['calculos'] ?? []);
+
+        foreach ($calculos as $calculo) {
+            $escenario = $calculo['datos']['escenario'] ?? null;
+            if (($calculo['datos']['activo']['moneda'] ?? null) !== $resultado['moneda'] || ($escenario && (
+                $escenario['base'] !== $resultado['escenario']['base']
+                || $escenario['horizonte'] !== $resultado['escenario']['horizonte']
+                || $escenario['periodicidad'] !== $resultado['escenario']['periodicidad']
+                || ! BigDecimal::of($escenario['tasa_anual'])->isEqualTo($resultado['escenario']['anual'])
+                || (isset($escenario['id']) && (int) $escenario['id'] !== (int) $evaluacion->escenario_id)))) {
+                throw new DomainException('El cálculo de activos #'.$calculo['id'].' usa otro escenario, fecha base, horizonte, periodicidad, tasa o moneda.');
+            }
+        }
+
+        return [
+            'sensibilidad' => $sensibilidad,
+            'calculos' => $calculos,
+            'calidad' => $this->calidad->revisar($proyecto, $evaluacion, $sensibilidad, $calculos, $vigencia),
+        ];
+    }
+
     public function guardar(Proyecto $p, array $snapshot): InformeEconomico
     {
         if ($snapshot['estado'] === 'validado' && ! $snapshot['calidad']['puede_validar']) {
             throw new DomainException('El informe aún tiene requisitos críticos pendientes. Puedes guardar un informe preliminar.');
         }
-        $snapshot['folio'] = (string) Str::uuid();
-        $snapshot['fecha_emision'] = now()->toIso8601String();
-        $pdf = $this->pdf($snapshot);
-        $ruta = 'informes/'.$snapshot['folio'].'.pdf';
-        $this->archivos->disco()->put($ruta,$pdf);
-        try {
-            return $p->informesEconomicos()->create([
-                'evaluacion_id'=>$snapshot['evaluacion_id'],'id_usuario'=>$snapshot['responsable']['id'],
-                'estado'=>$snapshot['estado'],'folio'=>$snapshot['folio'],'sha256'=>hash('sha256',$pdf),'instantanea'=>$snapshot,
+        return $p->getConnection()->transaction(function () use ($p, $snapshot): InformeEconomico {
+            $snapshot['folio'] = (string) Str::uuid();
+            $snapshot['fecha_emision'] = now()->toIso8601String();
+            $snapshot['numero_version'] = $p->informesEconomicos()->count() + 1;
+            $pdf = $this->pdf($snapshot);
+            if (! str_starts_with($pdf, '%PDF-')) {
+                throw new RuntimeException('La generación del informe no produjo un PDF.');
+            }
+
+            $informe = $p->informesEconomicos()->create([
+                'evaluacion_id' => $snapshot['evaluacion_id'],
+                'id_usuario' => $snapshot['responsable']['id'],
+                'estado' => $snapshot['estado'],
+                'folio' => $snapshot['folio'],
+                'sha256' => hash('sha256', $pdf),
+                'instantanea' => $snapshot,
             ]);
-        } catch (Throwable $error) {
-            $this->archivos->disco()->delete($ruta);
-            throw $error;
-        }
+            $informe->pdfPendiente()->create(['pdf_base64' => base64_encode($pdf)]);
+
+            return $informe;
+        });
     }
 
     public function pdf(array $informe): string
@@ -74,7 +103,16 @@ class InformeEconomicoService
         $dompdf = $pdf->getDomPDF();
         $canvas = $dompdf->getCanvas();
         $font = $dompdf->getFontMetrics()->getFont('DejaVu Sans');
-        $canvas->page_text(440,765,'Página {PAGE_NUM} de {PAGE_COUNT}',$font,8,[0.21,0.29,0.35]);
+        $color = [0.25, 0.35, 0.42];
+        $canvas->page_script(static function ($pagina, $total, $paginaPdf) use ($font, $color, $informe): void {
+            if ($pagina > 1) {
+                $paginaPdf->text(47, 28, 'ASAGUA · Ingeniería Económica', $font, 8, $color);
+                $paginaPdf->line(47, 42, 565, 42, $color, 0.5);
+            }
+            $paginaPdf->line(47, 748, 565, 748, $color, 0.5);
+            $paginaPdf->text(47, 757, 'Folio '.$informe['folio'], $font, 7, $color);
+            $paginaPdf->text(465, 757, "Página {$pagina} de {$total}", $font, 8, $color);
+        });
 
         return $pdf->output();
     }
@@ -93,11 +131,21 @@ class InformeEconomicoService
             || $base['escenario']['horizonte'] !== $e['horizonte'] || ! BigDecimal::of($base['escenario']['anual'])->isEqualTo($e['anual'])) {
             throw new DomainException('La sensibilidad debe coincidir con la base de la evaluación: escenario, alternativas, perspectiva, moneda y periodicidad.');
         }
-        foreach ($r['alternativas'] as $aid => $a) {
-            foreach (['van','vpc','caue'] as $k) {
-                if (! BigDecimal::of($a['indicadores'][$k])->isEqualTo($base['alternativas'][$aid]['indicadores'][$k])) {
-                    throw new DomainException('Los indicadores de la base de sensibilidad difieren de la evaluación seleccionada.');
-                }
+        if (($s->evaluacion_id !== null && (int) $s->evaluacion_id !== (int) $evaluacion->id)
+            || ! isset($r['insumos'], $datos['insumo_base']['insumos'])
+            || ! $this->calidad->coincidenInsumos($datos['insumo_base']['insumos'], $r['insumos'])) {
+            throw new DomainException('La base de sensibilidad pertenece a otra evaluación o sus insumos difieren. Genérala desde esta evaluación guardada.');
+        }
+        if ((int) $base['referencia'] !== (int) $r['referencia']) {
+            throw new DomainException('La sensibilidad debe usar la misma alternativa de referencia de la evaluación.');
+        }
+        foreach ($r['alternativas'] as $aid => $alternativa) {
+            $simulada = $base['alternativas'][$aid];
+            if (! $this->calidad->coincidenInsumos(
+                array_intersect_key($alternativa, ['indicadores' => true, 'periodos' => true, 'excluidos' => true]),
+                array_intersect_key($simulada, ['indicadores' => true, 'periodos' => true, 'excluidos' => true]),
+            )) {
+                throw new DomainException('Los movimientos o indicadores de la base de sensibilidad difieren de la evaluación seleccionada.');
             }
         }
 

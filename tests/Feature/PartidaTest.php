@@ -3,16 +3,17 @@
 namespace Tests\Feature;
 
 use App\Models\CuentaContable;
-use App\Models\DocumentoFuente;
 use App\Models\Partida;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
+use Tests\Support\RespaldoContable;
+use Illuminate\Support\Str;
+use App\Services\DocumentoFuenteService;
 
 class PartidaTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, RespaldoContable;
 
     public function test_contador_can_register_a_balanced_partida_with_details(): void
     {
@@ -20,8 +21,10 @@ class PartidaTest extends TestCase
         [$debe, $haber] = $this->cuentasActivas();
 
         $response = $this->actingAs($usuario)->post(route('partidas.store'), [
+            'clave_operacion' => (string) Str::uuid(),
             'fecha' => '2026-01-15',
             'concepto' => 'Pago de servicio',
+            'documentos' => $this->respaldo(),
             'detalles' => [
                 ['id_cuenta' => $debe->id_cuenta, 'descripcion' => '', 'debe' => '100.00', 'haber' => '0.00'],
                 ['id_cuenta' => $haber->id_cuenta, 'descripcion' => '', 'debe' => '0.00', 'haber' => '100.00'],
@@ -56,6 +59,8 @@ class PartidaTest extends TestCase
         ])->assertRedirect(route('hoja-trabajo.index'));
 
         $datos = [
+            'clave_operacion' => (string) Str::uuid(),
+            'documentos' => $this->respaldo(),
             'fecha' => today()->subDays(2)->toDateString(),
             'concepto' => '[AJUSTE:Depreciaciones] Partida ordinaria',
             'detalles' => [
@@ -76,13 +81,13 @@ class PartidaTest extends TestCase
     {
         $usuario = User::factory()->create(['rol' => 'Contador']);
         [$debe, $haber] = $this->cuentasActivas();
-        $documento = DocumentoFuente::create([
+        $documento = app(DocumentoFuenteService::class)->registrar([
             'nombre_documento' => 'factura-existente.pdf',
             'tipo_documento' => 'PDF',
-            'archivo' => '%PDF-existente',
-        ]);
+        ], $this->pdf('factura-existente.pdf'));
 
         $response = $this->actingAs($usuario)->post(route('partidas.store'), [
+            'clave_operacion' => (string) Str::uuid(),
             'fecha' => '2026-01-15',
             'concepto' => 'Partida con documento existente',
             'detalles' => [
@@ -102,6 +107,10 @@ class PartidaTest extends TestCase
 
         $partida = Partida::query()->firstOrFail();
         $response->assertRedirect(route('partidas.show', $partida));
+        $this->get(route('partidas.show', $partida))->assertOk()
+            ->assertDontSee('Respaldo específico')->assertDontSee('Registrar reversión')
+            ->assertSee('Documentos de la partida')
+            ->assertSee('factura-existente.pdf');
         $this->assertDatabaseHas('tbldetalles_partida', [
             'id_partida' => $partida->id_partida,
             'id_cuenta' => $debe->id_cuenta,
@@ -120,6 +129,7 @@ class PartidaTest extends TestCase
         [$debe, $haber] = $this->cuentasActivas();
 
         $this->actingAs($usuario)->post(route('partidas.store'), [
+            'clave_operacion' => (string) Str::uuid(),
             'fecha' => '2026-01-15',
             'concepto' => 'Partida con documentos nuevos',
             'detalles' => [
@@ -131,7 +141,7 @@ class PartidaTest extends TestCase
                         'tipo_documento' => 'PDF',
                         'fecha_creacion' => '2026-01-15T10:00',
                         'descripcion' => 'Factura del detalle Debe',
-                        'archivo' => UploadedFile::fake()->createWithContent('factura-1.pdf', '%PDF-1'),
+                        'archivo' => $this->pdf('factura-1.pdf'),
                     ],
                     'debe' => '100.00', 'haber' => '0.00',
                 ],
@@ -143,7 +153,7 @@ class PartidaTest extends TestCase
                         'tipo_documento' => 'PDF',
                         'fecha_creacion' => '2026-01-15T10:05',
                         'descripcion' => 'Recibo del detalle Haber',
-                        'archivo' => UploadedFile::fake()->createWithContent('recibo-2.pdf', '%PDF-2'),
+                        'archivo' => $this->pdf('recibo-2.pdf'),
                     ],
                     'debe' => '0.00', 'haber' => '100.00',
                 ],
@@ -167,6 +177,7 @@ class PartidaTest extends TestCase
         $inexistente = 999999;
 
         $this->actingAs($usuario)->post(route('partidas.store'), [
+            'clave_operacion' => (string) Str::uuid(),
             'fecha' => '2026-01-15',
             'concepto' => 'Partida inválida',
             'detalles' => [
@@ -176,7 +187,7 @@ class PartidaTest extends TestCase
                     'documento_nuevo' => [
                         'nombre_documento' => 'no-debe-guardarse.pdf',
                         'tipo_documento' => 'PDF',
-                        'archivo' => UploadedFile::fake()->createWithContent('no-debe-guardarse.pdf', '%PDF'),
+                        'archivo' => $this->pdf('no-debe-guardarse.pdf'),
                     ],
                     'debe' => '100.00', 'haber' => '0.00',
                 ],
@@ -199,6 +210,7 @@ class PartidaTest extends TestCase
         [$debe, $haber] = $this->cuentasActivas();
 
         $this->actingAs($usuario)->post(route('partidas.store'), [
+            'clave_operacion' => (string) Str::uuid(),
             'fecha' => '2026-01-15',
             'detalles' => [
                 ['id_cuenta' => $debe->id_cuenta, 'debe' => '100.00', 'haber' => '0.00'],
@@ -215,6 +227,7 @@ class PartidaTest extends TestCase
         $usuario = User::factory()->create(['rol' => 'Contador']);
 
         $this->actingAs($usuario)->post(route('partidas.store'), [
+            'clave_operacion' => (string) Str::uuid(),
             'fecha' => '2026-01-15',
             'detalles' => [],
         ])->assertSessionHasErrors('detalles');
@@ -228,6 +241,7 @@ class PartidaTest extends TestCase
         $usuario = User::factory()->create(['rol' => 'Contador']);
 
         $this->actingAs($usuario)->post(route('partidas.store'), [
+            'clave_operacion' => (string) Str::uuid(),
             'fecha' => '2026-01-15',
             'detalles' => [
                 ['id_cuenta' => 999999, 'debe' => '100.00', 'haber' => '0.00'],
@@ -276,6 +290,7 @@ class PartidaTest extends TestCase
 
         $this->actingAs($usuario)
             ->post(route('partidas.store'), [
+            'clave_operacion' => (string) Str::uuid(),
                 'fecha' => '2026-01-15',
                 'concepto' => 'Intento con cuenta agrupadora',
                 'detalles' => [
@@ -299,6 +314,7 @@ class PartidaTest extends TestCase
         ]);
 
         $this->actingAs($usuario)->post(route('partidas.store'), [
+            'clave_operacion' => (string) Str::uuid(),
             'fecha' => '2026-01-15',
             'detalles' => [
                 ['id_cuenta' => $debe->id_cuenta, 'debe' => '100.00', 'haber' => '0.00'],

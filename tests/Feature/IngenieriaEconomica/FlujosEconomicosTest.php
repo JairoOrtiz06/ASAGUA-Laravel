@@ -13,6 +13,7 @@ use App\Models\IngenieriaEconomica\Proyecto;
 use App\Models\Partida;
 use App\Models\User;
 use App\Services\IngenieriaEconomica\DecimalFinanciero;
+use App\Services\IngenieriaEconomica\EvaluacionService;
 use App\Services\IngenieriaEconomica\ProyeccionFlujosService;
 use Brick\Math\BigDecimal;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -337,6 +338,111 @@ class FlujosEconomicosTest extends TestCase
         $this->assertDatabaseCount('tblpartidas', 1);
         $this->assertDatabaseCount('tbldetalles_partida', 1);
         $this->assertDatabaseCount('tbldocumentos_fuente', 1);
+    }
+
+    public function test_un_ahorro_no_se_puede_registrar_como_cobro_en_conceptos_ni_ajustes(): void
+    {
+        [$proyecto, $alternativa, $escenario, $contador] = $this->proyecto();
+        $this->actingAs($contador);
+        $datos = array_replace(self::CONCEPTO, [
+            'nombre' => 'Ahorro de tiempo', 'tipo_concepto' => 'ahorro', 'monto' => '150',
+            'naturaleza_economica' => 'ingreso_real',
+        ]);
+        $alta = route(self::RUTA.'conceptos.store', $proyecto);
+        $formulario = route(self::RUTA.'conceptos.create', $proyecto);
+        $this->from($formulario)->post($alta, $datos + ['alternativa_id' => $alternativa->id])
+            ->assertRedirect($formulario)
+            ->assertSessionHasErrors('naturaleza_economica')
+            ->assertSessionHasInput('naturaleza_economica', 'ingreso_real');
+        $this->get($formulario)->assertOk()->assertSee('naturaleza_economica-error')
+            ->assertSee('value="ingreso_real" selected', false);
+        $this->assertDatabaseCount('ie_conceptos', 0);
+
+        $this->post($alta, array_replace($datos, ['naturaleza_economica' => 'ahorro_estimado'])
+            + ['alternativa_id' => $alternativa->id])->assertRedirect()->assertSessionHasNoErrors();
+        $concepto = $alternativa->conceptos()->sole();
+        $this->patch(route(self::RUTA.'conceptos.update', [$proyecto, $concepto]), $datos)
+            ->assertSessionHasErrors('naturaleza_economica');
+        $this->assertSame('ahorro_estimado', $concepto->fresh()->naturaleza_economica);
+
+        $ajuste = array_diff_key($datos, array_flip(['periodicidad', 'momento_pago'])) + [
+            'escenario_id' => $escenario->id, 'alternativa_id' => $alternativa->id,
+            'fecha_flujo' => '2026-08-01', 'observado' => false, 'justificacion' => 'Valoración del tiempo.',
+        ];
+        $rutaAjuste = route(self::RUTA.'ajustes-flujo.store', $proyecto);
+        $this->post($rutaAjuste, $ajuste)->assertSessionHasErrors('naturaleza_economica');
+        $this->assertDatabaseCount('ie_flujos', 0);
+        $this->post($rutaAjuste, array_replace($ajuste, ['naturaleza_economica' => 'ahorro_estimado']))
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame('ahorro_estimado', $escenario->ajustesFlujo()->sole()->naturaleza_economica);
+
+        $this->post($alta, array_replace($datos, ['tipo_concepto' => 'ingreso']) + ['alternativa_id' => $alternativa->id])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('ie_conceptos', ['tipo_concepto' => 'ingreso', 'naturaleza_economica' => 'ingreso_real']);
+    }
+
+    public function test_un_ahorro_justificado_solo_aporta_a_la_valoracion_y_la_version_historica_se_conserva(): void
+    {
+        [$proyecto, $alternativa, $escenario, $contador] = $this->proyecto();
+        $escenario->update(['horizonte_anios' => 1, 'periodicidad' => 'anual', 'tasa_efectiva_anual' => '0']);
+        $this->concepto($proyecto, $alternativa, ['monto' => '100', 'periodicidad' => 'anual']);
+        $datosAhorro = array_replace(self::CONCEPTO, [
+            'nombre' => 'Tiempo ahorrado', 'tipo_concepto' => 'ahorro', 'periodicidad' => 'anual', 'monto' => '150',
+            'naturaleza_economica' => 'ingreso_real', 'observaciones' => 'Estimación documentada de horas evitadas.',
+        ]);
+        // Reproduce un concepto guardado antes de la nueva validación.
+        $ahorro = $this->concepto($proyecto, $alternativa, $datosAhorro);
+        $motor = app(EvaluacionService::class);
+        $config = ['periodicidad' => 'anual', 'moneda' => 'USD', 'alternativas' => [$alternativa->id]];
+        $anterior = $motor->preparar($proyecto, $escenario, $config + ['perspectiva' => 'caja']);
+        $this->assertSame('50.00', DecimalFinanciero::dinero(BigDecimal::of($anterior['alternativas'][$alternativa->id]['indicadores']['van'])));
+        $historica = $proyecto->evaluaciones()->make([
+            'perspectiva' => 'caja', 'moneda' => 'USD', 'version_motor' => $anterior['version'], 'instantanea' => $anterior,
+        ]);
+        $historica->escenario()->associate($escenario);
+        $historica->usuario()->associate($contador);
+        $historica->saveOrFail();
+        $original = $historica->fresh()->getRawOriginal('instantanea');
+
+        $this->actingAs($contador)->get(route(self::RUTA.'conceptos.edit', [$proyecto, $ahorro]))
+            ->assertOk()->assertSee('Este ahorro se guardó como ingreso de efectivo.');
+        $this->patch(route(self::RUTA.'conceptos.update', [$proyecto, $ahorro]), array_replace($datosAhorro, [
+            'naturaleza_economica' => 'ahorro_estimado',
+        ]))->assertRedirect()->assertSessionHasNoErrors();
+
+        $flujo = $this->generar($proyecto, $escenario, $alternativa, 'anual')['periodos'][1];
+        $this->assertSame('0.00', DecimalFinanciero::dinero($flujo['entradas']));
+        $this->assertSame('-100.00', DecimalFinanciero::dinero($flujo['neto']));
+        $this->assertSame('50.00', DecimalFinanciero::dinero($flujo['neto_economico']));
+        foreach (['caja' => ['-100.00', null], 'economica' => ['50.00', '1.5']] as $perspectiva => [$van, $rcb]) {
+            $resultado = $motor->preparar($proyecto, $escenario, $config + ['perspectiva' => $perspectiva]);
+            $indicadores = $resultado['alternativas'][$alternativa->id]['indicadores'];
+            $this->assertSame($van, DecimalFinanciero::dinero(BigDecimal::of($indicadores['van'])));
+            $this->assertSame('100.00', DecimalFinanciero::dinero(BigDecimal::of($indicadores['vpc'])));
+            $this->assertSame('100.00', DecimalFinanciero::dinero(BigDecimal::of($indicadores['caue'])));
+            $this->assertSame('insuficiente', $indicadores['tir']['estado']);
+            $this->assertSame($rcb, $indicadores['rcb'] === null ? null : (string) BigDecimal::of($indicadores['rcb'])->strippedOfTrailingZeros());
+        }
+        $this->assertSame($original, $historica->fresh()->getRawOriginal('instantanea'));
+    }
+
+    public function test_un_pago_menor_se_refleja_una_vez_en_el_diferencial_frente_a_la_referencia(): void
+    {
+        [$proyecto, $base, $escenario] = $this->proyecto();
+        $escenario->update(['horizonte_anios' => 1, 'periodicidad' => 'anual', 'tasa_efectiva_anual' => '0']);
+        $opcion = $proyecto->alternativas()->create($this->alternativa('Pago menor'));
+        $this->concepto($proyecto, $base, ['monto' => '100', 'periodicidad' => 'anual']);
+        $this->concepto($proyecto, $opcion, ['monto' => '70', 'periodicidad' => 'anual']);
+        foreach (['caja', 'economica'] as $perspectiva) {
+            $resultado = app(EvaluacionService::class)->preparar($proyecto, $escenario, [
+                'periodicidad' => 'anual', 'moneda' => 'USD', 'alternativas' => [$base->id, $opcion->id],
+                'perspectiva' => $perspectiva, 'referencia_id' => $base->id, 'equivalencia' => true,
+            ]);
+            $indicadores = $resultado['alternativas'][$opcion->id]['indicadores'];
+            $this->assertSame('-70.00', DecimalFinanciero::dinero(BigDecimal::of($indicadores['van'])));
+            $this->assertSame('0.00', DecimalFinanciero::dinero(BigDecimal::of($indicadores['vp_beneficios'])));
+            $this->assertSame('30.00', DecimalFinanciero::dinero(BigDecimal::of($resultado['comparaciones'][0]['van'])));
+        }
     }
 
     private function proyecto(): array

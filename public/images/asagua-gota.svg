@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" role="img" aria-labelledby="title">
+  <title id="title">Gota de agua con grifo</title>
+  <path d="M50 6C40 22 16 44 16 65a34 34 0 1 0 68 0C84 44 60 22 50 6Z" fill="#fff" stroke="#1596ce" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M34 37h32a4 4 0 0 1 0 8H34a4 4 0 0 1 0-8Zm12 8h8v10h-8zm-5 10h18a4 4 0 0 1 0 8H41a4 4 0 0 1 0-8Z" fill="#0755a5"/>
+  <path d="M31 61h21c12 0 21 9 21 21v3H59v-3a7 7 0 0 0-7-7H31V61Z" fill="#0755a5"/>
+</svg>

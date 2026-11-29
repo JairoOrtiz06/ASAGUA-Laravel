@@ -1,8 +1,8 @@
+@use('App\Services\IngenieriaEconomica\ContextoEvaluacion')
+
 @php
     use App\Models\IngenieriaEconomica\Concepto;
     use App\Models\IngenieriaEconomica\Evaluacion;
-    use App\Models\IngenieriaEconomica\EvidenciaDocumental;
-    use App\Models\IngenieriaEconomica\VinculoDocumental;
     use App\Services\IngenieriaEconomica\DecimalFinanciero;
     use App\Services\IngenieriaEconomica\MemoriaCalculoService;
     use Brick\Math\BigDecimal;
@@ -38,7 +38,7 @@
             <strong>Bloqueos para emitir como validado</strong>
             <ul>@foreach ($calidad['bloqueos'] as $b)<li>{{ $b['requisito'] }} · {{ $b['detalle'] }}</li>@endforeach</ul>
             @if (!$pdf && isset($proyecto))
-                <a href="{{ route('ingenieria-economica.proyectos.validacion',[$proyecto,'evaluacion_id'=>$informe['evaluacion_id']]) }}">Consultar validación actual del proyecto</a>
+                <a href="{{ ContextoEvaluacion::enlace('validacion',[$proyecto,'evaluacion_id'=>$informe['evaluacion_id']]) }}">Consultar validación actual del proyecto</a>
             @endif
         </div>
     @endif
@@ -125,74 +125,8 @@
         <h4>Comentarios del analista</h4><p class="description">{{ $informe['comentarios'] }}</p>
     @endif
 
-    <h3>Fuentes y evidencias</h3>
-    @forelse ($informe['evidencias'] as $doc)
-        <p><strong>Evidencia #{{ $doc['id'] }} · {{ $doc['titulo'] }}</strong> · {{ EvidenciaDocumental::TIPOS[$doc['tipo']] }} · {{ $fecha($doc['fecha']) }}</p>
-        <p>{{ $doc['procedencia'] }} · {{ EvidenciaDocumental::CALIDADES[$doc['calidad']] }} · {{ EvidenciaDocumental::ESTADOS[$doc['estado']] }}.</p>
-        @if ($doc['observaciones'])<p class="description">{{ $doc['observaciones'] }}</p>@endif
-        <ul>@foreach ($doc['vinculos'] as $v)
-            <li>{{ VinculoDocumental::TIPOS[$v['tipo']] }} #{{ $v['destino_id'] }} · {{ $v['etiqueta'] }}.
-                @if ($v['conciliacion']) {{ VinculoDocumental::CONCILIACIONES[$v['conciliacion']] }}. @endif
-                @include('ingenieria-economica.documental._referencia',['ref'=>$v['referencia'],'contable'=>$v['conciliacion'] !== null])
-                <div class="description">{{ $v['nota'] }}</div></li>
-        @endforeach</ul>
-    @empty
-        <p>No hay evidencias del expediente vinculadas al alcance de esta versión.</p>
-    @endforelse
-    <p>Las citas de conceptos y activos se conservan con el estado original del dato. Una evidencia validada respalda su procedencia. La estimación conserva su clasificación.</p>
+    @include('ingenieria-economica.documental._fuentes-informe')
 </section>
 
 @include('ingenieria-economica.documental._calidad')
-<section class="section">
-    <h3>Anexos · Flujos y memoria de cálculo</h3>
-    <p>FC = beneficios − costos. VAN = Σ FCₜ × P/F. P/F = (1+i)⁻ᵗ. VPC = Σ costosₜ × P/F. CAUE = VPC × A/P anual.
-        RCB divide beneficios presentes entre costos presentes cuando aplica.</p>
-    @foreach ($r['alternativas'] as $a)
-        <h4>{{ $a['nombre'] }}</h4>
-        <p>Factor A/P {{ $decimal($a['indicadores']['factor_ap']) }} · VP de beneficios {{ $importe($a['indicadores']['vp_beneficios']) }} {{ $moneda }}.</p>
-        <div class="table-wrap"><table>
-            <thead><tr><th>Período</th><th>Cierre</th><th>Ingresos</th><th>Costos</th><th>Flujo neto</th><th>P/F</th><th>VP</th></tr></thead>
-            <tbody>@foreach ($a['periodos'] as $n=>$p)
-                <tr><th scope="row">{{ $n }}</th><td>{{ $fecha($p['hasta']) }}</td><td>{{ $importe($p['beneficios']) }}</td><td>{{ $importe($p['costos']) }}</td>
-                    <td>{{ $importe($p['neto']) }}</td><td>{{ $decimal($p['factor']) }}</td><td>{{ $importe($p['vp']) }}</td></tr>
-            @endforeach</tbody>
-        </table></div>
-        <div class="table-wrap"><table>
-            <thead><tr><th>Fecha original</th><th>Origen y estado</th><th>Importe</th><th>Tratamiento</th></tr></thead>
-            <tbody>
-                @foreach ($a['periodos'] as $p)
-                    @foreach ($p['movimientos'] as $m)
-                        @include('ingenieria-economica.documental._movimiento')
-                    @endforeach
-                @endforeach
-                @foreach ($a['excluidos'] as $m)
-                    @include('ingenieria-economica.documental._movimiento')
-                @endforeach
-            </tbody>
-        </table></div>
-    @endforeach
-    @foreach ($r['comparaciones'] as $c)
-        <h4>Memoria incremental · {{ $r['alternativas'][$c['id_a']]['nombre'] }} − {{ $r['alternativas'][$c['id_b']]['nombre'] }}</h4>
-        <div class="table-wrap"><table>
-            <thead><tr><th>Período</th><th>Cierre</th><th>Propio A</th><th>Propio B</th><th>Δ neto</th><th>P/F</th><th>VP incremental</th></tr></thead>
-            <tbody>@foreach ($c['periodos'] as $n=>$p)
-                <tr><th scope="row">{{ $n }}</th><td>{{ $fecha($p['hasta']) }}</td><td>{{ $importe($p['a']) }}</td><td>{{ $importe($p['b']) }}</td>
-                    <td>{{ $importe($p['neto']) }}</td><td>{{ $decimal($p['factor']) }}</td><td>{{ $importe($p['vp']) }}</td></tr>
-            @endforeach</tbody>
-        </table></div>
-    @endforeach
-    <h4>Referencias originales de los datos</h4>
-    @forelse ($r['origenes'] as $clave=>$origen)
-        <p><strong>{{ $clave }} · {{ $origen['nombre'] }}</strong> · Importe original {{ $importe($origen['monto']) }} {{ $moneda }}.</p>
-        @if ($origen['observaciones'] ?? null)<p class="description">{{ $origen['observaciones'] }}</p>@endif
-        <ul>@forelse ($origen['fuentes'] as $fuente)
-            <li>{{ $fecha($fuente['fecha']) }} · {{ $fuente['referencia'] }} · Importe utilizado {{ $importe($fuente['utilizado']) }}.
-                Documento #{{ $fuente['id_documento'] ?? '—' }} · Detalle #{{ $fuente['id_detalle'] ?? '—' }}.
-                <div class="description">{{ $fuente['justificacion'] }}</div></li>
-        @empty
-            <li>Sin cita vinculada en la evaluación original.</li>
-        @endforelse</ul>
-    @empty
-        <p>Sin movimientos documentados en la evaluación original.</p>
-    @endforelse
-</section>
+@include('ingenieria-economica.documental._anexos-informe')

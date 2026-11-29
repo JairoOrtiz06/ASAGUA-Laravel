@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\PasswordRecoveryController;
 use App\Http\Controllers\AjusteController;
 use App\Http\Controllers\CuentaContableController;
 use App\Http\Controllers\BalanceComprobacionController;
@@ -39,6 +40,12 @@ Route::get('/', function () {
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
+    Route::get('/recuperar-contrasena', [PasswordRecoveryController::class, 'create'])->name('password.recovery');
+    Route::post('/recuperar-contrasena/codigo', [PasswordRecoveryController::class, 'sendCode'])->name('password.recovery.send');
+    Route::get('/recuperar-contrasena/codigo', [PasswordRecoveryController::class, 'codeForm'])->name('password.recovery.code');
+    Route::post('/recuperar-contrasena/verificar', [PasswordRecoveryController::class, 'verifyCode'])->name('password.recovery.verify');
+    Route::get('/recuperar-contrasena/nueva', [PasswordRecoveryController::class, 'resetForm'])->name('password.recovery.reset');
+    Route::post('/recuperar-contrasena/nueva', [PasswordRecoveryController::class, 'resetPassword'])->name('password.recovery.update');
 });
 
 Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->group(function (): void {
@@ -48,6 +55,7 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->gro
     Route::middleware('role:Contador')->group(function (): void {
         Route::get('/portal/contador', [PortalController::class, 'contador'])->name('portal.contador');
         Route::prefix('ingenieria-economica')->name('ingenieria-economica.')->scopeBindings()
+            ->middleware(\App\Http\Middleware\ResolverContextoEvaluacion::class)
             ->where(['proyecto' => '[0-9]+', 'alternativa' => '[0-9]+', 'escenario' => '[0-9]+', 'concepto' => '[0-9]+', 'fuente' => '[0-9]+', 'activo' => '[0-9]+'])
             ->group(function (): void {
                 Route::view('/', 'ingenieria-economica.index')->name('index');
@@ -117,10 +125,12 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->gro
                         Route::post('/', [InformeEconomicoController::class, 'store'])->name('store');
                         Route::get('/{informe}', [InformeEconomicoController::class, 'show'])->whereNumber('informe')->name('show');
                         Route::get('/{informe}/pdf', [InformeEconomicoController::class, 'download'])->whereNumber('informe')->name('download');
+                        Route::post('/{informe}/publicar', [InformeEconomicoController::class, 'publicar'])->whereNumber('informe')->name('publicar');
                     });
                 });
                 Route::prefix('proyectos/{proyecto}/evaluaciones')->name('proyectos.evaluaciones.')->group(function (): void {
                     Route::get('/', [EvaluacionController::class, 'index'])->name('index');
+                    Route::post('/seleccion', [EvaluacionController::class, 'seleccion'])->name('seleccion');
                     Route::post('/vista-previa', [EvaluacionController::class, 'preview'])->name('preview');
                     Route::post('/', [EvaluacionController::class, 'store'])->name('store');
                     Route::get('/{evaluacion}', [EvaluacionController::class, 'show'])->whereNumber('evaluacion')->name('show');
@@ -131,7 +141,7 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->gro
                     ->whereNumber('ajuste')->name('proyectos.ajustes-flujo.destroy');
                 Route::post('proyectos/{proyecto}/escenarios/previsualizar', [EscenarioController::class, 'previsualizar'])
                     ->name('proyectos.escenarios.previsualizar');
-                Route::resource('proyectos.escenarios', EscenarioController::class)->only(['create', 'store', 'edit', 'update', 'destroy'])
+                Route::resource('proyectos.escenarios', EscenarioController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
                     ->parameters(['proyectos' => 'proyecto', 'escenarios' => 'escenario']);
                 Route::patch('proyectos/{proyecto}/escenarios/{escenario}/principal', [EscenarioController::class, 'principal'])
                     ->name('proyectos.escenarios.principal');
@@ -144,6 +154,10 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->gro
         Route::get('/documentos', [DocumentoFuenteController::class, 'index'])->name('documentos.index');
         Route::get('/documentos/{documento}', [DocumentoFuenteController::class, 'show'])
             ->whereNumber('documento')->name('documentos.show');
+        Route::get('/documentos/{documento}/vista-previa', [DocumentoFuenteController::class, 'preview'])
+            ->whereNumber('documento')->name('documentos.preview');
+        Route::get('/documentos/{documento}/contenido', [DocumentoFuenteController::class, 'content'])
+            ->whereNumber('documento')->name('documentos.content');
         Route::get('/documentos/{documento}/archivo', [DocumentoFuenteController::class, 'download'])
             ->whereNumber('documento')->name('documentos.download');
     });
@@ -179,6 +193,12 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->gro
         Route::post('/hoja-trabajo/cierre', [HojaTrabajoController::class, 'cerrar'])->name('hoja-trabajo.cerrar');
         Route::get('/partidas/registrar', [PartidaController::class, 'create'])->name('partidas.create');
         Route::post('/partidas', [PartidaController::class, 'store'])->name('partidas.store');
+        Route::get('/partidas/borradores/{borrador}', [PartidaController::class, 'showDraft'])->whereUuid('borrador')->name('partidas.borradores.show');
+        Route::get('/partidas/borradores/{borrador}/editar', [PartidaController::class, 'edit'])->whereUuid('borrador')->name('partidas.borradores.edit');
+        Route::put('/partidas/borradores/{borrador}', [PartidaController::class, 'update'])->whereUuid('borrador')->name('partidas.borradores.update');
+        Route::delete('/partidas/borradores/{borrador}', [PartidaController::class, 'destroy'])->whereUuid('borrador')->name('partidas.borradores.destroy');
+        Route::post('/partidas/borradores/{borrador}/contabilizar', [PartidaController::class, 'postDraft'])->whereUuid('borrador')->name('partidas.borradores.post');
+        Route::post('/partidas/{partida}/reversion', [PartidaController::class, 'reverse'])->whereNumber('partida')->name('partidas.reverse');
         Route::get('/ajustes', [AjusteController::class, 'index'])->name('ajustes.index');
         Route::get('/ajustes/registrar', [AjusteController::class, 'create'])->name('ajustes.create');
         Route::post('/ajustes', [AjusteController::class, 'store'])->name('ajustes.store');

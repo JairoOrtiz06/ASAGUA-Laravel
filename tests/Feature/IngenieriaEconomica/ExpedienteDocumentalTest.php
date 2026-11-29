@@ -7,13 +7,22 @@ use App\Models\DetallePartida;
 use App\Models\DocumentoFuente;
 use App\Models\IngenieriaEconomica\EvidenciaDocumental;
 use App\Models\IngenieriaEconomica\InformeEconomico;
+use App\Models\IngenieriaEconomica\PdfInformePendiente;
 use App\Models\IngenieriaEconomica\Proyecto;
 use App\Models\Partida;
 use App\Models\User;
 use App\Services\IngenieriaEconomica\EvaluacionService;
+use App\Services\IngenieriaEconomica\ArchivoDocumentalService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
+use Mockery;
+use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
+use stdClass;
 use Tests\TestCase;
 
 class ExpedienteDocumentalTest extends TestCase
@@ -109,12 +118,25 @@ class ExpedienteDocumentalTest extends TestCase
         $this->assertDatabaseCount('ie_informes',0);
         $this->post(route(self::R.'informes.store',$p),$d + ['firma'=>$preview->viewData('firma')])->assertRedirect()->assertSessionHasNoErrors();
         $version = InformeEconomico::query()->sole();
+        $this->get(route(self::R.'show', $p))->assertOk()
+            ->assertSee(route(self::R.'informes.index', $p).'#historial-informes');
+        $this->get(route(self::R.'informes.index', $p))->assertOk()
+            ->assertSeeInOrder(['id="historial-informes"', route(self::R.'informes.show', [$p, $version])], false);
         $pdf = Storage::disk('ingenieria_privada')->get('informes/'.$version->folio.'.pdf');
         $this->assertStringStartsWith('%PDF-',$pdf);
         $this->assertGreaterThan(3,preg_match_all('/\/Type\s*\/Page\b/',$pdf));
         $this->assertSame($version->sha256,hash('sha256',$pdf));
         $url = route(self::R.'informes.download',[$p,$version]);
         $this->assertSame($pdf,$this->get($url)->assertDownload()->streamedContent());
+        $this->assertSame(1, $version->instantanea['numero_version']);
+        $this->post(route(self::R.'informes.store', $p), $d + ['firma' => $preview->viewData('firma')])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $nuevaVersion = InformeEconomico::query()->latest('id')->firstOrFail();
+        $this->assertSame(2, $nuevaVersion->instantanea['numero_version']);
+        $this->assertSame($version->evaluacion_id, $nuevaVersion->evaluacion_id);
+        $this->assertNotSame($version->folio, $nuevaVersion->folio);
+        $this->assertSame($pdf, $this->get($url)->assertDownload()->streamedContent());
+
         $instantanea = $version->instantanea;
         $instantaneaEvaluacion = $evaluacion->fresh()->instantanea;
         $p->update(['horizonte_anios' => 101]);
@@ -145,6 +167,218 @@ class ExpedienteDocumentalTest extends TestCase
         $this->actingAs($otro)->get($url)->assertForbidden();
     }
 
+    public function test_el_rollback_exterior_no_deja_un_pdf_huerfano(): void
+    {
+        $disco = Storage::fake('ingenieria_privada');
+        [$proyecto, $datos] = $this->emisionPreliminar();
+        try {
+            DB::transaction(function () use ($proyecto, $datos, $disco): void {
+                $this->post(route(self::R.'informes.store', $proyecto), $datos)
+                    ->assertRedirect()->assertSessionHasErrors('informe')->assertSessionMissing('status');
+                $this->assertDatabaseCount('ie_informes', 1);
+                $this->assertDatabaseCount('ie_pdf_informes_pendientes', 1);
+                $this->assertSame([], $disco->allFiles('informes'));
+                throw new RuntimeException('Rollback exterior de prueba.');
+            });
+        } catch (RuntimeException $error) {
+            $this->assertSame('Rollback exterior de prueba.', $error->getMessage());
+        }
+        $this->assertDatabaseCount('ie_informes', 0);
+        $this->assertDatabaseCount('ie_pdf_informes_pendientes', 0);
+        $this->assertSame([], $disco->allFiles('informes'));
+    }
+
+    #[DataProvider('fallosAntesDeConfirmar')]
+    public function test_un_fallo_antes_de_confirmar_revierte_el_informe_y_su_pdf(string $fase): void
+    {
+        $disco = Storage::fake('ingenieria_privada');
+        [$proyecto, $datos] = $this->emisionPreliminar();
+        if ($fase === 'generacion') {
+            Pdf::shouldReceive('setOption')->once()->andThrow(new RuntimeException('Fallo de Dompdf.'));
+        } elseif ($fase === 'insercion') {
+            Event::listen('eloquent.creating: '.InformeEconomico::class, static function (InformeEconomico $informe): void {
+                $informe->evaluacion_id = 0;
+            });
+        } else {
+            Event::listen('eloquent.created: '.PdfInformePendiente::class, static function (): void {
+                throw new RuntimeException('Fallo antes de confirmar ambos registros.');
+            });
+        }
+
+        $this->post(route(self::R.'informes.store', $proyecto), $datos)->assertServerError()->assertSessionMissing('status');
+        $this->assertDatabaseCount('ie_informes', 0);
+        $this->assertDatabaseCount('ie_pdf_informes_pendientes', 0);
+        $this->assertSame([], $disco->allFiles('informes'));
+    }
+
+    public static function fallosAntesDeConfirmar(): array
+    {
+        return [
+            'generación' => ['generacion'],
+            'inserción' => ['insercion'],
+            'después de insertar' => ['antes del commit'],
+        ];
+    }
+
+    public function test_un_fallo_de_escritura_se_recupera_con_el_mismo_folio_y_protege_la_descarga(): void
+    {
+        $disco = Storage::fake('ingenieria_privada');
+        [$proyecto, $datos, $usuario] = $this->emisionPreliminar();
+        $rutaEmision = route(self::R.'informes.store', $proyecto);
+        $this->post($rutaEmision, $datos)->assertRedirect()->assertSessionHasNoErrors();
+        $anterior = $proyecto->informesEconomicos()->sole();
+        $rutaAnterior = 'informes/'.$anterior->folio.'.pdf';
+        $pdfAnterior = $disco->get($rutaAnterior);
+
+        $discoConFallo = Mockery::mock($disco);
+        $discoConFallo->shouldReceive('put')->once()->andReturnUsing(function ($ruta) use ($disco): never {
+            $disco->put($ruta, 'PDF parcial');
+            throw new RuntimeException('Fallo de escritura después de escribir algunos bytes.');
+        });
+        $archivos = $this->partialMock(ArchivoDocumentalService::class);
+        $archivos->shouldReceive('disco')->andReturn($discoConFallo);
+        $this->post($rutaEmision, $datos)->assertRedirect()->assertSessionHasErrors('informe')->assertSessionMissing('status');
+        $informe = $proyecto->informesEconomicos()->latest('id')->firstOrFail();
+        $rutaPdf = 'informes/'.$informe->folio.'.pdf';
+        $this->assertSame(2, $informe->instantanea['numero_version']);
+        $this->assertDatabaseCount('ie_pdf_informes_pendientes', 1);
+        $this->assertSame([$rutaAnterior], $disco->allFiles('informes'));
+        $pdf = base64_decode($informe->pdfPendiente()->sole()->pdf_base64, true);
+        $this->assertSame($informe->sha256, hash('sha256', $pdf));
+        $this->get(route(self::R.'informes.index', $proyecto))->assertOk()->assertSee('Publicación pendiente');
+        $this->get(route(self::R.'informes.show', [$proyecto, $informe]))->assertOk()->assertSee('Reintentar publicación del PDF');
+        $descarga = route(self::R.'informes.download', [$proyecto, $informe]);
+        $reintento = route(self::R.'informes.publicar', [$proyecto, $informe]);
+        $this->get($descarga)->assertConflict();
+        $this->actingAs(User::factory()->create())->post($reintento)->assertForbidden();
+
+        $this->app->instance(ArchivoDocumentalService::class, new ArchivoDocumentalService);
+        // Un temporal parcial también puede quedar tras una interrupción abrupta.
+        $disco->put($rutaPdf.'.pendiente', 'PDF parcial');
+        $this->actingAs($usuario)->post($reintento)->assertRedirect()->assertSessionHasNoErrors()->assertSessionHas('status');
+        $this->post($reintento)->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('ie_informes', 2);
+        $this->assertDatabaseCount('ie_pdf_informes_pendientes', 0);
+        $disco->assertMissing($rutaPdf.'.pendiente');
+        $this->assertSame($pdfAnterior, $disco->get($rutaAnterior));
+        $this->assertSame($pdf, $this->get($descarga)->assertDownload()->streamedContent());
+        $disco->put($rutaPdf, 'archivo alterado en el disco de pruebas');
+        $this->get($descarga)->assertConflict();
+    }
+
+    public function test_un_fallo_despues_de_publicar_se_recupera_sin_reemplazar_el_pdf(): void
+    {
+        $disco = Storage::fake('ingenieria_privada');
+        [$proyecto, $datos] = $this->emisionPreliminar();
+        $interrumpir = true;
+        Event::listen('eloquent.deleting: '.PdfInformePendiente::class, static function () use (&$interrumpir): void {
+            if ($interrumpir) {
+                throw new RuntimeException('Interrupción antes de confirmar la publicación.');
+            }
+        });
+
+        $this->post(route(self::R.'informes.store', $proyecto), $datos)
+            ->assertRedirect()->assertSessionHasErrors('informe')->assertSessionMissing('status');
+        $informe = $proyecto->informesEconomicos()->sole();
+        $this->assertDatabaseCount('ie_pdf_informes_pendientes', 1);
+        $ruta = 'informes/'.$informe->folio.'.pdf';
+        $this->assertSame($informe->sha256, hash('sha256', $disco->get($ruta)));
+        $identidadArchivo = fileinode($disco->path($ruta));
+        $descarga = route(self::R.'informes.download', [$proyecto, $informe]);
+        $this->get($descarga)->assertConflict();
+
+        $interrumpir = false;
+        $this->post(route(self::R.'informes.publicar', [$proyecto, $informe]))->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('ie_informes', 1);
+        $this->assertDatabaseCount('ie_pdf_informes_pendientes', 0);
+        $this->assertSame([$ruta], $disco->allFiles('informes'));
+        clearstatcache(true, $disco->path($ruta));
+        $this->assertSame($identidadArchivo, fileinode($disco->path($ruta)));
+        $this->get($descarga)->assertDownload();
+    }
+
+    private function emisionPreliminar(): array
+    {
+        [$proyecto, $usuario, $escenario, $alternativa] = $this->proyecto();
+        $evaluacion = $this->evaluacion($proyecto, $usuario, $escenario, $alternativa);
+        $datos = ['evaluacion_id' => $evaluacion->id, 'estado' => 'preliminar'];
+        $previa = $this->actingAs($usuario)->post(route(self::R.'informes.preview', $proyecto), $datos)->assertOk();
+
+        return [$proyecto, $datos + ['firma' => $previa->viewData('firma')], $usuario];
+    }
+
+    public function test_pdf_con_tres_alternativas_distingue_el_mayor_van_del_menor_costo(): void
+    {
+        Storage::fake('ingenieria_privada');
+        [$proyecto, $usuario, $escenario, $base, $concepto] = $this->proyecto();
+        $nombreLargo = 'Intervención integral con mantenimiento programado, seguimiento técnico y beneficios operativos';
+        $base->update(['viabilidad_tecnica' => 'viable']);
+        $concepto->update(['monto' => '20', 'periodicidad' => 'anual']);
+        $ids = [$base->id];
+
+        foreach ([[$nombreLargo, '100', '300'], ['Intervención complementaria', '80', '40']] as [$nombre, $costo, $beneficio]) {
+            $alternativa = $proyecto->alternativas()->create([
+                'nombre' => $nombre,
+                'estado_implementacion' => 'no_implementada',
+                'viabilidad_tecnica' => 'viable',
+            ]);
+            $ids[] = $alternativa->id;
+            foreach ([['costo_operativo', 'desembolso_real', $costo], ['ahorro', 'ahorro_estimado', $beneficio]] as [$tipo, $naturaleza, $monto]) {
+                $movimiento = $proyecto->conceptos()->make([
+                    'nombre' => $tipo, 'tipo_concepto' => $tipo, 'naturaleza_economica' => $naturaleza,
+                    'monto' => $monto, 'moneda' => 'USD', 'periodicidad' => 'anual', 'momento_pago' => 'fin',
+                    'clasificacion_decision' => 'diferencial', 'estado_dato' => 'estimado',
+                    'observaciones' => 'Supuesto de valoración registrado para verificar la presentación del informe.',
+                ]);
+                $movimiento->alternativa()->associate($alternativa);
+                $movimiento->save();
+            }
+        }
+
+        $resultado = app(EvaluacionService::class)->preparar($proyecto, $escenario, [
+            'periodicidad' => 'anual', 'moneda' => 'USD', 'perspectiva' => 'economica',
+            'alternativas' => $ids, 'equivalencia' => false,
+        ]);
+        $evaluacion = $proyecto->evaluaciones()->make([
+            'moneda' => 'USD', 'perspectiva' => 'economica', 'version_motor' => $resultado['version'],
+            'instantanea' => $resultado,
+        ]);
+        $evaluacion->escenario()->associate($escenario);
+        $evaluacion->usuario()->associate($usuario);
+        $jsonOriginal = $evaluacion->getAttributes()['instantanea'];
+        $evaluacion->save();
+
+        $jsonAntes = $evaluacion->fresh()->getRawOriginal('instantanea');
+        $original = json_decode($jsonOriginal, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame(
+            $this->normalizarJson($original),
+            $this->normalizarJson(json_decode($jsonAntes, flags: JSON_THROW_ON_ERROR)),
+        );
+
+        $datos = ['evaluacion_id' => $evaluacion->id, 'estado' => 'preliminar'];
+        $previa = $this->actingAs($usuario)->post(route(self::R.'informes.preview', $proyecto), $datos)->assertOk();
+        $this->post(route(self::R.'informes.store', $proyecto), $datos + ['firma' => $previa->viewData('firma')])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $version = $proyecto->informesEconomicos()->sole();
+        $this->assertSame($evaluacion->id, $version->evaluacion_id);
+        $instantaneaInforme = json_decode($version->getRawOriginal('instantanea'), flags: JSON_THROW_ON_ERROR);
+        $this->assertSame($evaluacion->id, $instantaneaInforme->evaluacion_id);
+        unset($original->insumos);
+        $this->assertSame(
+            $this->normalizarJson($original),
+            $this->normalizarJson($instantaneaInforme->evaluacion),
+        );
+
+        $html = view('ingenieria-economica.documental.pdf', ['informe' => $version->instantanea])->render();
+        $this->assertStringContainsString('Mayor VAN · '.$nombreLargo, $html);
+        $this->assertStringContainsString($base->nombre.' registra el menor VPC', $html);
+        $this->assertStringContainsString('Decisión condicionada', $html);
+        $this->assertStringContainsString('barra negativa', $html);
+        $this->assertStringStartsWith('%PDF-', $this->get(route(self::R.'informes.download', [$proyecto, $version]))
+            ->assertDownload()->streamedContent());
+        $this->assertSame($jsonAntes, $evaluacion->fresh()->getRawOriginal('instantanea'));
+    }
+
     public function test_validado_requiere_respaldos_y_evaluacion_vigente(): void
     {
         Storage::fake('ingenieria_privada');
@@ -165,8 +399,48 @@ class ExpedienteDocumentalTest extends TestCase
         $vista = $this->post(route(self::R.'informes.preview',$p),$d)->assertOk()->assertSee('Guardar versión y PDF');
         $this->post(route(self::R.'informes.store',$p),$d + ['firma'=>$vista->viewData('firma')])->assertRedirect()->assertSessionHasNoErrors();
         $this->assertSame('validado',InformeEconomico::query()->sole()->estado);
+        $recorrido = route(self::R.'show', [$p, 'contexto' => ['evaluacion_id' => $eval->id]]);
+        $this->get($recorrido)->assertOk()->assertSee('Informe validado emitido')->assertSee('Ver informe emitido');
         $c->update(['monto'=>'40']);
         $this->post(route(self::R.'informes.preview',$p),$d)->assertOk()->assertSee('emisión como validado está bloqueada')->assertSee('insumos vigentes');
+        $this->get($recorrido)->assertOk()->assertSee('Informe validado emitido')
+            ->assertSee('Una nueva emisión requiere revisión')->assertSee('Preparar una nueva evaluación');
+    }
+
+    public function test_progreso_prioriza_inconsistencia_de_moneda_y_conserva_version_historica(): void
+    {
+        Storage::fake('ingenieria_privada');
+        [$p, $u, $esc, $alt, $concepto] = $this->proyecto();
+        $alt->update(['viabilidad_tecnica' => 'viable']);
+        $concepto->update(['estado_dato' => 'confirmado']);
+        $eval = $this->evaluacion($p, $u, $esc, $alt);
+        $seleccion = ['escenario_id' => $esc->id, 'alternativas' => [$alt->id], 'moneda' => 'USD',
+            'periodicidad' => 'mensual', 'perspectiva' => 'caja', 'referencia_id' => $alt->id];
+        $ruta = route(self::R.'show', [$p, 'contexto' => $seleccion]);
+        $this->actingAs($u)->get($ruta)->assertOk()->assertSee('La TMAR permite calcular')
+            ->assertSee('La comparación incremental no aplica')->assertSee('Evaluación #'.$eval->id);
+        $concepto->update(['moneda' => 'EUR']);
+        $vista = $this->get($ruta)->assertOk()->assertSee('quedó fuera por usar otra moneda');
+        $progreso = $vista->viewData('progreso');
+        $this->assertSame(3, $progreso['accion']['paso']);
+        $this->assertSame('flujos.index', $progreso['accion']['ruta']);
+        $historial = ['contexto' => ['evaluacion_id' => $eval->id]];
+        $this->get(route(self::R.'show', [$p, ...$historial]))->assertOk()
+            ->assertSee('consulta de instantánea histórica')->assertSee('Cambiaron alternativas, conceptos, fuentes o ajustes');
+        $this->get(route(self::R.'flujos.index', [$p, ...$historial]))->assertOk()->assertSee('Ver memoria de la evaluación');
+    }
+
+    public function test_validacion_e_informes_comparten_la_revision_de_la_version_explicita(): void
+    {
+        Storage::fake('ingenieria_privada');
+        [$p, $u, $esc, $alt] = $this->proyecto();
+        $e = $this->evaluacion($p, $u, $esc, $alt);
+        $consulta = [$p, 'contexto' => ['evaluacion_id' => $e->id]];
+        $validacion = $this->actingAs($u)->get(route(self::R.'validacion', $consulta))->assertOk();
+        $informes = $this->get(route(self::R.'informes.index', $consulta))->assertOk();
+        $this->assertSame($validacion->viewData('calidad'), $informes->viewData('informe')['calidad']);
+        $this->assertSame($e->id, $informes->viewData('informe')['evaluacion_id']);
+        $this->get(route(self::R.'validacion', $p))->assertOk()->assertSee('Sin evaluación guardada');
     }
 
     public function test_selector_busca_y_confirma_registros_autorizados_con_paginacion(): void
@@ -203,6 +477,32 @@ class ExpedienteDocumentalTest extends TestCase
         $this->get(route(self::R.'evidencias.index',[$p,'tipo'=>'concepto','registro'=>$concepto->id]))->assertOk()->assertSee('Vinculada');
         $this->actingAs($otro)->get($url.'?tipo=concepto')->assertForbidden();
         $this->get(route(self::R.'evidencias.show',[$ajeno,$e,'tipo'=>'cuenta']))->assertNotFound();
+    }
+
+    public function test_respaldo_documental_conserva_el_regreso_al_escenario(): void
+    {
+        [$proyecto, $usuario, $escenario, $alternativa, $concepto] = $this->proyecto();
+        $contexto = ['tipo' => 'escenario', 'registro' => $escenario->id];
+        $expediente = route(self::R.'evidencias.index', [$proyecto, ...$contexto]);
+        $this->actingAs($usuario)->get($expediente)->assertOk()
+            ->assertSee('Volver a escenarios')
+            ->assertSee(route(self::R.'escenarios.index', $proyecto), false);
+
+        $this->get(route(self::R.'evidencias.create', [$proyecto, ...$contexto]))->assertOk()
+            ->assertSee('Volver a evidencias')->assertSee($expediente);
+        $respuesta = $this->post(route(self::R.'evidencias.store', [$proyecto, ...$contexto]), $this->datos())
+            ->assertSessionHasNoErrors();
+        $item = $proyecto->evidenciasDocumentales()->sole();
+        $detalle = route(self::R.'evidencias.show', [$proyecto, $item, ...$contexto]);
+        $respuesta->assertRedirect($detalle);
+        $this->get($detalle)->assertOk()->assertSee($expediente)->assertSee('Confirmar vínculo');
+
+        $this->get(route(self::R.'evidencias.index', [$proyecto, 'tipo' => 'alternativa', 'registro' => $alternativa->id]))
+            ->assertOk()->assertSee('Volver a alternativas');
+        $this->get(route(self::R.'evidencias.index', [$proyecto, 'tipo' => 'concepto', 'registro' => $concepto->id, 'origen' => 'editar-concepto']))
+            ->assertOk()->assertSee(route(self::R.'conceptos.edit', [$proyecto, $concepto]), false);
+        $this->get(route(self::R.'evidencias.index', [$proyecto, 'origen' => 'informes']))
+            ->assertOk()->assertSee('Volver a informes');
     }
 
     public function test_respaldo_sin_adjunto_explica_validacion_y_conserva_citas_guardadas(): void
@@ -368,6 +668,22 @@ class ExpedienteDocumentalTest extends TestCase
         $this->delete(route(self::R.'alternativas.destroy',[$p,$sinDependencias]))->assertSessionHasErrors('alternativa');
         $this->assertModelExists($sinDependencias);
         $this->assertSame($original, $evaluacion->fresh()->getRawOriginal('instantanea'));
+    }
+
+    private function normalizarJson(mixed $valor): mixed
+    {
+        if ($valor instanceof stdClass) {
+            $propiedades = get_object_vars($valor);
+            ksort($propiedades, SORT_STRING);
+
+            return ['objeto', array_map($this->normalizarJson(...), $propiedades)];
+        }
+
+        if (is_array($valor)) {
+            return ['lista', array_map($this->normalizarJson(...), $valor)];
+        }
+
+        return $valor;
     }
 
     private function proyecto(): array
