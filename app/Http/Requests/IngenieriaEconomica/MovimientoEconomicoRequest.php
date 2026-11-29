@@ -39,6 +39,10 @@ abstract class MovimientoEconomicoRequest extends ConfiguracionRequest
         if ($exigida !== null && $exigida !== $direccion) {
             $validator->errors()->add('naturaleza_economica', 'La naturaleza económica debe ser compatible con la dirección del concepto.');
         }
+
+        if ($datos['tipo_concepto'] === 'ahorro' && $datos['naturaleza_economica'] === 'ingreso_real') {
+            $validator->errors()->add('naturaleza_economica', 'Selecciona Ahorro estimado si estás valorando un beneficio. Si esperas un cobro, elige el tipo Ingreso. Si pagarás menos, registra el desembolso de cada alternativa.');
+        }
     }
 
     public function messages(): array

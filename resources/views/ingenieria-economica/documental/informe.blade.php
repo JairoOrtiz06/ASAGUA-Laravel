@@ -6,7 +6,15 @@
 @include('ingenieria-economica.documental._cabecera',['titulo'=>$guardado?'Informe guardado #'.$guardado->id:'Vista previa del informe','nombreProyecto'=>$informe['evaluacion']['proyecto']['nombre']])
 @if ($guardado)
     <p><strong>{{ ucfirst($guardado->estado) }}</strong> · Folio {{ $guardado->folio }} · {{ $guardado->created_at->format('d/m/Y H:i') }}</p>
-    <a class="button" href="{{ ContextoEvaluacion::enlace('informes.download',[$proyecto,$guardado]) }}">Descargar PDF guardado</a>
+    @if ($guardado->pdf_pendiente_exists)
+        <p class="economia-aviso" role="status">Publicación del PDF pendiente. Puedes reintentar con el mismo folio y versión.</p>
+        <form method="POST" action="{{ ContextoEvaluacion::enlace('informes.publicar',[$proyecto,$guardado]) }}">
+            @csrf
+            <button class="button">Reintentar publicación del PDF</button>
+        </form>
+    @else
+        <a class="button" href="{{ ContextoEvaluacion::enlace('informes.download',[$proyecto,$guardado]) }}">Descargar PDF guardado</a>
+    @endif
     @unless (isset($informe['resumen']['alternativas']))
         <p class="muted">Versión emitida con el criterio de presentación anterior. Consulta la evaluación original para ver la interpretación vigente.</p>
         <a href="{{ ContextoEvaluacion::enlace('evaluaciones.show',[$proyecto,$guardado->evaluacion_id]) }}">Abrir evaluación original</a>

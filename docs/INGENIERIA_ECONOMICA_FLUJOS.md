@@ -8,6 +8,26 @@ El ámbito de un concepto queda definido al crearlo. Los conceptos comunes se re
 
 Las evidencias guardan referencia, fecha, importe observado, importe utilizado y justificación. Se puede vincular un documento fuente o el ID de un detalle de partida existente. La integración solo consulta esos registros y no trata el Debe ni el Haber como desembolso. Un asiento requiere evidencia adicional para acreditar pago. Los dos importes de evidencia están expresados en la moneda del concepto.
 
+## Tipo y naturaleza económica
+
+La matriz se aplica al alta, la edición y la vista previa de conceptos, y al alta de ajustes manuales. Las demás reglas de fechas, periodicidad y ámbito también se aplican.
+
+| Tipo | Ingreso de efectivo | Desembolso de efectivo | Ahorro estimado | Costo de oportunidad | No monetario |
+|---|---|---|---|---|---|
+| Ingreso, valor de rescate | Sí | No | Sí, como valoración justificada | No | Sí |
+| Ahorro | No | No | Sí | No | Sí |
+| Inversión inicial o adicional, costo operativo, mantenimiento | No | Sí | No | Sí | Sí |
+| Otro con dirección Entrada | Sí | No | Sí | No | Sí |
+| Otro con dirección Salida | No | Sí | No | Sí | Sí |
+
+- **Ingreso de efectivo.** Un cobro observado o proyectado. Un reembolso que efectivamente se espera cobrar se puede registrar como ingreso, aunque su nombre incluya «ahorro».
+- **Desembolso de efectivo.** Un pago observado o proyectado. Si la referencia paga 100 USD y la alternativa paga 70 USD, registra cada desembolso en su alternativa. El diferencial refleja los 30 USD una vez. Registrar además esos mismos 30 USD como ingreso o ahorro duplicaría el efecto.
+- **Ahorro estimado.** Un beneficio valorado, como tiempo liberado sin un cobro. Aporta a la valoración económica cuando está justificado por una fuente, observaciones o la justificación del ajuste manual. Para una valoración de rescate sin venta proyectada, la naturaleza estimada permite conservarla fuera de caja.
+- **Costo de oportunidad.** Valor de lo que se sacrifica al elegir. Justificado, afecta la valoración económica.
+- **No monetario.** Se conserva como dato de referencia fuera de los indicadores.
+
+Al editar un ahorro antiguo guardado como ingreso de efectivo, el formulario avisa y solicita revisar su clasificación antes de guardar. Los conceptos y ajustes preexistentes conservan su tratamiento hasta una revisión explícita. Para revisar un ajuste manual antiguo, confirma el respaldo y su alcance, reemplázalo manualmente si procede y genera una nueva evaluación. Las evaluaciones guardadas, los análisis de sensibilidad y los PDF emitidos conservan sus versiones.
+
 ## Fechas e importes
 
 - El escenario puede indicar una fecha base propia. Si queda vacía, hereda la del proyecto.

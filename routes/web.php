@@ -117,6 +117,7 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->gro
                         Route::post('/', [InformeEconomicoController::class, 'store'])->name('store');
                         Route::get('/{informe}', [InformeEconomicoController::class, 'show'])->whereNumber('informe')->name('show');
                         Route::get('/{informe}/pdf', [InformeEconomicoController::class, 'download'])->whereNumber('informe')->name('download');
+                        Route::post('/{informe}/publicar', [InformeEconomicoController::class, 'publicar'])->whereNumber('informe')->name('publicar');
                     });
                 });
                 Route::prefix('proyectos/{proyecto}/evaluaciones')->name('proyectos.evaluaciones.')->group(function (): void {

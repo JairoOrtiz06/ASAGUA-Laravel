@@ -11,14 +11,13 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Brick\Math\BigDecimal;
 use DomainException;
 use Illuminate\Support\Str;
-use Throwable;
+use RuntimeException;
 
 class InformeEconomicoService
 {
     public function __construct(
         private CalidadProyectoService $calidad,
         private ReferenciaDocumentalService $referencias,
-        private ArchivoDocumentalService $archivos,
         private ComparacionIncrementalService $comparacion,
     ) {}
 
@@ -73,21 +72,27 @@ class InformeEconomicoService
         if ($snapshot['estado'] === 'validado' && ! $snapshot['calidad']['puede_validar']) {
             throw new DomainException('El informe aún tiene requisitos críticos pendientes. Puedes guardar un informe preliminar.');
         }
-        $snapshot['folio'] = (string) Str::uuid();
-        $snapshot['fecha_emision'] = now()->toIso8601String();
-        $snapshot['numero_version'] = $p->informesEconomicos()->count() + 1;
-        $pdf = $this->pdf($snapshot);
-        $ruta = 'informes/'.$snapshot['folio'].'.pdf';
-        $this->archivos->disco()->put($ruta,$pdf);
-        try {
-            return $p->informesEconomicos()->create([
-                'evaluacion_id'=>$snapshot['evaluacion_id'],'id_usuario'=>$snapshot['responsable']['id'],
-                'estado'=>$snapshot['estado'],'folio'=>$snapshot['folio'],'sha256'=>hash('sha256',$pdf),'instantanea'=>$snapshot,
+        return $p->getConnection()->transaction(function () use ($p, $snapshot): InformeEconomico {
+            $snapshot['folio'] = (string) Str::uuid();
+            $snapshot['fecha_emision'] = now()->toIso8601String();
+            $snapshot['numero_version'] = $p->informesEconomicos()->count() + 1;
+            $pdf = $this->pdf($snapshot);
+            if (! str_starts_with($pdf, '%PDF-')) {
+                throw new RuntimeException('La generación del informe no produjo un PDF.');
+            }
+
+            $informe = $p->informesEconomicos()->create([
+                'evaluacion_id' => $snapshot['evaluacion_id'],
+                'id_usuario' => $snapshot['responsable']['id'],
+                'estado' => $snapshot['estado'],
+                'folio' => $snapshot['folio'],
+                'sha256' => hash('sha256', $pdf),
+                'instantanea' => $snapshot,
             ]);
-        } catch (Throwable $error) {
-            $this->archivos->disco()->delete($ruta);
-            throw $error;
-        }
+            $informe->pdfPendiente()->create(['pdf_base64' => base64_encode($pdf)]);
+
+            return $informe;
+        });
     }
 
     public function pdf(array $informe): string
