@@ -8,10 +8,12 @@ use App\Models\User;
 use App\Services\AjusteService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use Tests\Support\RespaldoContable;
+use Illuminate\Support\Str;
 
 class AjusteTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, RespaldoContable;
 
     public function test_contador_can_register_a_balanced_adjustment_with_type_marker(): void
     {
@@ -126,6 +128,8 @@ class AjusteTest extends TestCase
     private function datos(int $idDebe, int $idHaber): array
     {
         return [
+            'clave_operacion' => (string) Str::uuid(),
+            'documentos' => $this->respaldo(),
             'periodo_inicio' => '2026-01-01',
             'periodo_fin' => '2026-12-31',
             'fecha' => '2026-06-30',

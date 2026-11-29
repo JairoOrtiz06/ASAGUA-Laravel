@@ -146,6 +146,10 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->gro
         Route::get('/documentos', [DocumentoFuenteController::class, 'index'])->name('documentos.index');
         Route::get('/documentos/{documento}', [DocumentoFuenteController::class, 'show'])
             ->whereNumber('documento')->name('documentos.show');
+        Route::get('/documentos/{documento}/vista-previa', [DocumentoFuenteController::class, 'preview'])
+            ->whereNumber('documento')->name('documentos.preview');
+        Route::get('/documentos/{documento}/contenido', [DocumentoFuenteController::class, 'content'])
+            ->whereNumber('documento')->name('documentos.content');
         Route::get('/documentos/{documento}/archivo', [DocumentoFuenteController::class, 'download'])
             ->whereNumber('documento')->name('documentos.download');
     });
@@ -174,6 +178,12 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->gro
         Route::post('/hoja-trabajo/cierre', [HojaTrabajoController::class, 'cerrar'])->name('hoja-trabajo.cerrar');
         Route::get('/partidas/registrar', [PartidaController::class, 'create'])->name('partidas.create');
         Route::post('/partidas', [PartidaController::class, 'store'])->name('partidas.store');
+        Route::get('/partidas/borradores/{borrador}', [PartidaController::class, 'showDraft'])->whereUuid('borrador')->name('partidas.borradores.show');
+        Route::get('/partidas/borradores/{borrador}/editar', [PartidaController::class, 'edit'])->whereUuid('borrador')->name('partidas.borradores.edit');
+        Route::put('/partidas/borradores/{borrador}', [PartidaController::class, 'update'])->whereUuid('borrador')->name('partidas.borradores.update');
+        Route::delete('/partidas/borradores/{borrador}', [PartidaController::class, 'destroy'])->whereUuid('borrador')->name('partidas.borradores.destroy');
+        Route::post('/partidas/borradores/{borrador}/contabilizar', [PartidaController::class, 'postDraft'])->whereUuid('borrador')->name('partidas.borradores.post');
+        Route::post('/partidas/{partida}/reversion', [PartidaController::class, 'reverse'])->whereNumber('partida')->name('partidas.reverse');
         Route::get('/ajustes', [AjusteController::class, 'index'])->name('ajustes.index');
         Route::get('/ajustes/registrar', [AjusteController::class, 'create'])->name('ajustes.create');
         Route::post('/ajustes', [AjusteController::class, 'store'])->name('ajustes.store');
