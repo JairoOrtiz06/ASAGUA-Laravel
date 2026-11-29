@@ -29,6 +29,7 @@ use App\Http\Controllers\IngenieriaEconomica\SensibilidadController;
 use App\Http\Controllers\IngenieriaEconomica\ProyectoController;
 use App\Http\Controllers\IngenieriaEconomica\HerramientaFinancieraController;
 use App\Http\Controllers\PortalController;
+use App\Http\Controllers\ReporteExcelController;
 use App\Http\Controllers\ReportePdfController;
 use Illuminate\Support\Facades\Route;
 
@@ -164,24 +165,31 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->gro
     Route::middleware('role:Contador,Auditor')->group(function (): void {
         Route::get('/partidas', [PartidaController::class, 'index'])->name('partidas.index');
         Route::get('/libros/diario', [LibroContableController::class, 'diario'])->name('libros.diario');
+        Route::get('/libros/diario/excel', [ReporteExcelController::class, 'diario'])->name('reportes.libro-diario.excel');
         Route::get('/libros/diario/pdf', [ReportePdfController::class, 'libroDiario'])->name('reportes.libro-diario.ver');
         Route::get('/libros/diario/pdf/descargar', [ReportePdfController::class, 'descargarLibroDiario'])->name('reportes.libro-diario.descargar');
         Route::get('/libros/mayor', [LibroContableController::class, 'mayor'])->name('libros.mayor');
+        Route::get('/libros/mayor/excel', [ReporteExcelController::class, 'mayor'])->name('reportes.libro-mayor.excel');
         Route::get('/libros/mayor/pdf', [ReportePdfController::class, 'libroMayor'])->name('reportes.libro-mayor.ver');
         Route::get('/libros/mayor/pdf/descargar', [ReportePdfController::class, 'descargarLibroMayor'])->name('reportes.libro-mayor.descargar');
         Route::get('/balances/comprobacion', [BalanceComprobacionController::class, 'index'])->name('balances.comprobacion');
+        Route::get('/balances/comprobacion/excel', [ReporteExcelController::class, 'comprobacion'])->name('reportes.balance-comprobacion.excel');
         Route::get('/balances/comprobacion/pdf', [ReportePdfController::class, 'balanceComprobacion'])->name('reportes.balance-comprobacion.ver');
         Route::get('/balances/comprobacion/pdf/descargar', [ReportePdfController::class, 'descargarBalanceComprobacion'])->name('reportes.balance-comprobacion.descargar');
         Route::get('/balances/general', [BalanceGeneralController::class, 'index'])->name('balances.general');
+        Route::get('/balances/general/excel', [ReporteExcelController::class, 'general'])->name('reportes.balance-general.excel');
         Route::get('/balances/general/pdf', [ReportePdfController::class, 'balanceGeneral'])->name('reportes.balance-general.ver');
         Route::get('/balances/general/pdf/descargar', [ReportePdfController::class, 'descargarBalanceGeneral'])->name('reportes.balance-general.descargar');
         Route::get('/balances/resultados', [EstadoResultadosController::class, 'index'])->name('balances.resultados');
+        Route::get('/balances/resultados/excel', [ReporteExcelController::class, 'resultados'])->name('reportes.estado-resultados.excel');
         Route::get('/balances/resultados/pdf', [ReportePdfController::class, 'estadoResultados'])->name('reportes.estado-resultados.ver');
         Route::get('/balances/resultados/pdf/descargar', [ReportePdfController::class, 'descargarEstadoResultados'])->name('reportes.estado-resultados.descargar');
     });
 
     Route::middleware('role:Contador')->group(function (): void {
         Route::get('/hoja-trabajo', [HojaTrabajoController::class, 'index'])->name('hoja-trabajo.index');
+        Route::get('/hoja-trabajo/excel', [ReporteExcelController::class, 'hoja'])->name('reportes.hoja-trabajo.excel');
+        Route::get('/hoja-trabajo/pdf', [ReporteExcelController::class, 'hojaPdf'])->name('reportes.hoja-trabajo.descargar');
         Route::post('/hoja-trabajo/cierre', [HojaTrabajoController::class, 'cerrar'])->name('hoja-trabajo.cerrar');
         Route::get('/partidas/registrar', [PartidaController::class, 'create'])->name('partidas.create');
         Route::post('/partidas', [PartidaController::class, 'store'])->name('partidas.store');

@@ -18,6 +18,7 @@
     <div class="actions"><button type="submit">Consultar</button><a class="button secondary" href="{{ route('libros.mayor') }}">Reiniciar</a></div>
 </form>
 @if($mayor)
+    <div class="actions" style="margin-bottom:12px"><a class="button secondary" href="{{ route('reportes.libro-mayor.descargar', request()->only(['cuenta_id', 'fecha_inicio', 'fecha_fin'])) }}">Descargar PDF</a><a class="button secondary" href="{{ route('reportes.libro-mayor.excel', request()->only(['cuenta_id', 'fecha_inicio', 'fecha_fin'])) }}">Descargar Excel</a></div>
     <div class="alert"><strong>{{ $mayor['cuenta']?->codigo_cuenta }} — {{ $mayor['cuenta']?->nombre_cuenta }}</strong><br>
         Total Debe: {{ $mayor['total_debe'] }} | Total Haber: {{ $mayor['total_haber'] }} |
         Saldo {{ $mayor['naturaleza'] }}: {{ $mayor['saldo'] }}

@@ -57,7 +57,7 @@ class HojaTrabajoContableService
             $this->agregarResultado($filas, $item, 'Gasto', $item['saldo'], true);
         }
 
-        $balance = $this->libros->balanceGeneral($fechaInicio, $fechaFin);
+        $balance = $this->libros->balanceGeneral(null, $fechaFin);
         foreach (['AC_CORRIENTE', 'AC_NO_CORRIENTE'] as $seccion) {
             foreach ($balance[$seccion] as $item) {
                 $this->agregarBalanceGeneral($filas, $item, 'Activo', $item['saldo'], true);

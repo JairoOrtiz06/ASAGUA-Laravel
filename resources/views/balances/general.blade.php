@@ -1,11 +1,19 @@
 @extends('layouts.app')
 @section('title', 'ASAGUA — Balance general')
 @section('content')
-<div class="topbar"><div><h2>Balance general</h2><p class="muted">Estado de situación financiera.</p></div></div>
+<div class="topbar"><div><h2>Balance general</h2><p class="muted">Estado de situación financiera.</p></div><div class="actions"><a class="button secondary" href="{{ route('reportes.balance-general.descargar', request()->only(['fecha_inicio', 'fecha_fin'])) }}">Descargar PDF</a><a class="button secondary" href="{{ route('reportes.balance-general.excel', request()->only(['fecha_inicio', 'fecha_fin'])) }}">Descargar Excel</a></div></div>
 <form method="GET" action="{{ route('balances.general') }}" class="form-grid" style="margin-bottom:18px">
-    <label>Fecha de corte<input type="date" name="fecha_fin" value="{{ request('fecha_fin') }}"></label>
+    <label>Fecha de inicio<input type="date" name="fecha_inicio" value="{{ request('fecha_inicio') }}"></label>
+    <label>Fecha final<input type="date" name="fecha_fin" value="{{ request('fecha_fin') }}"></label>
     <div class="actions field-full"><button type="submit">Consultar</button><a class="button secondary" href="{{ route('balances.general') }}">Reiniciar filtro</a></div>
 </form>
+<p class="muted">
+    @if(request()->filled('fecha_inicio'))
+        Los saldos corresponden a los movimientos del período seleccionado.
+    @else
+        Se muestran los saldos acumulados hasta la fecha final seleccionada.
+    @endif
+</p>
 
 @php
     $secciones = [

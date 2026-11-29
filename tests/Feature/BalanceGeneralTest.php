@@ -5,6 +5,9 @@ namespace Tests\Feature;
 use App\Models\Partida;
 use App\Models\User;
 use App\Services\LibroContableService;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Barryvdh\DomPDF\PDF as DocumentoPdf;
+use PharData;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -58,7 +61,7 @@ class BalanceGeneralTest extends TestCase
         $this->assertSame('100.00', $balance['total_activos']);
     }
 
-    public function test_balance_retains_opening_balances_at_the_cutoff(): void
+    public function test_balance_respects_date_range_and_accumulates_without_start_date(): void
     {
         [$usuario, $ids] = $this->catalogoJerarquico();
         $anterior = $this->partida($usuario, 1, '2026-01-01', 'Anterior');
@@ -72,10 +75,52 @@ class BalanceGeneralTest extends TestCase
             ['id_cuenta' => $ids['ingreso'], 'id_usuario' => $usuario->id_usuario, 'debe' => '0.00', 'haber' => '25.00'],
         ]);
 
-        $balance = app(LibroContableService::class)->balanceGeneral('2026-02-01', '2026-02-28');
+        $fuera = $this->partida($usuario, 3, '2026-03-01', 'Fuera del rango');
+        $fuera->detalles()->createMany([
+            ['id_cuenta' => $ids['caja'], 'id_usuario' => $usuario->id_usuario, 'debe' => '99.00', 'haber' => '0.00'],
+            ['id_cuenta' => $ids['ingreso'], 'id_usuario' => $usuario->id_usuario, 'debe' => '0.00', 'haber' => '99.00'],
+        ]);
 
-        $this->assertSame('65.00', $this->saldo($balance['AC_CORRIENTE'], 'Caja corriente'));
-        $this->assertSame('65.00', $this->saldo($balance['PATRIMONIO'], 'RESULTADOS DEL EJERCICIO'));
+        $libros = app(LibroContableService::class);
+        $balance = $libros->balanceGeneral('2026-02-01', '2026-02-28');
+
+        $this->assertSame('25.00', $this->saldo($balance['AC_CORRIENTE'], 'Caja corriente'));
+        $this->assertSame('25.00', $this->saldo($balance['PATRIMONIO'], 'RESULTADOS DEL EJERCICIO'));
+        $this->assertSame('65.00', $libros->balanceGeneral(null, '2026-02-28')['total_activos']);
+
+        $filtro = ['fecha_inicio' => '2026-02-01', 'fecha_fin' => '2026-02-28'];
+        $this->actingAs($usuario)->get(route('balances.general', $filtro))
+            ->assertOk()->assertSee('25.00')->assertDontSee('65.00')
+            ->assertSee('fecha_inicio=2026-02-01&amp;fecha_fin=2026-02-28', false);
+
+        $excel = $this->get(route('reportes.balance-general.excel', $filtro))->assertOk();
+        $base = tempnam(sys_get_temp_dir(), 'balance-');
+        $ruta = $base.'.zip';
+        try {
+            file_put_contents($ruta, $excel->getContent());
+            $archivo = new PharData($ruta);
+            $hoja = $archivo['xl/worksheets/sheet1.xml']->getContent();
+            $this->assertStringContainsString('2026-02-01', $hoja);
+            $this->assertStringContainsString('2026-02-28', $hoja);
+            $this->assertStringContainsString('<v>25</v>', $hoja);
+            $this->assertStringNotContainsString('<v>65</v>', $hoja);
+            $this->assertStringNotContainsString('<v>124</v>', $hoja);
+        } finally {
+            unset($archivo);
+            unlink($ruta);
+            unlink($base);
+        }
+
+        $documento = $this->mock(DocumentoPdf::class);
+        $documento->shouldReceive('setPaper')->once()->with('letter')->andReturnSelf();
+        $documento->shouldReceive('output')->once()->andReturn('%PDF');
+        Pdf::shouldReceive('loadView')->once()->withArgs(
+            fn ($vista, $datos) => $vista === 'pdf.balance-general'
+                && $datos['balance']['total_activos'] === '25.00'
+                && str_contains($datos['subtitulo'], '2026-02-01 al 2026-02-28'),
+        )->andReturn($documento);
+
+        $this->get(route('reportes.balance-general.descargar', $filtro))->assertOk();
     }
 
     public function test_reports_keep_accounts_with_the_same_name_separate(): void
