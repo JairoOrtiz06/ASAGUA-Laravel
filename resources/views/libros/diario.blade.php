@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'ASAGUA — Libro diario')
 @section('content')
-<div class="topbar"><div><h2>Libro diario</h2><p class="muted">Movimientos ordinarios y de ajuste en orden cronológico.</p></div><div class="actions"><a class="button" href="{{ route('reportes.libro-diario.ver', request()->only(['fecha_inicio', 'fecha_fin'])) }}" target="_blank">Ver PDF</a><a class="button secondary" href="{{ route('reportes.libro-diario.descargar', request()->only(['fecha_inicio', 'fecha_fin'])) }}">Descargar PDF</a></div></div>
+<div class="topbar"><div><h2>Libro diario</h2><p class="muted">Movimientos ordinarios y de ajuste en orden cronológico.</p></div><div class="actions"><a class="button" href="{{ route('reportes.libro-diario.ver', request()->only(['fecha_inicio', 'fecha_fin'])) }}" target="_blank">Ver PDF</a><a class="button secondary" href="{{ route('reportes.libro-diario.descargar', request()->only(['fecha_inicio', 'fecha_fin'])) }}">Descargar PDF</a><a class="button secondary" href="{{ route('reportes.libro-diario.excel', request()->only(['fecha_inicio', 'fecha_fin'])) }}">Descargar Excel</a></div></div>
 <form method="GET" action="{{ route('libros.diario') }}" class="form-grid" style="margin-bottom:18px">
     <label>Fecha de inicio<input type="date" name="fecha_inicio" value="{{ request('fecha_inicio') }}"></label>
     <label>Fecha final<input type="date" name="fecha_fin" value="{{ request('fecha_fin') }}"></label>

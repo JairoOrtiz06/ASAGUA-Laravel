@@ -177,9 +177,8 @@ class LibroContableService
             $clasificacion[$id] = [$seccion, $mayor];
         }
 
-        // El balance refleja los saldos acumulados hasta la fecha de corte.
         $resultado = 0;
-        foreach ($this->diario(null, $fechaFin) as $movimiento) {
+        foreach ($this->diario($fechaInicio, $fechaFin) as $movimiento) {
             $id = $movimiento['id_cuenta'];
             $neto = $this->centavos($movimiento['debe']) - $this->centavos($movimiento['haber']);
             if (isset($clasificacion[$id])) {

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'ASAGUA — Hoja de trabajo contable')
 @section('content')
-<div class="topbar"><div><h2>Hoja de trabajo contable</h2><p class="muted">Resumen de comprobación, ajustes, estados financieros y diferencias.</p></div></div>
+<div class="topbar"><div><h2>Hoja de trabajo contable</h2><p class="muted">Resumen de comprobación, ajustes, estados financieros y diferencias.</p></div><div class="actions"><a class="button secondary" href="{{ route('reportes.hoja-trabajo.descargar', request()->only(['fecha_inicio', 'fecha_fin'])) }}">Descargar PDF</a><a class="button secondary" href="{{ route('reportes.hoja-trabajo.excel', request()->only(['fecha_inicio', 'fecha_fin'])) }}">Descargar Excel</a></div></div>
 <form method="GET" action="{{ route('hoja-trabajo.index') }}" class="form-grid" style="margin-bottom:18px">
     <label>Fecha de inicio<input type="date" name="fecha_inicio" value="{{ request('fecha_inicio') }}"></label>
     <label>Fecha final<input type="date" name="fecha_fin" value="{{ request('fecha_fin') }}"></label>

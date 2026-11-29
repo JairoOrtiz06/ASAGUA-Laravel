@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'ASAGUA — Estado de resultados')
 @section('content')
-<div class="topbar"><div><h2>Estado de resultados</h2><p class="muted">Análisis de ingresos y gastos.</p></div></div>
+<div class="topbar"><div><h2>Estado de resultados</h2><p class="muted">Análisis de ingresos y gastos.</p></div><div class="actions"><a class="button secondary" href="{{ route('reportes.estado-resultados.descargar', request()->only(['fecha_inicio', 'fecha_fin'])) }}">Descargar PDF</a><a class="button secondary" href="{{ route('reportes.estado-resultados.excel', request()->only(['fecha_inicio', 'fecha_fin'])) }}">Descargar Excel</a></div></div>
 <form method="GET" action="{{ route('balances.resultados') }}" class="form-grid" style="margin-bottom:18px">
     <label>Fecha de inicio<input type="date" name="fecha_inicio" value="{{ request('fecha_inicio') }}"></label>
     <label>Fecha final<input type="date" name="fecha_fin" value="{{ request('fecha_fin') }}"></label>
