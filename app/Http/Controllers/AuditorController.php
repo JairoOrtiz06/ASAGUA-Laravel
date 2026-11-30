@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\DocumentoFuente;
+use App\Models\IngenieriaEconomica\Proyecto;
 use App\Models\ObservacionReporte;
 use App\Models\Partida;
 use App\Models\Reporte;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class AuditorController extends Controller
@@ -30,6 +33,23 @@ class AuditorController extends Controller
 
                 return abs($debe - $haber) > 0.01;
             });
+
+        $partidasSinSoporte = Partida::query()
+            ->select(['id_partida', 'numero_partida', 'fecha', 'concepto', 'id_usuario'])
+            ->whereNotExists(function ($query): void {
+                $query->select(DB::raw(1))
+                    ->from('tblpartida_documento')
+                    ->whereColumn('tblpartida_documento.id_partida', 'tblpartidas.id_partida');
+            })
+            ->whereNotExists(function ($query): void {
+                $query->select(DB::raw(1))
+                    ->from('tbldetalles_partida')
+                    ->whereColumn('tbldetalles_partida.id_partida', 'tblpartidas.id_partida')
+                    ->whereNotNull('tbldetalles_partida.id_documento');
+            })
+            ->orderByDesc('id_partida')
+            ->limit(15)
+            ->get();
 
         $documentosObservados = DocumentoFuente::query()
             ->select([
@@ -74,10 +94,28 @@ class AuditorController extends Controller
             ->limit(15)
             ->get();
 
+        $proyectosCount = Proyecto::query()->count();
+        $proyectosEconomicos = Proyecto::query()
+            ->with('usuario')
+            ->orderByDesc('id')
+            ->limit(15)
+            ->get();
+
         $observacionesRecientes = ObservacionReporte::query()
             ->with(['reporte', 'auditor', 'contador'])
             ->orderByDesc('id_observacion')
             ->limit(10)
+            ->get();
+
+        $reportesDisponibles = Reporte::query()
+            ->orderByDesc('id')
+            ->limit(25)
+            ->get();
+
+        $contadoresDisponibles = User::query()
+            ->where('rol', 'Contador')
+            ->where('activo', true)
+            ->orderBy('nombre')
             ->get();
 
         return view('auditor.index', [
@@ -87,10 +125,15 @@ class AuditorController extends Controller
             'reportesCount' => $reportesCount,
             'observacionesPendientes' => $observacionesPendientes,
             'partidasDesbalanceadas' => $partidasDesbalanceadas,
+            'partidasSinSoporte' => $partidasSinSoporte,
             'documentosSinHash' => $documentosSinHash,
             'documentosObservados' => $documentosObservados,
             'partidasConReversa' => $partidasConReversa,
+            'proyectosCount' => $proyectosCount,
+            'proyectosEconomicos' => $proyectosEconomicos,
             'observacionesRecientes' => $observacionesRecientes,
+            'reportesDisponibles' => $reportesDisponibles,
+            'contadoresDisponibles' => $contadoresDisponibles,
         ]);
     }
 }
