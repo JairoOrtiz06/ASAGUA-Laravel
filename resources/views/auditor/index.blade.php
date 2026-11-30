@@ -91,7 +91,7 @@
     <div class="auditoria-card">
         <span class="auditoria-card__label">Documentos fuente</span>
         <span class="auditoria-card__value">{{ $documentosCount }}</span>
-        <span class="auditoria-card__meta">Sin hash SHA-256: {{ $documentosSinHash }}</span>
+        <span class="auditoria-card__meta">Archivos sin hash SHA-256: {{ $documentosSinHash }}</span>
     </div>
     <div class="auditoria-card">
         <span class="auditoria-card__label">Partidas desbalanceadas</span>
