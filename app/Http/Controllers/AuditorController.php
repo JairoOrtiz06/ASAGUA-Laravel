@@ -8,8 +8,10 @@ use App\Models\ObservacionReporte;
 use App\Models\Partida;
 use App\Models\Reporte;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AuditorController extends Controller
@@ -135,5 +137,33 @@ class AuditorController extends Controller
             'reportesDisponibles' => $reportesDisponibles,
             'contadoresDisponibles' => $contadoresDisponibles,
         ]);
+    }
+
+    public function storeObservacion(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'id_reporte' => ['required', 'integer', 'exists:reportes,id'],
+            'id_contador' => [
+                'required',
+                'integer',
+                Rule::exists('tblusuarios', 'id_usuario')->where('rol', 'Contador'),
+            ],
+            'prioridad' => ['required', 'string', Rule::in(array_keys(ObservacionReporte::PRIORIDADES))],
+            'comentario' => ['required', 'string', 'min:5', 'max:2000'],
+        ]);
+
+        ObservacionReporte::query()->create([
+            'id_reporte' => (int) $validated['id_reporte'],
+            'id_auditor' => (int) $request->user()->getKey(),
+            'id_contador' => (int) $validated['id_contador'],
+            'prioridad' => $validated['prioridad'],
+            'estado' => ObservacionReporte::ESTADO_PENDIENTE,
+            'comentario' => trim($validated['comentario']),
+            'fecha_observacion' => now(),
+        ]);
+
+        return redirect()
+            ->route('auditoria.index')
+            ->with('status', 'Observación de auditoría registrada correctamente.');
     }
 }
