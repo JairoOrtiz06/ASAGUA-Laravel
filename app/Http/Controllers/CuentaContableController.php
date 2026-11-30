@@ -47,7 +47,14 @@ class CuentaContableController extends Controller
 
     public function store(CuentaContableRequest $request): RedirectResponse
     {
-        CuentaContable::create($request->validated());
+        try {
+            CuentaContable::create($request->validated());
+        } catch (QueryException $error) {
+            if (! in_array($error->getCode(), ['23000', '23505'], true)) {
+                throw $error;
+            }
+            throw ValidationException::withMessages(['codigo_cuenta' => 'El código de cuenta ya está registrado.']);
+        }
 
         return redirect()->route('catalogo.index')->with('status', 'Cuenta registrada correctamente.');
     }
@@ -64,30 +71,37 @@ class CuentaContableController extends Controller
 
     public function update(CuentaContableRequest $request, CuentaContable $cuenta): RedirectResponse
     {
-        DB::transaction(function () use ($request, $cuenta): void {
-            PartidaService::bloquearRegistro();
-            $cuenta->refresh()->fill($request->validated());
+        try {
+            DB::transaction(function () use ($request, $cuenta): void {
+                PartidaService::bloquearRegistro();
+                $cuenta->refresh()->fill($request->validated());
 
-            if ($cuenta->isDirty(['codigo_cuenta', 'nombre_cuenta', 'tipo_cuenta', 'nivel', 'id_cuenta_padre'])) {
-                $padres = CuentaContable::query()->pluck('id_cuenta_padre', 'id_cuenta');
-                $registradas = DB::table('tbldetalles_partida')->distinct()->pluck('id_cuenta');
-                $visitadas = [];
+                if ($cuenta->isDirty(['codigo_cuenta', 'nombre_cuenta', 'tipo_cuenta', 'nivel', 'id_cuenta_padre'])) {
+                    $padres = CuentaContable::query()->pluck('id_cuenta_padre', 'id_cuenta');
+                    $registradas = DB::table('tbldetalles_partida')->distinct()->pluck('id_cuenta');
+                    $visitadas = [];
 
-                foreach ($registradas as $id) {
-                    while ($id !== null && ! isset($visitadas[$id])) {
-                        if ((int) $id === (int) $cuenta->getKey()) {
-                            throw ValidationException::withMessages([
-                                'codigo_cuenta' => 'La cuenta o una de sus subcuentas tiene movimientos registrados. Solo se puede cambiar su estado.',
-                            ]);
+                    foreach ($registradas as $id) {
+                        while ($id !== null && ! isset($visitadas[$id])) {
+                            if ((int) $id === (int) $cuenta->getKey()) {
+                                throw ValidationException::withMessages([
+                                    'codigo_cuenta' => 'La cuenta o una de sus subcuentas tiene movimientos registrados. Solo se puede cambiar su estado.',
+                                ]);
+                            }
+                            $visitadas[$id] = true;
+                            $id = $padres->get($id);
                         }
-                        $visitadas[$id] = true;
-                        $id = $padres->get($id);
                     }
                 }
-            }
 
-            $cuenta->save();
-        });
+                $cuenta->save();
+            });
+        } catch (QueryException $error) {
+            if (! in_array($error->getCode(), ['23000', '23505'], true)) {
+                throw $error;
+            }
+            throw ValidationException::withMessages(['codigo_cuenta' => 'El código de cuenta ya está registrado.']);
+        }
 
         return redirect()->route('catalogo.index')->with('status', 'Cuenta actualizada correctamente.');
     }

@@ -1,59 +1,118 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# ASAGUA · Sistema contable y evaluación económica
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplicación web para registrar y consultar la contabilidad de ASAGUA y evaluar alternativas de inversión con evidencia documental. Está construida con Laravel 12, PHP, Blade y PostgreSQL.
 
-## About Laravel
+> **Datos reales:** las migraciones crean la estructura, pero no cargan cuentas, partidas ni saldos. `DatabaseSeeder` no inserta registros ficticios. La base de producción debe poblarse únicamente con información autorizada y verificada.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Funcionalidades
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Catálogo jerárquico de cuentas, partidas de doble partida, borradores, ajustes, reversas y cierres contables.
+- Libro diario, libro mayor, balance de comprobación, balance general, estado de resultados y hoja de trabajo.
+- Adjuntos y documentos fuente con acceso autenticado, reportes PDF/Excel y revisión de reportes.
+- Ingeniería Económica: proyectos, alternativas, escenarios, flujos, equivalencias financieras, depreciación, evaluación después de impuestos, VPN, CAUE, TIR, B/C, sensibilidad e informes.
+- Roles de acceso: `Admin`, `Contador` y `Auditor`.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Arquitectura
 
-## Learning Laravel
+El proyecto sigue la organización habitual de Laravel:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+| Ruta | Responsabilidad |
+|---|---|
+| `routes/web.php` | Rutas web, autenticación y grupos protegidos por rol. |
+| `app/Http/Controllers` | Coordinación de solicitudes y respuestas. |
+| `app/Http/Requests` | Validación y autorización de formularios. |
+| `app/Models` | Modelos Eloquent y relaciones de datos. |
+| `app/Services` | Reglas contables, cálculos, informes e integración documental. |
+| `app/Policies` y `app/Http/Middleware` | Autorización por proyecto, rol y estado de usuario. |
+| `resources/views` | Interfaz Blade y plantillas de reportes. |
+| `database/migrations` | Esquema versionado de contabilidad e Ingeniería Económica. |
+| `database/seeders` | Punto de entrada para datos iniciales autorizados; actualmente no carga el catálogo. |
+| `tests/Feature` y `tests/Unit` | Pruebas de flujos web, reglas y cálculos. |
+| `docs` | Decisiones del esquema, reglas contables y documentación funcional. |
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+La lógica financiera y contable se mantiene en clases de servicio; las vistas presentan resultados y formularios.
 
-## Laravel Sponsors
+## Requisitos
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- PHP 8.2 o superior con extensiones requeridas por Laravel y el controlador PostgreSQL (`pdo_pgsql`).
+- Composer 2.
+- PostgreSQL.
+- Node.js y npm para compilar los recursos del frontend.
 
-### Premium Partners
+Consulta `composer.json` para la versión de PHP y dependencias de la aplicación.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Instalación local
 
-## Contributing
+Desde la raíz del repositorio:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+npm install
+```
 
-## Code of Conduct
+Configura `.env` para PostgreSQL antes de migrar:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```dotenv
+APP_NAME="ASAGUA"
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://127.0.0.1:8000
 
-## Security Vulnerabilities
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=asagua
+DB_USERNAME=usuario_local
+DB_PASSWORD=contraseña_local
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Crea la base de datos vacía y ejecuta las migraciones:
 
-## License
+```bash
+php artisan migrate
+npm run build
+php artisan serve
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Abre la URL local que muestra Artisan. Para desarrollo con recarga de frontend, usa `npm run dev` en otra terminal.
+
+### Carga inicial y acceso
+
+Las migraciones no insertan datos empresariales. El seeder actual tampoco genera usuarios o cuentas de ejemplo. Antes de usar los módulos contables:
+
+1. Confirma la versión vigente y autorizada del catálogo de cuentas.
+2. Carga el catálogo y, si corresponde, los saldos o partidas del período mediante un proceso controlado y con sus documentos fuente.
+3. Habilita el primer usuario `Admin` por un procedimiento administrativo seguro; no habilites registro público ni uses credenciales de ejemplo en producción.
+4. Comprueba que el usuario pueda iniciar sesión y que cada rol tenga los permisos previstos.
+
+El archivo `docs/ASAGUA_Catalogo_Contable_Estados.xlsx` es una fuente de referencia del repositorio; valida su vigencia antes de importarlo. No ejecutar `php artisan db:seed` esperando encontrar datos empresariales: todavía no se implementó un seeder real del catálogo.
+
+## Pruebas
+
+Las pruebas se configuran para usar SQLite en memoria (`phpunit.xml`), separadas del `.env` local:
+
+```bash
+php artisan test
+```
+
+También se pueden ejecutar con `composer test`. Para revisar estilo PHP si está disponible Pint:
+
+```bash
+vendor/bin/pint --test
+```
+
+## Estructura de la base de datos
+
+Las migraciones están en `database/migrations`. El dominio contable usa tablas `tbl*`; Ingeniería Económica usa tablas `ie_*`. Las relaciones, índices y restricciones están declarados en las migraciones. Los importes contables usan tipos decimales, no coma flotante.
+
+El esquema de destino se documenta en `docs/MIGRACIONES_INICIALES_ASAGUA.md` y `docs/ESTUDIO_ESQUEMA_BD_ASAGUA.md`. Algunas decisiones se describen como provisionales porque se deben cotejar con el DDL o una exportación autorizada de la base original antes de migrar datos históricos.
+
+## Documentación funcional
+
+- Contabilidad: `docs/PARTIDAS_ASAGUA.md`, `docs/AJUSTES_ASAGUA.md`, `docs/LIBROS_CONTABLES_ASAGUA.md`, `docs/HOJA_TRABAJO_CONTABLE.md` y documentos de balances.
+- Documentos, catálogo y autenticación: `docs/DOCUMENTOS_FUENTE_ASAGUA.md`, `docs/CATALOGO_CUENTAS_ASAGUA.md` y `docs/AUTENTICACION_ASAGUA.md`.
+- Ingeniería Económica: documentos `docs/INGENIERIA_ECONOMICA_*.md`.
+- Decisiones de migración y análisis del esquema: documentos `docs/*MIGRACION*` y `docs/ESTUDIO_ESQUEMA_BD_ASAGUA.md`.
+

@@ -39,6 +39,7 @@
 <p class="muted">{{ $evaluacion ? 'Versión guardada. Estos resultados proceden de su instantánea histórica.' : 'Vista previa calculada. Guarda la evaluación para conservar esta versión.' }}</p>
 @if ($evaluacion)
     <p><a href="{{ route('ingenieria-economica.proyectos.evaluaciones.index', [$proyecto, ...ContextoEvaluacion::entrada(ContextoEvaluacion::desdeInstantanea($resultado))]) }}#seleccion-evaluacion">Preparar nuevo cálculo con datos actuales</a></p>
+    <p><a class="button secondary" href="{{ route('ingenieria-economica.proyectos.evaluaciones.verificacion', [$proyecto, $evaluacion]) }}">Generar verificación cruzada (E11)</a></p>
 @endif
 
 <section class="panel-link">

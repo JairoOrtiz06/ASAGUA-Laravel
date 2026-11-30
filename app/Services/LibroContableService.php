@@ -178,7 +178,7 @@ class LibroContableService
             $clasificacion[$id] = [$seccion, $mayor];
         }
 
-        $resultado = 0;
+        $resultado = BigDecimal::zero();
         foreach ($this->diario($fechaInicio, $fechaFin) as $movimiento) {
             $id = $movimiento['id_cuenta'];
             $neto = BigDecimal::of($movimiento['debe'])->minus($movimiento['haber']);

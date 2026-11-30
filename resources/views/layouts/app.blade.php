@@ -44,6 +44,7 @@
                 @endif
                 @if(auth()->user()->rol === 'Admin')
                     <a href="{{ route('admin.users.index') }}" @class(['active' => request()->routeIs('admin.users.*')])><span class="nav-icon" aria-hidden="true">♙</span><span>Gestión de usuarios</span></a>
+                    <a href="{{ route('admin.bitacora.index') }}" @class(['active' => request()->routeIs('admin.bitacora.*')])><span class="nav-icon" aria-hidden="true">◷</span><span>Bitácora</span></a>
                 @endif
                 @show
             </nav>

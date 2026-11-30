@@ -9,6 +9,7 @@ use App\Models\IngenieriaEconomica\EvidenciaDocumental;
 use App\Models\IngenieriaEconomica\Proyecto;
 use App\Models\IngenieriaEconomica\VinculoDocumental;
 use App\Services\IngenieriaEconomica\ArchivoDocumentalService;
+use App\Services\BitacoraSistemaService;
 use App\Services\IngenieriaEconomica\DependenciasEconomicas;
 use App\Services\IngenieriaEconomica\ReferenciaDocumentalService;
 use Illuminate\Http\RedirectResponse;
@@ -154,7 +155,7 @@ class EvidenciaDocumentalController extends Controller
         return $this->detalle($request, $proyecto, $item);
     }
 
-    public function estado(EvidenciaDocumentalRequest $request, Proyecto $proyecto, string $evidencia, ReferenciaDocumentalService $referencias, ArchivoDocumentalService $archivos): RedirectResponse
+    public function estado(EvidenciaDocumentalRequest $request, Proyecto $proyecto, string $evidencia, ReferenciaDocumentalService $referencias, ArchivoDocumentalService $archivos, BitacoraSistemaService $bitacora): RedirectResponse
     {
         $item = DB::transaction(function () use ($request, $proyecto, $evidencia, $referencias, $archivos) {
             $item = $proyecto->evidenciasDocumentales()->lockForUpdate()->findOrFail($evidencia);
@@ -174,6 +175,12 @@ class EvidenciaDocumentalController extends Controller
 
             return $item;
         });
+
+        if ($request->validated('estado') === 'validado') {
+            $bitacora->registrar($request->user(), 'evidencia_validada', 'Evidencia económica validada',
+                'Se validó la evidencia "'.$item->titulo.'" del proyecto "'.$proyecto->nombre.'".',
+                'evidencia_economica', $item->id, ['proyecto_id' => $proyecto->id, 'tipo' => $item->tipo, 'calidad' => $item->calidad]);
+        }
 
         return $this->detalle($request, $proyecto, $item);
     }

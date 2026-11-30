@@ -9,6 +9,7 @@ use App\Services\PartidaService;
 use Illuminate\Support\Str;
 use App\Models\Partida;
 use App\Services\AjusteService;
+use App\Services\BitacoraSistemaService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -43,9 +44,12 @@ class AjusteController extends Controller
         ]);
     }
 
-    public function store(AjusteRequest $request, AjusteService $service): RedirectResponse
+    public function store(AjusteRequest $request, AjusteService $service, BitacoraSistemaService $bitacora): RedirectResponse
     {
         $partida = $service->registrar($request->user(), $request->validated());
+        $bitacora->registrar($request->user(), 'ajuste_contable', 'Asiento de ajuste registrado',
+            'Se registró el ajuste "'.$partida->concepto.'" como partida #'.$partida->numero_partida.'.', 'partida', $partida->id_partida,
+            ['tipo' => $partida->tipo_ajuste, 'fecha' => $partida->fecha->toDateString()]);
 
         return redirect()->route('ajustes.show', $partida)
             ->with('status', "Ajuste registrado en la partida #{$partida->numero_partida}.");
