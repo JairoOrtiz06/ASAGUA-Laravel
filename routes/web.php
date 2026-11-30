@@ -217,6 +217,9 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->gro
         ->defaults('role', 'Admin')->middleware('role:Admin')->name('panel.admin');
     Route::get('/panel/contador', [DashboardController::class, 'panel'])
         ->defaults('role', 'Contador')->middleware('role:Contador')->name('panel.contador');
+    
+    Route::get('/auditoria', [\App\Http\Controllers\AuditorController::class, 'index'])->middleware('role:Auditor')->name('auditoria.index');
+    
     Route::get('/panel/auditor', [DashboardController::class, 'panel'])
         ->defaults('role', 'Auditor')->middleware('role:Auditor')->name('panel.auditor');
 
