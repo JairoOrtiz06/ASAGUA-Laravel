@@ -86,7 +86,7 @@
     <div class="auditoria-card">
         <span class="auditoria-card__label">Partidas registradas</span>
         <span class="auditoria-card__value">{{ $partidasCount }}</span>
-        <span class="auditoria-card__meta">Total en el sistema contable</span>
+        <span class="auditoria-card__meta">Sin soporte documental: {{ $partidasSinSoporte->count() }}</span>
     </div>
     <div class="auditoria-card">
         <span class="auditoria-card__label">Documentos fuente</span>
@@ -99,9 +99,9 @@
         <span class="auditoria-card__meta">Diferencia entre Debe y Haber</span>
     </div>
     <div class="auditoria-card">
-        <span class="auditoria-card__label">Observaciones pendientes</span>
-        <span class="auditoria-card__value">{{ $observacionesPendientes }}</span>
-        <span class="auditoria-card__meta">Reportes registrados: {{ $reportesCount }}</span>
+        <span class="auditoria-card__label">Proyectos económicos</span>
+        <span class="auditoria-card__value">{{ $proyectosCount }}</span>
+        <span class="auditoria-card__meta">Obs. pendientes: {{ $observacionesPendientes }} · Reportes: {{ $reportesCount }}</span>
     </div>
 </div>
 
@@ -136,6 +136,36 @@
                             <td>{{ number_format($haber, 2) }}</td>
                             <td><strong>{{ number_format($diff, 2) }}</strong></td>
                             <td><a class="button secondary" href="{{ route('partidas.show', $partida) }}">Ver partida</a></td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+</div>
+
+<div class="auditoria-section">
+    <h3>Partidas sin respaldo documental asociado</h3>
+    @if($partidasSinSoporte->isEmpty())
+        <p class="muted">Todas las partidas registradas tienen al menos un documento fuente vinculado.</p>
+    @else
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Partida</th>
+                        <th>Fecha</th>
+                        <th>Concepto</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($partidasSinSoporte as $partida)
+                        <tr>
+                            <td>#{{ $partida->numero_partida ?? $partida->getKey() }}</td>
+                            <td>{{ $partida->fecha }}</td>
+                            <td>{{ $partida->concepto }}</td>
+                            <td><a class="button secondary" href="{{ route('partidas.show', $partida) }}">Revisar</a></td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -209,6 +239,38 @@
                             </td>
                             <td>{{ $partida->motivo_reversion ?? '—' }}</td>
                             <td><a class="button secondary" href="{{ route('partidas.show', $partida) }}">Ver partida</a></td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+</div>
+
+<div class="auditoria-section">
+    <h3>Consulta de proyectos de Ingeniería Económica</h3>
+    @if($proyectosEconomicos->isEmpty())
+        <p class="muted">No hay proyectos registrados en Ingeniería Económica.</p>
+    @else
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Proyecto</th>
+                        <th>Organización</th>
+                        <th>Tipo / Estado</th>
+                        <th>Responsable</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($proyectosEconomicos as $proyecto)
+                        <tr>
+                            <td>#{{ $proyecto->id }}</td>
+                            <td>{{ $proyecto->nombre }}</td>
+                            <td>{{ $proyecto->organizacion ?? '—' }}</td>
+                            <td>{{ $proyecto->tipo_decision }} ({{ $proyecto->estado }})</td>
+                            <td>{{ $proyecto->usuario->usuario ?? ('Usuario #' . $proyecto->id_usuario) }}</td>
                         </tr>
                     @endforeach
                 </tbody>
