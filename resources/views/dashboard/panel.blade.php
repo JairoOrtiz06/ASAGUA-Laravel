@@ -10,6 +10,6 @@
     @if($role === 'Contador')<a class="panel-link" href="{{ route('partidas.create') }}"><strong>＋ Registrar partida</strong><br><span class="muted">Registrar una partida equilibrada.</span></a><a class="panel-link" href="{{ route('ajustes.index') }}"><strong>⚙ Ajustes contables</strong><br><span class="muted">Consultar y registrar partidas de ajuste.</span></a><a class="panel-link" href="{{ route('documentos.create') }}"><strong>＋ Registrar documento</strong><br><span class="muted">Guardar y asociar un documento fuente.</span></a>@endif
     @if($role === 'Admin')<a class="panel-link" href="{{ route('admin.users.index') }}"><strong>👥 Gestión de Usuarios</strong><br><span class="muted">Registrar, editar, activar, desactivar y asignar roles.</span></a>@endif
     @if($role === 'Contador')<div class="panel-link"><strong>🧾 Módulos del Contador</strong><br><span class="muted">Partidas, ajustes, observaciones y reportes se implementarán posteriormente.</span></div>@endif
-    @if($role === 'Auditor')<div class="panel-link"><strong>🚩 Módulos del Auditor</strong><br><span class="muted">Consultas y auditoría de reportes se implementarán posteriormente.</span></div>@endif
+    @if($role === 'Auditor')<a class="panel-link" href="{{ route('auditoria.index') }}"><strong>Centro de auditoría</strong><br><span class="muted">Verificación contable, evidencias y detección de irregularidades.</span></a>@endif
 </div>
 @endsection

@@ -38,6 +38,10 @@
                     <a href="{{ route('partidas.create') }}" @class(['active' => request()->routeIs('partidas.create', 'partidas.store')])><span class="nav-icon" aria-hidden="true">＋</span><span>Registrar partida</span></a>
                     <a href="{{ route('ajustes.index') }}" @class(['active' => request()->routeIs('ajustes.*')])><span class="nav-icon" aria-hidden="true">⚙</span><span>Ajustes contables</span></a>
                 @endif
+                @if(auth()->user()->rol === 'Auditor')
+                    <div class="nav-group-label">AUDITORÍA</div>
+                    <a href="{{ route('auditoria.index') }}" @class(['active' => request()->routeIs('auditoria.*')])><span class="nav-icon" aria-hidden="true">✓</span><span>Centro de auditoría</span></a>
+                @endif
                 @if(auth()->user()->rol === 'Admin')
                     <a href="{{ route('admin.users.index') }}" @class(['active' => request()->routeIs('admin.users.*')])><span class="nav-icon" aria-hidden="true">♙</span><span>Gestión de usuarios</span></a>
                     <a href="{{ route('admin.bitacora.index') }}" @class(['active' => request()->routeIs('admin.bitacora.*')])><span class="nav-icon" aria-hidden="true">◷</span><span>Bitácora</span></a>
