@@ -10,6 +10,7 @@ use App\Services\IngenieriaEconomica\EvaluacionService;
 use App\Services\IngenieriaEconomica\ContextoEvaluacion;
 use App\Services\IngenieriaEconomica\GuardarEvaluacionService;
 use App\Services\IngenieriaEconomica\MemoriaCalculoService;
+use App\Services\IngenieriaEconomica\VerificacionCruzadaService;
 use App\Services\IngenieriaEconomica\PreferenciaEvaluacion;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -96,5 +97,14 @@ class EvaluacionController extends Controller
         $interpretacion = $comparacion->interpretar($resultado);
 
         return view('ingenieria-economica.evaluaciones.show', compact('proyecto', 'evaluacion', 'resultado', 'memoria', 'interpretacion'));
+    }
+
+    public function verificacion(Proyecto $proyecto, string $evaluacion, VerificacionCruzadaService $verificador): View
+    {
+        Gate::authorize('view', $proyecto);
+        $evaluacion = $proyecto->evaluaciones()->findOrFail($evaluacion);
+        $reporte = $verificador->generar($evaluacion->instantanea + ['id' => $evaluacion->id, 'version' => $evaluacion->version_motor]);
+
+        return view('ingenieria-economica.evaluaciones.verificacion', compact('proyecto', 'evaluacion', 'reporte'));
     }
 }

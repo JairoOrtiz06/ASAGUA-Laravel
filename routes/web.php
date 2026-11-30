@@ -129,6 +129,7 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->gro
                     });
                 });
                 Route::prefix('proyectos/{proyecto}/evaluaciones')->name('proyectos.evaluaciones.')->group(function (): void {
+                    Route::get('/{evaluacion}/verificacion', [EvaluacionController::class, 'verificacion'])->whereNumber('evaluacion')->name('verificacion');
                     Route::get('/', [EvaluacionController::class, 'index'])->name('index');
                     Route::post('/seleccion', [EvaluacionController::class, 'seleccion'])->name('seleccion');
                     Route::post('/vista-previa', [EvaluacionController::class, 'preview'])->name('preview');

@@ -53,4 +53,23 @@ class RoleAuthorizationTest extends TestCase
             ->assertRedirect();
         $this->assertFalse($user->refresh()->activo);
     }
+
+    public function test_user_creation_normalizes_identifiers_and_rejects_case_insensitive_duplicates(): void
+    {
+        $admin = User::factory()->create(['rol' => 'Admin']);
+        $this->actingAs($admin);
+        $datos = ['nombre' => ' Ana ', 'apellido' => ' Pérez ', 'email' => 'ANA@example.test',
+            'usuario' => 'Ana.Contable', 'password' => 'secreto123', 'rol' => 'Contador'];
+        $this->post(route('admin.users.store'), $datos)->assertRedirect(route('admin.users.index'));
+        $this->assertDatabaseHas('tblusuarios', ['email' => 'ana@example.test', 'usuario' => 'ana.contable']);
+
+        $this->post(route('admin.users.store'), array_replace($datos, ['email' => 'Ana@EXAMPLE.test', 'usuario' => 'ANA.CONTABLE']))
+            ->assertSessionHasErrors(['email', 'usuario']);
+        $this->post(route('admin.users.store'), array_replace($datos, ['usuario' => 'a!']))
+            ->assertSessionHasErrors('usuario');
+        $this->post(route('admin.users.store'), array_replace($datos, ['password' => 'short']))
+            ->assertSessionHasErrors('password');
+        $this->post(route('admin.users.store'), array_replace($datos, ['password' => str_repeat('ñ', 37)]))
+            ->assertSessionHasErrors('password');
+    }
 }

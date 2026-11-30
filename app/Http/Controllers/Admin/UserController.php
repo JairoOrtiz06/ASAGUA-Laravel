@@ -8,6 +8,8 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Database\QueryException;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -43,7 +45,14 @@ class UserController extends Controller
         $data['password'] = Hash::make($data['password']);
         $data['activo'] = true;
 
-        User::create($data);
+        try {
+            User::create($data);
+        } catch (QueryException $error) {
+            if (! in_array($error->getCode(), ['23000', '23505'], true)) {
+                throw $error;
+            }
+            throw ValidationException::withMessages(['email' => 'El correo o el nombre de usuario ya está registrado.']);
+        }
 
         return redirect()->route('admin.users.index')->with('status', 'Usuario registrado correctamente.');
     }
@@ -63,7 +72,14 @@ class UserController extends Controller
             $data['password'] = Hash::make($data['password']);
         }
 
-        $user->update($data);
+        try {
+            $user->update($data);
+        } catch (QueryException $error) {
+            if (! in_array($error->getCode(), ['23000', '23505'], true)) {
+                throw $error;
+            }
+            throw ValidationException::withMessages(['email' => 'El correo o el nombre de usuario ya está registrado.']);
+        }
 
         return redirect()->route('admin.users.index')->with('status', 'Usuario actualizado correctamente.');
     }
