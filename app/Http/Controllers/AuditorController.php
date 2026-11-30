@@ -152,15 +152,21 @@ class AuditorController extends Controller
             'comentario' => ['required', 'string', 'min:5', 'max:2000'],
         ]);
 
-        ObservacionReporte::query()->create([
-            'id_reporte' => (int) $validated['id_reporte'],
-            'id_auditor' => (int) $request->user()->getKey(),
-            'id_contador' => (int) $validated['id_contador'],
-            'prioridad' => $validated['prioridad'],
-            'estado' => ObservacionReporte::ESTADO_PENDIENTE,
-            'comentario' => trim($validated['comentario']),
-            'fecha_observacion' => now(),
-        ]);
+        DB::transaction(function () use ($request, $validated): void {
+            ObservacionReporte::query()->create([
+                'id_reporte' => (int) $validated['id_reporte'],
+                'id_auditor' => (int) $request->user()->getKey(),
+                'id_contador' => (int) $validated['id_contador'],
+                'prioridad' => $validated['prioridad'],
+                'estado' => ObservacionReporte::ESTADO_PENDIENTE,
+                'comentario' => trim($validated['comentario']),
+                'fecha_observacion' => now(),
+            ]);
+
+            Reporte::query()
+                ->whereKey((int) $validated['id_reporte'])
+                ->update(['tiene_observaciones' => true]);
+        });
 
         return redirect()
             ->route('auditoria.index')
