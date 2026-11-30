@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Brick\Math\BigDecimal;
 use Illuminate\Support\Carbon;
 
 class HojaTrabajoContableService
@@ -24,8 +25,8 @@ class HojaTrabajoContableService
             );
 
             $columna = $movimiento['es_ajuste'] ? 'ajustes' : 'balance_comprobacion';
-            $filas[$clave][$columna]['debe'] += $this->centavos((string) $movimiento['debe']);
-            $filas[$clave][$columna]['haber'] += $this->centavos((string) $movimiento['haber']);
+            $filas[$clave][$columna]['debe'] = $filas[$clave][$columna]['debe']->plus(BigDecimal::of((string) $movimiento['debe']));
+            $filas[$clave][$columna]['haber'] = $filas[$clave][$columna]['haber']->plus(BigDecimal::of((string) $movimiento['haber']));
         }
 
         if ($fechaInicio !== null && $fechaInicio !== '') {
@@ -34,17 +35,17 @@ class HojaTrabajoContableService
                 $clave = $saldo['id_cuenta'];
                 $filas[$clave] ??= $this->filaBase($saldo['codigo'], $saldo['cuenta'], $saldo['tipo']);
                 $filas[$clave]['saldo_inicial'] = [
-                    'debe' => $this->centavos($saldo['saldo_deudor']),
-                    'haber' => $this->centavos($saldo['saldo_acreedor']),
+                    'debe' => BigDecimal::of($saldo['saldo_deudor']),
+                    'haber' => BigDecimal::of($saldo['saldo_acreedor']),
                 ];
             }
         }
 
         foreach ($filas as &$fila) {
             $fila['balance_ajustado']['debe'] =
-                $fila['saldo_inicial']['debe'] + $fila['balance_comprobacion']['debe'] + $fila['ajustes']['debe'];
+                $fila['saldo_inicial']['debe']->plus($fila['balance_comprobacion']['debe'])->plus($fila['ajustes']['debe']);
             $fila['balance_ajustado']['haber'] =
-                $fila['saldo_inicial']['haber'] + $fila['balance_comprobacion']['haber'] + $fila['ajustes']['haber'];
+                $fila['saldo_inicial']['haber']->plus($fila['balance_comprobacion']['haber'])->plus($fila['ajustes']['haber']);
         }
         unset($fila);
 
@@ -56,7 +57,7 @@ class HojaTrabajoContableService
             $this->agregarResultado($filas, $item, 'Gasto', $item['saldo'], true);
         }
 
-        $balance = $this->libros->balanceGeneral($fechaInicio, $fechaFin);
+        $balance = $this->libros->balanceGeneral(null, $fechaFin);
         foreach (['AC_CORRIENTE', 'AC_NO_CORRIENTE'] as $seccion) {
             foreach ($balance[$seccion] as $item) {
                 $this->agregarBalanceGeneral($filas, $item, 'Activo', $item['saldo'], true);
@@ -104,12 +105,12 @@ class HojaTrabajoContableService
             'codigo' => $codigo,
             'cuenta' => $cuenta,
             'tipo' => $tipo,
-            'saldo_inicial' => ['debe' => 0, 'haber' => 0],
-            'balance_comprobacion' => ['debe' => 0, 'haber' => 0],
-            'ajustes' => ['debe' => 0, 'haber' => 0],
-            'balance_ajustado' => ['debe' => 0, 'haber' => 0],
-            'estado_resultados' => ['debe' => 0, 'haber' => 0],
-            'balance_general' => ['debe' => 0, 'haber' => 0],
+            'saldo_inicial' => ['debe' => BigDecimal::zero(), 'haber' => BigDecimal::zero()],
+            'balance_comprobacion' => ['debe' => BigDecimal::zero(), 'haber' => BigDecimal::zero()],
+            'ajustes' => ['debe' => BigDecimal::zero(), 'haber' => BigDecimal::zero()],
+            'balance_ajustado' => ['debe' => BigDecimal::zero(), 'haber' => BigDecimal::zero()],
+            'estado_resultados' => ['debe' => BigDecimal::zero(), 'haber' => BigDecimal::zero()],
+            'balance_general' => ['debe' => BigDecimal::zero(), 'haber' => BigDecimal::zero()],
         ];
     }
 
@@ -119,11 +120,11 @@ class HojaTrabajoContableService
         $clave = $cuenta['id_cuenta'] ?? 'resultado';
         $filas[$clave] ??= $this->filaBase($cuenta['codigo'], $cuenta['cuenta'], $tipo);
 
-        $importe = $this->centavos($saldo);
-        if (($deudora && $importe >= 0) || (! $deudora && $importe < 0)) {
-            $filas[$clave]['estado_resultados']['debe'] += abs($importe);
+        $importe = BigDecimal::of($saldo);
+        if (($deudora && ! $importe->isNegative()) || (! $deudora && $importe->isNegative())) {
+            $filas[$clave]['estado_resultados']['debe'] = $filas[$clave]['estado_resultados']['debe']->plus($importe->abs());
         } else {
-            $filas[$clave]['estado_resultados']['haber'] += abs($importe);
+            $filas[$clave]['estado_resultados']['haber'] = $filas[$clave]['estado_resultados']['haber']->plus($importe->abs());
         }
     }
 
@@ -133,11 +134,11 @@ class HojaTrabajoContableService
         $clave = $cuenta['id_cuenta'] ?? 'resultado';
         $filas[$clave] ??= $this->filaBase($cuenta['codigo'], $cuenta['cuenta'], $tipo);
 
-        $importe = $this->centavos($saldo);
-        if (($deudora && $importe >= 0) || (! $deudora && $importe < 0)) {
-            $filas[$clave]['balance_general']['debe'] += abs($importe);
+        $importe = BigDecimal::of($saldo);
+        if (($deudora && ! $importe->isNegative()) || (! $deudora && $importe->isNegative())) {
+            $filas[$clave]['balance_general']['debe'] = $filas[$clave]['balance_general']['debe']->plus($importe->abs());
         } else {
-            $filas[$clave]['balance_general']['haber'] += abs($importe);
+            $filas[$clave]['balance_general']['haber'] = $filas[$clave]['balance_general']['haber']->plus($importe->abs());
         }
     }
 
@@ -157,10 +158,10 @@ class HojaTrabajoContableService
     /** @param array<int, array<string, mixed>> $filas */
     private function totales(array $filas, string $seccion): array
     {
-        $debe = $haber = 0;
+        $debe = $haber = BigDecimal::zero();
         foreach ($filas as $fila) {
-            $debe += $this->centavos((string) $fila[$seccion]['debe']);
-            $haber += $this->centavos((string) $fila[$seccion]['haber']);
+            $debe = $debe->plus(BigDecimal::of((string) $fila[$seccion]['debe']));
+            $haber = $haber->plus(BigDecimal::of((string) $fila[$seccion]['haber']));
         }
 
         return ['debe' => $this->formatear($debe), 'haber' => $this->formatear($haber)];
@@ -169,25 +170,11 @@ class HojaTrabajoContableService
     /** @param array{debe: string, haber: string} $totales */
     private function cuadra(array $totales): bool
     {
-        return $this->centavos($totales['debe']) === $this->centavos($totales['haber']);
+        return BigDecimal::of($totales['debe'])->isEqualTo($totales['haber']);
     }
 
-    private function centavos(string $importe): int
+    private function formatear(BigDecimal $importe): string
     {
-        $valor = trim($importe);
-        $negativo = str_starts_with($valor, '-');
-        $valor = ltrim($valor, '+-');
-        [$entero, $decimal] = array_pad(explode('.', $valor, 2), 2, '');
-        $resultado = ((int) $entero * 100) + (int) str_pad(substr($decimal, 0, 2), 2, '0');
-
-        return $negativo ? -$resultado : $resultado;
-    }
-
-    private function formatear(int $centavos): string
-    {
-        $signo = $centavos < 0 ? '-' : '';
-        $absoluto = abs($centavos);
-
-        return $signo.intdiv($absoluto, 100).'.'.str_pad((string) ($absoluto % 100), 2, '0', STR_PAD_LEFT);
+        return (string) $importe->toScale(2);
     }
 }

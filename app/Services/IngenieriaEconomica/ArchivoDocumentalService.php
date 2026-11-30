@@ -7,6 +7,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ArchivoDocumentalService
@@ -65,6 +66,44 @@ class ArchivoDocumentalService
         abort_unless(Str::isUuid($folio), 404);
 
         return $this->descargar('informes/'.$folio.'.pdf', 'informe-'.$folio.'.pdf', 'application/pdf', $hash);
+    }
+
+    public function publicarInforme(string $folio, string $hash, ?string $pdf): void
+    {
+        if (! Str::isUuid($folio)) {
+            throw new RuntimeException('El folio del PDF no es válido.');
+        }
+
+        $disco = $this->disco();
+        $ruta = 'informes/'.$folio.'.pdf';
+        $temporal = $ruta.'.pendiente';
+        try {
+            if (! $disco->exists($ruta) && $pdf !== null) {
+                if (! $disco->put($temporal, $pdf)) {
+                    throw new RuntimeException('No se pudo escribir el PDF temporal.');
+                }
+                $this->verificarPdf($disco, $temporal, $hash);
+
+                // El disco es local. El enlace publica el archivo completo sin reemplazar un PDF existente.
+                if (! @link($disco->path($temporal), $disco->path($ruta)) && ! $disco->exists($ruta)) {
+                    throw new RuntimeException('No se pudo publicar el PDF definitivo.');
+                }
+            }
+
+            $this->verificarPdf($disco, $ruta, $hash);
+        } finally {
+            if ($pdf !== null && $disco->exists($temporal) && ! $disco->delete($temporal)) {
+                throw new RuntimeException('No se pudo retirar el PDF temporal.');
+            }
+        }
+    }
+
+    private function verificarPdf(FilesystemAdapter $disco, string $ruta, string $hash): void
+    {
+        $checksum = $disco->checksum($ruta, ['checksum_algo' => 'sha256']);
+        if (! is_string($checksum) || ! hash_equals($hash, $checksum)) {
+            throw new RuntimeException('El PDF almacenado no coincide con el SHA-256 del informe.');
+        }
     }
 
     private function descargar(string $ruta, string $nombre, string $mime, string $hash): StreamedResponse

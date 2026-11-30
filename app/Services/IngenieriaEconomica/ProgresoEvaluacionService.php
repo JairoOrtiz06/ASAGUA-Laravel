@@ -280,6 +280,7 @@ class ProgresoEvaluacionService
         $elegidos = array_map('intval', $seleccion['calculos'] ?? []);
         sort($elegidos);
         $emitido = $proyecto->informesEconomicos()->where('evaluacion_id', $evaluacion->id)
+            ->whereDoesntHave('pdfPendiente')
             ->orderByRaw('CASE WHEN estado = ? THEN 0 ELSE 1 END', ['validado'])->latest('id')->cursor()
             ->first(function ($informe) use ($seleccion, $elegidos) {
                 $calculos = array_map('intval', array_column($informe->instantanea['calculos'] ?? [], 'id'));

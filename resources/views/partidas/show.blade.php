@@ -5,21 +5,54 @@
     <div><h2>Partida #{{ $partida->numero_partida }}</h2><p class="muted">{{ $partida->concepto }}</p></div>
     <a class="button secondary" href="{{ route('partidas.index') }}">Volver</a>
 </div>
-<p><strong>Fecha:</strong> {{ $partida->fecha?->format('d/m/Y') }} &nbsp; <strong>Registró:</strong> {{ $partida->usuario?->usuario ?? '—' }}</p>
+<p><strong>Estado</strong> {{ $partida->reversion ? 'Reversada' : ($partida->reversa_de ? 'Reversión contabilizada' : 'Contabilizada') }}</p>
+<p><strong>Identificador</strong> {{ $partida->getKey() }} · <strong>Fecha contable</strong> {{ $partida->fecha->format('d/m/Y') }}
+    · <strong>Responsable</strong> {{ $partida->usuario?->usuario ?? '—' }} · <strong>Registro</strong> {{ $partida->registrado_en?->format('d/m/Y H:i') ?? 'Histórico, sin hora registrada' }}</p>
 <div class="table-wrap">
     <table>
         <thead><tr><th>Cuenta</th><th>Descripción</th><th>Debe</th><th>Haber</th></tr></thead>
         <tbody>
-        @foreach($partida->detalles as $detalle)
-            <tr>
-                <td>{{ $detalle->cuenta?->codigo_cuenta }} — {{ $detalle->cuenta?->nombre_cuenta }}</td>
-                <td>{{ $detalle->descripcion }}</td>
-                <td>{{ $detalle->debe }}</td>
-                <td>{{ $detalle->haber }}</td>
-            </tr>
-        @endforeach
+            @foreach($partida->detalles as $detalle)
+                <tr>
+                    <td>{{ $detalle->cuenta?->codigo_cuenta }} — {{ $detalle->cuenta?->nombre_cuenta }}</td>
+                    <td>{{ $detalle->descripcion }}</td><td>{{ $detalle->debe }}</td><td>{{ $detalle->haber }}</td>
+                </tr>
+            @endforeach
         </tbody>
-        <tfoot><tr><th colspan="2">Totales</th><th>{{ $totales->debe }}</th><th>{{ $totales->haber }}</th></tr></tfoot>
+        <tfoot><tr><th colspan="2">Totales</th><td>{{ $totales->debe }}</td><td>{{ $totales->haber }}</td></tr></tfoot>
     </table>
 </div>
+<p><strong>Diferencia</strong> {{ $diferencia }}</p>
+<h3 id="documentos-partida">Documentos de la partida</h3>
+@php
+    $respaldos = $partida->documentos
+        ->concat($partida->detalles->pluck('documento')->filter())->unique('id_documento');
+@endphp
+@if(!$respaldos->contains(fn ($doc) => $doc->archivo_sha256))
+    <p>{{ $partida->registrado_en ? 'Respaldo pendiente de verificación.' : 'Partida histórica pendiente de respaldo digital verificado.' }}</p>
+@endif
+@foreach($respaldos as $documento)
+    @include('partidas._documento-guardado')
+@endforeach
+<h3 id="historial-partida">Historial</h3>
+<ul>
+    @foreach($partida->historial_borrador ?? [] as $evento)
+        <li>{{ $evento['accion'] }} · {{ $evento['usuario'] }} · {{ $evento['fecha'] }}@if(!empty($evento['campos'])) · {{ implode(', ', $evento['campos']) }}@endif</li>
+    @endforeach
+    @if(!$partida->historial_borrador)
+        <li>Registro contable · {{ $partida->usuario?->usuario ?? '—' }} · {{ $partida->registrado_en?->format('d/m/Y H:i') ?? 'Histórico' }}</li>
+    @endif
+    @foreach($partida->eventos_documentales ?? [] as $evento)
+        <li>Respaldo añadido al movimiento {{ $evento['id_detalle'] }} ·
+            <a href="{{ route('documentos.show', $evento['id_documento']) }}">{{ $evento['nombre'] }}</a> · {{ $evento['usuario'] }} · {{ $evento['fecha'] }}</li>
+    @endforeach
+    @if($partida->original)
+        <li>Reversión de <a href="{{ route('partidas.show', $partida->original) }}">partida #{{ $partida->original->numero_partida }}</a> · {{ $partida->motivo_reversion }}</li>
+    @endif
+    @if($partida->reversion)
+        <li>Reversada por {{ $partida->reversion->usuario?->usuario }} el {{ $partida->reversion->registrado_en?->format('d/m/Y H:i') }} mediante
+            <a href="{{ route('partidas.show', $partida->reversion) }}">partida #{{ $partida->reversion->numero_partida }}</a> · {{ $partida->reversion->motivo_reversion }}</li>
+    @endif
+</ul>
+@include('partidas._scripts')
 @endsection

@@ -66,7 +66,9 @@ class ReportePdfService
 
         return Pdf::loadView('pdf.balance-general', [
             'balance' => $balance,
-            'subtitulo' => $fechaFin === null ? 'Situación financiera de la entidad' : 'Situación financiera al '.$fechaFin,
+            'subtitulo' => $fechaInicio
+                ? $this->subtitulo('Saldos de los movimientos del período', $fechaInicio, $fechaFin)
+                : ($fechaFin ? 'Situación financiera al '.$fechaFin : 'Situación financiera de la entidad'),
         ])
             ->setPaper('letter')
             ->output();

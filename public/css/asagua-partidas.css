@@ -1,0 +1,85 @@
+.partida-form-titulo {
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.partida-form-columnas {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.partida-form-datos {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: .625rem .75rem;
+}
+
+.partida-form-captura .partida-tabla-movimientos {
+    min-height: 14rem;
+    max-height: 28rem;
+}
+
+.partida-form-captura [data-importe] {
+    min-width: 6rem;
+}
+
+.partida-form-captura [data-agregar-movimiento] {
+    width: 100%;
+    margin-bottom: .625rem;
+}
+
+.partida-form-captura aside {
+    margin-top: .75rem;
+}
+
+[data-resumen-partida]:not([data-resumen-cuadrada]) {
+    color: #b42318;
+}
+
+.partida-form-documentos > section {
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: .875rem;
+}
+
+.partida-form-documentos h3 {
+    margin-top: 0;
+}
+
+.partida-form-documentos [data-agregar-documento] {
+    width: 100%;
+}
+
+.partida-form-documentos [data-documento] {
+    display: grid;
+    gap: .625rem;
+    padding-top: .75rem;
+    margin-top: .75rem;
+    border-top: 1px solid var(--line);
+}
+
+.partida-form-documentos fieldset {
+    min-width: 0;
+}
+
+.partida-form-acciones {
+    justify-content: flex-end;
+    margin-top: 1rem;
+}
+
+@media (max-width: 1050px) {
+    .partida-form-columnas {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .partida-form-datos {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .partida-form-acciones {
+        justify-content: flex-start;
+    }
+}
