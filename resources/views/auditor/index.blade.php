@@ -66,6 +66,53 @@
         font-size: 1.05rem;
         color: #0c3767;
     }
+
+    .auditoria-form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 0.9rem;
+        margin-bottom: 0.9rem;
+    }
+
+    .auditoria-field label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #1e3a5f;
+        margin-bottom: 0.3rem;
+    }
+
+    .auditoria-field select,
+    .auditoria-field textarea {
+        width: 100%;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 0.55rem 0.7rem;
+        font-family: inherit;
+        font-size: 0.92rem;
+        background: #ffffff;
+        color: #0f172a;
+    }
+
+    .auditoria-alert-ok {
+        border: 1px solid #bbf7d0;
+        background: #f0fdf4;
+        color: #166534;
+        padding: 0.7rem 0.95rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        font-size: 0.92rem;
+    }
+
+    .auditoria-alert-error {
+        border: 1px solid #fecaca;
+        background: #fef2f2;
+        color: #991b1b;
+        padding: 0.7rem 0.95rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+    }
 </style>
 @endpush
 
@@ -79,6 +126,21 @@
         <a class="button secondary" href="{{ route('panel.auditor') }}">&larr; Panel del rol</a>
     </div>
 </div>
+
+@if(session('status'))
+    <div class="auditoria-alert-ok">{{ session('status') }}</div>
+@endif
+
+@if($errors->any())
+    <div class="auditoria-alert-error">
+        <strong>Revise los datos del formulario:</strong>
+        <ul style="margin: 0.35rem 0 0 1.2rem;">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
 
 <p class="muted">Indicadores de control interno y verificación documental en modo de consulta para auditoría.</p>
 
@@ -276,6 +338,54 @@
                 </tbody>
             </table>
         </div>
+    @endif
+</div>
+
+<div class="auditoria-section">
+    <h3>Registrar observación o hallazgo sobre reporte</h3>
+    @if($reportesDisponibles->isEmpty() || $contadoresDisponibles->isEmpty())
+        <p class="muted">No hay reportes o usuarios Contador activos disponibles para asignar una observación en este momento.</p>
+    @else
+        <form method="POST" action="{{ route('auditoria.observaciones.store') }}">
+            @csrf
+            <div class="auditoria-form-grid">
+                <div class="auditoria-field">
+                    <label for="id_reporte">Reporte auditado</label>
+                    <select id="id_reporte" name="id_reporte" required>
+                        <option value="">Seleccione un reporte</option>
+                        @foreach($reportesDisponibles as $rep)
+                            <option value="{{ $rep->id }}" @selected((string) old('id_reporte') === (string) $rep->id)>
+                                {{ $rep->nombre ?? ('Reporte #' . $rep->id) }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="auditoria-field">
+                    <label for="id_contador">Contador responsable</label>
+                    <select id="id_contador" name="id_contador" required>
+                        <option value="">Seleccione un contador</option>
+                        @foreach($contadoresDisponibles as $cnt)
+                            <option value="{{ $cnt->getKey() }}" @selected((string) old('id_contador') === (string) $cnt->getKey())>
+                                {{ $cnt->nombre }} {{ $cnt->apellido }} ({{ $cnt->usuario }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="auditoria-field">
+                    <label for="prioridad">Prioridad</label>
+                    <select id="prioridad" name="prioridad" required>
+                        @foreach(\App\Models\ObservacionReporte::PRIORIDADES as $clave => $etiqueta)
+                            <option value="{{ $clave }}" @selected(old('prioridad', 'MEDIA') === $clave)>{{ $etiqueta }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <div class="auditoria-field" style="margin-bottom: 0.9rem;">
+                <label for="comentario">Detalle de la observación o hallazgo</label>
+                <textarea id="comentario" name="comentario" rows="3" minlength="5" maxlength="2000" required placeholder="Describa el hallazgo, inconsistencia o evidencia verificada...">{{ old('comentario') }}</textarea>
+            </div>
+            <button class="button" type="submit">Registrar observación</button>
+        </form>
     @endif
 </div>
 
