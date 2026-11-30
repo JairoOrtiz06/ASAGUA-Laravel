@@ -145,6 +145,79 @@
 </div>
 
 <div class="auditoria-section">
+    <h3>Verificación de evidencias y documentos fuente</h3>
+    @if($documentosObservados->isEmpty())
+        <p class="muted">Todos los documentos fuente registrados cuentan con hash SHA-256 y metadatos de archivo verificados.</p>
+    @else
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Documento</th>
+                        <th>Tipo</th>
+                        <th>MIME / Bytes</th>
+                        <th>Hash SHA-256</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($documentosObservados as $doc)
+                        <tr>
+                            <td>#{{ $doc->getKey() }}</td>
+                            <td>{{ $doc->nombre_documento }}</td>
+                            <td>{{ $doc->tipo_documento }}</td>
+                            <td>{{ $doc->mime_verificado ?? 'Sin MIME' }} ({{ (int) ($doc->archivo_bytes ?? 0) }} B)</td>
+                            <td>{{ $doc->archivo_sha256 ? substr($doc->archivo_sha256, 0, 16) . '...' : 'Sin hash SHA-256' }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+</div>
+
+<div class="auditoria-section">
+    <h3>Partidas con reversión o ajuste contable</h3>
+    @if($partidasConReversa->isEmpty())
+        <p class="muted">No se registran partidas reversadas o con ajuste en este momento.</p>
+    @else
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Partida</th>
+                        <th>Fecha</th>
+                        <th>Concepto</th>
+                        <th>Reversa / Ajuste</th>
+                        <th>Motivo</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($partidasConReversa as $partida)
+                        <tr>
+                            <td>#{{ $partida->numero_partida ?? $partida->getKey() }}</td>
+                            <td>{{ $partida->fecha }}</td>
+                            <td>{{ $partida->concepto }}</td>
+                            <td>
+                                @if(!empty($partida->reversa_de))
+                                    Reversa de #{{ $partida->reversa_de }}
+                                @endif
+                                @if(!empty($partida->tipo_ajuste))
+                                    {{ !empty($partida->reversa_de) ? ' · ' : '' }}Ajuste: {{ $partida->tipo_ajuste }}
+                                @endif
+                            </td>
+                            <td>{{ $partida->motivo_reversion ?? '—' }}</td>
+                            <td><a class="button secondary" href="{{ route('partidas.show', $partida) }}">Ver partida</a></td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+</div>
+
+<div class="auditoria-section">
     <h3>Observaciones y hallazgos recientes</h3>
     @if($observacionesRecientes->isEmpty())
         <p class="muted">Aún no hay observaciones registradas sobre reportes.</p>

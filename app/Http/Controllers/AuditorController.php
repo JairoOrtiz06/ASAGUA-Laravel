@@ -31,12 +31,48 @@ class AuditorController extends Controller
                 return abs($debe - $haber) > 0.01;
             });
 
-        $documentosSinHash = DocumentoFuente::query()
+        $documentosObservados = DocumentoFuente::query()
+            ->select([
+                'id_documento',
+                'nombre_documento',
+                'tipo_documento',
+                'fecha_creacion',
+                'mime_verificado',
+                'archivo_bytes',
+                'archivo_sha256',
+            ])
             ->where(function ($query): void {
                 $query->whereNull('archivo_sha256')
-                    ->orWhere('archivo_sha256', '');
+                    ->orWhere('archivo_sha256', '')
+                    ->orWhereNull('mime_verificado')
+                    ->orWhereNull('archivo_bytes')
+                    ->orWhere('archivo_bytes', '<=', 0);
             })
-            ->count();
+            ->orderByDesc('id_documento')
+            ->limit(15)
+            ->get();
+
+        $documentosSinHash = $documentosObservados->filter(function (DocumentoFuente $doc): bool {
+            return empty(trim((string) $doc->archivo_sha256));
+        })->count();
+
+        $partidasConReversa = Partida::query()
+            ->select([
+                'id_partida',
+                'numero_partida',
+                'fecha',
+                'concepto',
+                'tipo_ajuste',
+                'reversa_de',
+                'motivo_reversion',
+            ])
+            ->where(function ($query): void {
+                $query->whereNotNull('reversa_de')
+                    ->orWhereNotNull('tipo_ajuste');
+            })
+            ->orderByDesc('id_partida')
+            ->limit(15)
+            ->get();
 
         $observacionesRecientes = ObservacionReporte::query()
             ->with(['reporte', 'auditor', 'contador'])
@@ -52,6 +88,8 @@ class AuditorController extends Controller
             'observacionesPendientes' => $observacionesPendientes,
             'partidasDesbalanceadas' => $partidasDesbalanceadas,
             'documentosSinHash' => $documentosSinHash,
+            'documentosObservados' => $documentosObservados,
+            'partidasConReversa' => $partidasConReversa,
             'observacionesRecientes' => $observacionesRecientes,
         ]);
     }
