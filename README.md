@@ -116,13 +116,3 @@ El esquema de destino se documenta en `docs/MIGRACIONES_INICIALES_ASAGUA.md` y `
 - Ingeniería Económica: documentos `docs/INGENIERIA_ECONOMICA_*.md`.
 - Decisiones de migración y análisis del esquema: documentos `docs/*MIGRACION*` y `docs/ESTUDIO_ESQUEMA_BD_ASAGUA.md`.
 
-## Seguridad y despliegue
-
-- No publiques `.env`, claves, contraseñas ni archivos con datos reales. `.env` está excluido por `.gitignore`; usa variables secretas del entorno en despliegues.
-- En producción configura `APP_DEBUG=false`, HTTPS, credenciales de mínimo privilegio, copias de seguridad y almacenamiento privado persistente para documentos.
-- Ejecuta migraciones de producción de forma controlada con `php artisan migrate --force` después de respaldar y revisar el cambio.
-- Los documentos contables y económicos contienen información sensible: conserva la autorización por rol y evita exponer el directorio privado como contenido público.
-
-## Colaboración
-
-Trabaja en una rama, ejecuta las pruebas pertinentes y describe en cada commit el cambio realizado. No incluyas bases de datos, documentos reales de clientes ni secretos en los commits.

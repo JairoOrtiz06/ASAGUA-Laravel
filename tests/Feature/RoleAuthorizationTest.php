@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Notifications\BienvenidaNuevoUsuario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class RoleAuthorizationTest extends TestCase
@@ -30,10 +32,15 @@ class RoleAuthorizationTest extends TestCase
 
         $admin = User::factory()->create(['rol' => 'Admin']);
         $this->actingAs($admin)->get(route('admin.users.index'))->assertOk();
+        $this->get(route('admin.users.create'))
+            ->assertOk()
+            ->assertSee('data-user-password-toggle="password"', false);
     }
 
     public function test_admin_can_register_and_toggle_a_user_without_fictitious_seed_data(): void
     {
+        Notification::fake();
+        config(['mail.default' => 'smtp']);
         $admin = User::factory()->create(['rol' => 'Admin']);
         $this->actingAs($admin);
 
@@ -48,6 +55,20 @@ class RoleAuthorizationTest extends TestCase
 
         $user = User::where('usuario', 'ana.contable')->firstOrFail();
         $this->assertTrue($user->activo);
+        Notification::assertSentTo($user, BienvenidaNuevoUsuario::class, function (BienvenidaNuevoUsuario $notificacion, array $canales) use ($user): bool {
+            $correo = $notificacion->toMail($user);
+            $html = (string) $correo->render();
+
+            return in_array('mail', $canales, true)
+                && $correo->view === ['html' => 'emails.bienvenida', 'text' => 'emails.bienvenida-text']
+                && $correo->viewData['name'] === 'Ana Contable'
+                && $correo->viewData['role'] === 'Contador'
+                && $correo->viewData['username'] === 'ana.contable'
+                && $correo->viewData['password'] === 'secreto123'
+                && str_contains($html, 'background-color:#0b3d68')
+                && str_contains($html, 'Tu cuenta está lista')
+                && str_contains($html, 'secreto123');
+        });
 
         $this->patch(route('admin.users.status', $user))
             ->assertRedirect();
@@ -64,7 +85,16 @@ class RoleAuthorizationTest extends TestCase
         $this->assertDatabaseHas('tblusuarios', ['email' => 'ana@example.test', 'usuario' => 'ana.contable']);
 
         $this->post(route('admin.users.store'), array_replace($datos, ['email' => 'Ana@EXAMPLE.test', 'usuario' => 'ANA.CONTABLE']))
-            ->assertSessionHasErrors(['email', 'usuario']);
+            ->assertSessionHasErrors([
+                'email' => 'Este correo electrónico ya está registrado.',
+                'usuario' => 'Este nombre de usuario ya está registrado.',
+            ]);
+        $this->post(route('admin.users.store'), array_replace($datos, [
+            'nombre' => '12345', 'apellido' => '67890', 'email' => 'nueva@example.test', 'usuario' => 'nuevo.usuario',
+        ]))->assertSessionHasErrors([
+            'nombre' => 'El nombre solo puede contener letras, espacios, puntos, apóstrofes o guiones.',
+            'apellido' => 'El apellido solo puede contener letras, espacios, puntos, apóstrofes o guiones.',
+        ]);
         $this->post(route('admin.users.store'), array_replace($datos, ['usuario' => 'a!']))
             ->assertSessionHasErrors('usuario');
         $this->post(route('admin.users.store'), array_replace($datos, ['password' => 'short']))

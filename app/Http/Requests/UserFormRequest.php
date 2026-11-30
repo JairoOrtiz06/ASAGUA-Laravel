@@ -17,12 +17,20 @@ class UserFormRequest extends FormRequest
     {
         $user = $this->route('user');
         return [
-            'nombre' => ['required', 'string', 'max:100'],
-            'apellido' => ['required', 'string', 'max:100'],
+            'nombre' => ['required', 'string', 'max:100', 'regex:/^[\pL][\pL\pM\s.\'’\-]*$/u'],
+            'apellido' => ['required', 'string', 'max:100', 'regex:/^[\pL][\pL\pM\s.\'’\-]*$/u'],
             'email' => ['required', 'email', 'max:255'],
             'usuario' => ['required', 'string', 'min:3', 'max:100', 'regex:/^[\pL\pN._-]+$/u'],
             'password' => [$user ? 'nullable' : 'required', 'string', 'min:8', 'max:72'],
             'rol' => ['required', Rule::in(['Admin', 'Contador', 'Auditor'])],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'nombre.regex' => 'El nombre solo puede contener letras, espacios, puntos, apóstrofes o guiones.',
+            'apellido.regex' => 'El apellido solo puede contener letras, espacios, puntos, apóstrofes o guiones.',
         ];
     }
 
@@ -40,6 +48,10 @@ class UserFormRequest extends FormRequest
     {
         return [function (Validator $validator): void {
             $id = $this->route('user')?->getKey();
+            $mensajesDuplicados = [
+                'email' => 'Este correo electrónico ya está registrado.',
+                'usuario' => 'Este nombre de usuario ya está registrado.',
+            ];
             foreach (['email' => 'email', 'usuario' => 'usuario'] as $campo => $columna) {
                 if (! $validator->errors()->has($campo) && is_string($this->input($campo))) {
                     $consulta = \App\Models\User::query()->whereRaw('LOWER('.$columna.') = ?', [mb_strtolower($this->input($campo))]);
@@ -47,7 +59,7 @@ class UserFormRequest extends FormRequest
                         $consulta->where('id_usuario', '<>', $id);
                     }
                     if ($consulta->exists()) {
-                        $validator->errors()->add($campo, 'Este valor ya está registrado.');
+                        $validator->errors()->add($campo, $mensajesDuplicados[$campo]);
                     }
                 }
             }

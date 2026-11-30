@@ -11,6 +11,7 @@ use App\Services\IngenieriaEconomica\ContextoEvaluacion;
 use App\Services\IngenieriaEconomica\GuardarEvaluacionService;
 use App\Services\IngenieriaEconomica\MemoriaCalculoService;
 use App\Services\IngenieriaEconomica\VerificacionCruzadaService;
+use App\Services\BitacoraSistemaService;
 use App\Services\IngenieriaEconomica\PreferenciaEvaluacion;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -64,7 +65,7 @@ class EvaluacionController extends Controller
         return view('ingenieria-economica.evaluaciones.show', compact('proyecto', 'resultado', 'firma', 'datos', 'evaluacion', 'memoria', 'interpretacion'));
     }
 
-    public function store(EvaluacionRequest $request, Proyecto $proyecto, EvaluacionService $servicio, GuardarEvaluacionService $guardar): RedirectResponse
+    public function store(EvaluacionRequest $request, Proyecto $proyecto, EvaluacionService $servicio, GuardarEvaluacionService $guardar, BitacoraSistemaService $bitacora): RedirectResponse
     {
         $datos = $request->safe()->except('firma');
         try {
@@ -79,6 +80,15 @@ class EvaluacionController extends Controller
             return redirect()->to(ContextoEvaluacion::enlace('evaluaciones.index', $proyecto))
                 ->withErrors(['evaluacion' => $error->getMessage()])->withInput($datos);
         }
+
+        $alternativas = collect($evaluacion->instantanea['alternativas'] ?? [])->map(fn ($a) => [
+            'nombre' => $a['nombre'], 'van' => $a['indicadores']['van'] ?? null,
+            'caue' => $a['indicadores']['caue'] ?? null, 'vpc' => $a['indicadores']['vpc'] ?? null,
+        ])->values()->all();
+        $bitacora->registrar($request->user(), 'evaluacion_economica', 'Comparación económica guardada',
+            'Se guardó una evaluación del proyecto "'.$proyecto->nombre.'" con '.count($alternativas).' alternativa(s).',
+            'evaluacion_economica', $evaluacion->id, ['proyecto_id' => $proyecto->id, 'perspectiva' => $evaluacion->instantanea['perspectiva'] ?? null,
+                'moneda' => $evaluacion->moneda, 'alternativas' => $alternativas]);
 
         return redirect()->route(ContextoEvaluacion::RUTA.'evaluaciones.show', [$proyecto, $evaluacion])
             ->with('status', 'Evaluación guardada como una nueva versión.');

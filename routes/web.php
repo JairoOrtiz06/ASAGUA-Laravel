@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\BitacoraController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordRecoveryController;
 use App\Http\Controllers\AjusteController;
@@ -222,6 +223,7 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->gro
         ->defaults('role', 'Auditor')->middleware('role:Auditor')->name('panel.auditor');
 
     Route::middleware('role:Admin')->prefix('admin')->name('admin.')->group(function (): void {
+        Route::get('bitacora', [BitacoraController::class, 'index'])->name('bitacora.index');
         Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'edit', 'update']);
         Route::patch('users/{user}/status', [UserController::class, 'toggleStatus'])->name('users.status');
         Route::resource('cuentas', CuentaContableController::class)
