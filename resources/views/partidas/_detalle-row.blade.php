@@ -26,6 +26,6 @@
             <input type="hidden" name="detalles[{{ $index }}][modo_documento]" value="existente">
             <input type="hidden" name="detalles[{{ $index }}][id_documento]" value="{{ $detalle['id_documento'] }}">
         @endif
-        <button type="button" class="button warning" data-quitar-movimiento>Quitar movimiento</button>
+        <button type="button" class="button secondary" style="white-space: nowrap;" data-quitar-movimiento>Quitar movimiento</button>
     </td>
 </tr>
