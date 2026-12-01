@@ -78,6 +78,32 @@ php artisan serve
 
 Abre la URL local que muestra Artisan. Para desarrollo con recarga de frontend, usa `npm run dev` en otra terminal.
 
+### Permisos PostgreSQL para borradores y vínculos documentales
+
+`asagua_app` es opcional por defecto. Si existe, la migración
+`2026_11_30_230900_grant_app_access_to_partida_lifecycle_tables` le concede
+`SELECT`, `INSERT`, `UPDATE` y `DELETE` sobre `public.tblborradores_partida`
+y `public.tblpartida_documento`. Si falta, la migración continúa sin conceder
+permisos. La cuenta de ejecución debe tener acceso a estas tablas por propiedad
+o mediante los permisos aprovisionados para el entorno.
+
+Si el despliegue exige `asagua_app`, aprovisiona el rol antes de iniciar Laravel.
+Configura `DB_REQUIRE_ASAGUA_APP_ROLE=true` en el proceso que ejecuta las
+migraciones para que el migrador informe si falta el rol en la instancia de
+destino. Usa una cuenta con autoridad para conceder los permisos, por ejemplo
+el propietario de las tablas. Si Laravel intenta conectarse directamente como
+`asagua_app` y el rol falta, PostgreSQL rechaza la conexión antes de ejecutar
+las migraciones.
+
+Antes de actualizar una instalación, confirma la base y el usuario de destino
+y revisa la lista de migraciones con `php artisan migrate:status`. Ejecuta
+`php artisan migrate` después de revisar las migraciones pendientes y vuelve
+a consultar el estado. Si la migración ya figura como aplicada, Laravel no la
+ejecutará de nuevo. Si cambian los roles o sus accesos, el administrador debe
+revisar y aprovisionar los permisos directamente. El rollback de esta
+migración conserva los permisos porque PostgreSQL no distingue qué permisos
+directos del mismo otorgante existían antes de aplicarla.
+
 ### Carga inicial y acceso
 
 Las migraciones no insertan datos empresariales. El seeder actual tampoco genera usuarios o cuentas de ejemplo. Antes de usar los módulos contables:

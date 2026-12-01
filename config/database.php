@@ -97,6 +97,7 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            'require_asagua_app_role' => env('DB_REQUIRE_ASAGUA_APP_ROLE', false),
         ],
 
         'sqlsrv' => [
