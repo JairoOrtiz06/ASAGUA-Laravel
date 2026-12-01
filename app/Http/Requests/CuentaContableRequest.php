@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\CuentaContable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class CuentaContableRequest extends FormRequest
 {
@@ -16,8 +17,8 @@ class CuentaContableRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'codigo_cuenta' => ['required', 'string', 'max:50'],
-            'nombre_cuenta' => ['required', 'string'],
+            'codigo_cuenta' => ['required', 'string', 'max:50', 'regex:/^[\pL\pN._-]+$/u'],
+            'nombre_cuenta' => ['required', 'string', 'max:255'],
             'tipo_cuenta' => ['required', 'string', 'max:30'],
             'nivel' => ['required', 'integer'],
             'id_cuenta_padre' => [
@@ -30,6 +31,9 @@ class CuentaContableRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        if (is_string($this->input('codigo_cuenta'))) {
+            $this->merge(['codigo_cuenta' => mb_strtolower(trim($this->input('codigo_cuenta')))]);
+        }
         if ($this->input('id_cuenta_padre') === '') {
             $this->merge(['id_cuenta_padre' => null]);
         }
@@ -39,6 +43,15 @@ class CuentaContableRequest extends FormRequest
     {
         return [function ($validator): void {
             $account = $this->route('cuenta');
+            $codigo = $this->input('codigo_cuenta');
+            if (is_string($codigo) && ! $validator->errors()->has('codigo_cuenta')) {
+                $duplicado = CuentaContable::query()->whereRaw('LOWER(codigo_cuenta) = ?', [mb_strtolower($codigo)])
+                    ->when($account, fn ($query) => $query->where('id_cuenta', '<>', $account->getKey()))->exists();
+                if ($duplicado) {
+                    $validator->errors()->add('codigo_cuenta', 'El código de cuenta ya está registrado.');
+                }
+            }
+
             $parentId = $this->input('id_cuenta_padre');
 
             if (! $account || ! $parentId) {

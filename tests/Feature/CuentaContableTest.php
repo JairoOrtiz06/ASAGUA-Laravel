@@ -76,6 +76,24 @@ class CuentaContableTest extends TestCase
             ->assertSessionHasErrors(['codigo_cuenta', 'nombre_cuenta', 'tipo_cuenta', 'nivel']);
     }
 
+    public function test_account_code_is_unique_ignoring_case_and_whitespace(): void
+    {
+        $admin = User::factory()->create(['rol' => 'Admin']);
+        CuentaContable::create(['codigo_cuenta' => '1101', 'nombre_cuenta' => 'Caja',
+            'tipo_cuenta' => 'Activo', 'nivel' => 1, 'estado' => true]);
+
+        $this->actingAs($admin)->post(route('admin.cuentas.store'), [
+            'codigo_cuenta' => ' 1101 ', 'nombre_cuenta' => 'Otra caja',
+            'tipo_cuenta' => 'Activo', 'nivel' => 1, 'id_cuenta_padre' => '', 'estado' => 1,
+        ])->assertSessionHasErrors('codigo_cuenta');
+
+        $this->post(route('admin.cuentas.store'), [
+            'codigo_cuenta' => '1102', 'nombre_cuenta' => 'Banco',
+            'tipo_cuenta' => 'Activo', 'nivel' => 1, 'id_cuenta_padre' => '', 'estado' => 1,
+        ])->assertRedirect(route('catalogo.index'));
+        $this->assertDatabaseHas('tblcuentascontables', ['codigo_cuenta' => '1102']);
+    }
+
     public function test_account_with_children_cannot_be_deleted(): void
     {
         $admin = User::factory()->create(['rol' => 'Admin']);

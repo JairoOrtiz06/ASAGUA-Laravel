@@ -15,6 +15,7 @@ use App\Services\IngenieriaEconomica\GuardarEvaluacionService;
 use App\Services\IngenieriaEconomica\InformeEconomicoService;
 use App\Services\IngenieriaEconomica\PublicacionInformeEconomico;
 use App\Services\IngenieriaEconomica\ReferenciaDocumentalService;
+use App\Services\BitacoraSistemaService;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
@@ -127,7 +128,7 @@ class InformeEconomicoController extends Controller
             ->header('Cache-Control','private, no-store');
     }
 
-    public function store(InformeEconomicoRequest $request, Proyecto $proyecto, InformeEconomicoService $servicio, GuardarEvaluacionService $firmas, PublicacionInformeEconomico $publicacion): RedirectResponse
+    public function store(InformeEconomicoRequest $request, Proyecto $proyecto, InformeEconomicoService $servicio, GuardarEvaluacionService $firmas, PublicacionInformeEconomico $publicacion, BitacoraSistemaService $bitacora): RedirectResponse
     {
         Gate::authorize('update',$proyecto);
         $d = $request->safe()->except('firma');
@@ -151,6 +152,11 @@ class InformeEconomicoController extends Controller
         } catch (DomainException $error) {
             return $this->error($proyecto,$d,$error);
         }
+
+        $bitacora->registrar($request->user(), 'informe_economico', 'Informe económico emitido',
+            'Se emitió el informe económico '.$guardado->folio.' para el proyecto "'.$proyecto->nombre.'".',
+            'informe_economico', $guardado->id, ['proyecto_id' => $proyecto->id, 'folio' => $guardado->folio,
+                'estado' => $guardado->estado, 'pdf_publicado' => $publicado]);
 
         return $this->resultadoPublicacion($proyecto, $guardado, $publicado);
     }
