@@ -32,7 +32,7 @@
 @elseif ($escenarios->isEmpty() || $alternativas->isEmpty())
     <p class="muted">Crea al menos una alternativa y un escenario en el proyecto para generar flujos.</p>
 @else
-    <form class="panel-link" method="GET" action="{{ ContextoEvaluacion::enlace('flujos.index', $proyecto) }}">
+    <form class="panel-link" method="GET" action="{{ route('ingenieria-economica.proyectos.flujos.index', $proyecto) }}">
         @include('ingenieria-economica._contexto-campos')
         <div class="form-grid">
             @include('ingenieria-economica._campo', [

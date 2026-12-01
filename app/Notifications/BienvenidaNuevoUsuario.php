@@ -31,7 +31,7 @@ class BienvenidaNuevoUsuario extends Notification
             'role' => $notifiable->rol,
             'username' => $notifiable->usuario,
             'password' => $this->contrasenaInicial,
-            'loginUrl' => route('login'),
+            'loginUrl' => rtrim(config('app.url'), '/').route('login', absolute: false),
             'logoCid' => 'asagua-logo@asagua',
         ];
 

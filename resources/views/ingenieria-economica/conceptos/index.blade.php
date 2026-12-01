@@ -18,7 +18,7 @@
     </div>
     <div class="actions">
         <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('show', $proyecto) }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Proyecto</a>
-        <a class="button secondary" href="{{ ContextoEvaluacion::enlace('activos.index', $proyecto) }}">Consultar activos de la inversión</a>
+        <a class="button secondary" href="{{ ContextoEvaluacion::enlace('activos.index', [$proyecto, 'origen' => 'conceptos']) }}">Consultar activos de la inversión</a>
         <a class="button" href="{{ ContextoEvaluacion::enlace('conceptos.create', ['proyecto' => $proyecto, 'alternativa_id' => $alternativaId]) }}">Nuevo concepto</a>
     </div>
 </div>
@@ -35,7 +35,7 @@
     <p>Registra aquí los conceptos que afectan por igual a todas las alternativas. Se aplican desde una única fuente del proyecto.</p>
 @endif
 
-<form class="panel-link" method="GET" action="{{ ContextoEvaluacion::enlace('conceptos.index', $proyecto) }}">
+<form class="panel-link" method="GET" action="{{ route('ingenieria-economica.proyectos.conceptos.index', $proyecto) }}">
     @include('ingenieria-economica._contexto-campos')
     <div class="form-grid">
         <div class="field">

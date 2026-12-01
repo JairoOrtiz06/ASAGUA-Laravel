@@ -104,7 +104,12 @@ final class ContextoEvaluacion
 
     public function consulta(): array
     {
-        return ['contexto' => ($this->historica ? ['evaluacion_id' => $this->historica->id] : $this->datos) + $this->complementos];
+        $seleccion = $this->historica ? ['evaluacion_id' => $this->historica->id] : $this->datos;
+        if (! $this->historica && $seleccion['referencia_id'] === $seleccion['alternativas'][0]) {
+            unset($seleccion['referencia_id']);
+        }
+
+        return ['contexto' => $seleccion + $this->complementos];
     }
 
     public static function actual(): ?self
@@ -114,7 +119,14 @@ final class ContextoEvaluacion
 
     public static function enlace(string $ruta, array|Proyecto $parametros): string
     {
-        return route(self::RUTA.$ruta, (is_array($parametros) ? $parametros : [$parametros]) + (self::actual()?->consulta() ?? []));
+        $contexto = match ($ruta) {
+            // El informe emitido reconstruye su alcance. Las descargas y vistas previas JSON no continúan la navegación.
+            'informes.show', 'informes.download', 'evidencias.download', 'activos.calculos.csv',
+            'escenarios.previsualizar', 'conceptos.previsualizar', 'conceptos.previsualizarEdicion' => [],
+            default => self::actual()?->consulta() ?? [],
+        };
+
+        return route(self::RUTA.$ruta, (is_array($parametros) ? $parametros : [$parametros]) + $contexto);
     }
 
     public static function entrada(array $datos): array

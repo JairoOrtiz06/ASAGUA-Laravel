@@ -6,7 +6,7 @@
 @endphp
 <section class="section panel-link" id="vincular">
     <h3>Vincular un registro</h3>
-    <form method="GET" action="{{ ContextoEvaluacion::enlace('evidencias.show', [$proyecto, $item]).'#vincular' }}">
+    <form method="GET" action="{{ route('ingenieria-economica.proyectos.evidencias.show', [$proyecto, $item]).'#vincular' }}">
         @include('ingenieria-economica._contexto-campos')
         @foreach (array_intersect_key($contexto, ['origen' => true, 'evaluacion_fuentes' => true]) as $clave => $valor)
             <input type="hidden" name="{{ $clave }}" value="{{ $valor }}">

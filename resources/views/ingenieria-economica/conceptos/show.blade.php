@@ -17,7 +17,8 @@
     </div>
     <div class="actions">
         <a class="button secondary" href="{{ ContextoEvaluacion::enlace('evidencias.index',[$proyecto,'tipo'=>'concepto','registro'=>$concepto->id]) }}">Respaldo documental</a>
-        <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('conceptos.index', ['proyecto' => $proyecto, 'alternativa_id' => $concepto->alternativa_id]) }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Conceptos</a>
+        <x-volver :destino="ContextoEvaluacion::enlace('conceptos.index', [$proyecto, 'alternativa_id' => $concepto->alternativa_id])"
+            :origenes="['ingenieria-economica.proyectos.conceptos.index', 'ingenieria-economica.proyectos.activos.show', 'ingenieria-economica.proyectos.flujos.index', 'ingenieria-economica.proyectos.evaluaciones.show', 'ingenieria-economica.proyectos.validacion', 'ingenieria-economica.proyectos.referencias']" />
         <a class="button" href="{{ ContextoEvaluacion::enlace('conceptos.edit', [$proyecto, $concepto]) }}">Editar concepto</a>
         @if ($concepto->estado_dato !== 'confirmado' && $concepto->fuentes->isEmpty())
             @include('ingenieria-economica._eliminar', [

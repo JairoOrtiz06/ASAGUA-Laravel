@@ -130,13 +130,22 @@ class AuthenticationTest extends TestCase
             'activo' => false,
         ]);
 
+        $this->from(route('login'))->post(route('login.store'), [
+            'usuario' => 'inactivo',
+            'password' => 'incorrecta',
+        ])->assertSessionHasErrors([
+            'usuario' => 'No se pudo iniciar sesión con las credenciales proporcionadas.',
+        ]);
+
         $response = $this->from(route('login'))->post(route('login.store'), [
             'usuario' => 'inactivo',
             'password' => 'secreto123',
         ]);
 
         $response->assertRedirect(route('login'));
-        $response->assertSessionHasErrors('usuario');
+        $response->assertSessionHasErrors([
+            'usuario' => 'Tu cuenta está desactivada. Ponte en contacto con ASAGUA para solicitar acceso.',
+        ]);
         $this->assertGuest();
     }
 

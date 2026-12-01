@@ -3,6 +3,7 @@
 @section('content')
 <div class="topbar">
     <div><h2>Documentos fuente</h2><p class="muted">Documentos binarios y metadatos registrados en ASAGUA.</p></div>
+    <x-volver :destino="route(auth()->user()->rol === 'Auditor' ? 'panel.auditor' : 'panel.contador')" texto="Volver al panel" />
 </div>
 <div class="table-wrap tabla-contable" tabindex="0" role="region" aria-label="Tabla contable desplazable">
     <table>

@@ -3,9 +3,12 @@
 @section('content')
 <div class="topbar">
     <h2>Partidas contables</h2>
-    @if(auth()->user()->rol === 'Contador')
-        <a class="button success" href="{{ route('partidas.create') }}">＋ Registrar partida</a>
-    @endif
+    <div class="actions">
+        <x-volver :destino="route(auth()->user()->rol === 'Auditor' ? 'panel.auditor' : 'panel.contador')" texto="Volver al panel" />
+        @if(auth()->user()->rol === 'Contador')
+            <a class="button success" href="{{ route('partidas.create') }}">＋ Registrar partida</a>
+        @endif
+    </div>
 </div>
 <form method="GET" action="{{ route('partidas.index') }}" data-partidas-filtros>
     <label>Búsqueda por número de partida o concepto

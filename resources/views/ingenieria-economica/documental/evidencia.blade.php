@@ -8,7 +8,8 @@
 @section('economia-content')
 @include('ingenieria-economica.documental._cabecera', [
     'titulo' => $item->titulo,
-    'volverTexto' => 'Volver a evidencias',
+    'volverOrigenes' => ['ingenieria-economica.proyectos.evidencias.index', 'ingenieria-economica.proyectos.referencias', 'ingenieria-economica.proyectos.informes.show'],
+    'volverTexto' => 'Volver',
     'volverUrl' => ContextoEvaluacion::enlace('evidencias.index', [$proyecto, ...$contexto]),
 ])
 @if (in_array($item->estado, ['existente','pendiente'], true))

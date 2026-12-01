@@ -36,12 +36,6 @@ class PasswordRecoveryController extends Controller
             'email.max' => 'El correo no puede superar 255 caracteres.',
         ]);
 
-        if (in_array(config('mail.default'), ['log', 'array'], true)) {
-            return back()->withInput()->withErrors([
-                'email' => 'El envío de correo aún no está activado. Configura Gmail SMTP en el archivo .env para solicitar códigos.',
-            ]);
-        }
-
         $email = Str::lower(trim($validated['email']));
         $ipKey = $this->limiterKey('envio-ip', (string) $request->ip());
         if (RateLimiter::tooManyAttempts($ipKey, 3)) {
@@ -51,13 +45,25 @@ class PasswordRecoveryController extends Controller
         }
         RateLimiter::hit($ipKey, 900);
 
-        $emailKey = $this->limiterKey('envio-correo', $email);
         $user = User::query()
             ->whereRaw('LOWER(email) = ?', [$email])
             ->where('activo', true)
             ->first();
 
-        if ($user && ! RateLimiter::tooManyAttempts($emailKey, 1)) {
+        if (! $user) {
+            return redirect()->route('password.recovery')->withInput()->withErrors([
+                'email' => 'El correo no está registrado en una cuenta activa de la empresa.',
+            ]);
+        }
+
+        if (in_array(config('mail.default'), ['log', 'array'], true)) {
+            return back()->withInput()->withErrors([
+                'email' => 'El envío de correo aún no está activado. Configura Gmail SMTP en el archivo .env para solicitar códigos.',
+            ]);
+        }
+
+        $emailKey = $this->limiterKey('envio-correo', $email);
+        if (! RateLimiter::tooManyAttempts($emailKey, 1)) {
             RateLimiter::hit($emailKey, 60);
             $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
@@ -78,7 +84,8 @@ class PasswordRecoveryController extends Controller
             }
         }
 
-        $request->session()->put('recovery_email', $user?->email ?? $email);
+        $request->session()->forget('recovery_verified_at');
+        $request->session()->put('recovery_email', $user->email);
 
         return redirect()->route('password.recovery.code')->with(
             'status',

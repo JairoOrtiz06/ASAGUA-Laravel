@@ -15,6 +15,29 @@ class DocumentoFuenteTest extends TestCase
 {
     use RefreshDatabase, RespaldoContable;
 
+    public function test_documento_regresa_al_libro_diario_con_sus_filtros(): void
+    {
+        $usuario = User::factory()->create(['rol' => 'Contador']);
+        $this->actingAs($usuario)->post(route('documentos.store'), [
+            'nombre_documento' => 'factura.pdf',
+            'tipo_documento' => 'PDF',
+            'archivo' => $this->pdf('factura.pdf'),
+        ])->assertSessionHasNoErrors();
+
+        $documento = DocumentoFuente::query()->firstOrFail();
+        $detalle = route('documentos.show', $documento);
+        $diario = route('libros.diario', ['fecha_inicio' => '2026-01-01', 'fecha_fin' => '2026-01-31']);
+
+        $this->get($detalle, ['referer' => $diario])
+            ->assertOk()
+            ->assertSee('href="'.e($diario).'"', false);
+
+        $this->get($detalle, ['referer' => 'https://example.com/libros/diario'])
+            ->assertOk()
+            ->assertDontSee('href="https://example.com/libros/diario"', false)
+            ->assertSee('href="'.route('documentos.index').'"', false);
+    }
+
     public function test_contador_can_register_and_download_a_document(): void
     {
         $usuario = User::factory()->create(['rol' => 'Contador']);

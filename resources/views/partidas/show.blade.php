@@ -3,7 +3,7 @@
 @section('content')
 <div class="topbar">
     <div><h2>Partida #{{ $partida->numero_partida }}</h2><p class="muted">{{ $partida->concepto }}</p></div>
-    <a class="button secondary" href="{{ route('partidas.index') }}">Volver</a>
+    <x-volver :destino="route('partidas.index')" :origenes="['partidas.index', 'auditoria.index', 'documentos.index', 'documentos.show', 'partidas.show', 'ingenieria-economica.proyectos.activos.show', 'ingenieria-economica.proyectos.conceptos.show']" />
 </div>
 <p><strong>Estado</strong> {{ $partida->reversion ? 'Reversada' : ($partida->reversa_de ? 'Reversión contabilizada' : 'Contabilizada') }}</p>
 <p><strong>Identificador</strong> {{ $partida->getKey() }} · <strong>Fecha contable</strong> {{ $partida->fecha->format('d/m/Y') }}

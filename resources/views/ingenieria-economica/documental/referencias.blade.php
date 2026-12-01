@@ -3,7 +3,7 @@
 @use('App\Services\IngenieriaEconomica\ContextoEvaluacion')
 
 @section('economia-content')
-@include('ingenieria-economica.documental._cabecera',['titulo'=>'Referencias contables'])
+@include('ingenieria-economica.documental._cabecera',['titulo'=>'Referencias contables', 'volverOrigenes' => ['ingenieria-economica.proyectos.show', 'ingenieria-economica.proyectos.informes.index', 'ingenieria-economica.proyectos.informes.show', 'ingenieria-economica.proyectos.evidencias.index', 'ingenieria-economica.proyectos.validacion']])
 <p>Consulta de solo lectura. El Debe y Haber se presentan como datos del asiento y requieren evidencia adicional para sustentar un cobro o desembolso.</p>
 <ul class="records">@forelse ($items as $item)
     <li><a href="{{ ContextoEvaluacion::enlace('evidencias.show',[$proyecto,$item]) }}">{{ $item->titulo }}</a>

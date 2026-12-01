@@ -8,7 +8,12 @@
     $seleccion = array_map('strval',array_filter((array) old('calculos',$d['calculos'] ?? []),'is_scalar'));
 @endphp
 @section('economia-content')
-@include('ingenieria-economica.documental._cabecera',['titulo'=>'Resultados económicos','nombreProyecto'=>$informe['evaluacion']['proyecto']['nombre'] ?? null])
+@include('ingenieria-economica.documental._cabecera', [
+    'titulo' => 'Resultados económicos',
+    'nombreProyecto' => $informe['evaluacion']['proyecto']['nombre'] ?? null,
+    'volverUrl' => ContextoEvaluacion::enlace('show', $proyecto),
+    'volverTexto' => 'Regresar al proyecto',
+])
 <p>Consulta las <a href="{{ ContextoEvaluacion::enlace('referencias', $proyecto) }}">referencias contables</a> que respaldan los datos del informe.</p>
 @if ($aviso)<p class="errors">{{ $aviso }}</p>@endif
 @if ($evaluaciones->isEmpty())
