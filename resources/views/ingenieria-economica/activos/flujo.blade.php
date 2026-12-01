@@ -8,7 +8,7 @@
 @endphp
 
 @section('economia-content')
-<div class="topbar"><h2>Vincular movimiento de {{ $activo->nombre }}</h2><a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('activos.show', [$proyecto, $activo]) }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Activo</a></div>
+<div class="topbar"><h2>Vincular movimiento de {{ $activo->nombre }}</h2><a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('activos.show', [$proyecto, $activo]) }}">Activo</a></div>
 @if ($escenarios->isEmpty() || $fuentes->isEmpty())
     <p>Registra un escenario y una evidencia del movimiento monetario antes de continuar.</p>
 @else

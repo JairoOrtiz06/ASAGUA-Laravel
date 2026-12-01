@@ -52,6 +52,7 @@
         }
         .success{margin:0 0 15px;padding:12px 14px;border:1px solid #bfebdc;border-radius:10px;background:#effaf6;color:#13644f;font-size:.84rem;line-height:1.5}.recovery-link{display:block;margin-top:15px;color:#1674ac;font-size:.8rem;font-weight:700;text-align:center;text-decoration:none}.recovery-link:hover{text-decoration:underline}
     </style>
+    <x-asagua.estilos-enlaces />
 </head>
 <body>
     <main class="login-shell">

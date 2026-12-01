@@ -12,7 +12,7 @@
         <h2>Registrar ajuste manual</h2>
         <p class="muted">{{ $proyecto->nombre }} · Se conserva al volver a generar los flujos.</p>
     </div>
-    <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('flujos.index', ['proyecto' => $proyecto] + $datos) }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Flujos</a>
+    <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('flujos.index', ['proyecto' => $proyecto] + $datos) }}">Flujos</a>
 </div>
 <form class="panel-link economia-form" method="POST" action="{{ ContextoEvaluacion::enlace('ajustes-flujo.store', $proyecto) }}">
     @csrf

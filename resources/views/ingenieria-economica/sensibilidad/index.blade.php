@@ -6,7 +6,7 @@
 <div class="topbar">
     <div><h2>Análisis de sensibilidad</h2><p class="muted">{{ $proyecto->nombre }}</p></div>
     <div class="actions">
-        <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('show', $proyecto) }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Proyecto</a>
+        <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('show', $proyecto) }}">Proyecto</a>
         <a class="button" href="{{ ContextoEvaluacion::enlace('sensibilidad.create', $proyecto) }}">Nuevo análisis</a>
     </div>
 </div>

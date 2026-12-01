@@ -9,7 +9,7 @@
         <h2>{{ $editando ? 'Editar alternativa' : 'Nueva alternativa' }}</h2>
         <p class="muted">{{ $proyecto->nombre }}</p>
     </div>
-    <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('alternativas.index', $proyecto) }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Volver a alternativas</a>
+    <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('alternativas.index', $proyecto) }}">Volver a alternativas</a>
 </div>
 
 <section class="panel-link economia-form">

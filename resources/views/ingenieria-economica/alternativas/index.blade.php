@@ -7,7 +7,7 @@
     <div class="topbar">
         <h1 id="titulo-alternativas">Alternativas</h1>
         <div class="actions">
-            <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('show', $proyecto) }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Volver al proyecto</a>
+            <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('show', $proyecto) }}">Volver al proyecto</a>
             <a class="button" href="{{ ContextoEvaluacion::enlace('alternativas.create', $proyecto) }}">Agregar alternativa</a>
         </div>
     </div>

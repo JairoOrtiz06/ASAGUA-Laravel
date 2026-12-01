@@ -7,6 +7,7 @@
     <title>@yield('title', 'Recuperar contraseña · ASAGUA')</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/asagua-gota.svg') }}">
     <link rel="stylesheet" href="{{ asset('css/asagua-auth.css') }}?v={{ filemtime(public_path('css/asagua-auth.css')) }}">
+    <x-asagua.estilos-enlaces />
 </head>
 <body class="asagua-auth">
     <main class="auth-shell">

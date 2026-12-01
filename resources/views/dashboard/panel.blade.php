@@ -3,7 +3,7 @@
 @section('title', 'ASAGUA — '.($role === 'Contador' ? 'Contabilidad' : 'Panel '.$role))
 
 @section('content')
-<div @class(['panel-modulos', 'panel-contador' => $role === 'Contador'])>
+<div @class(['panel-modulos', 'panel-contable' => in_array($role, ['Contador', 'Auditor'], true)])>
     <header class="panel-modulos-cabecera">
         <div>
             <h2>{{ $role === 'Contador' ? 'Contabilidad' : 'Panel '.$role }}</h2>
@@ -14,16 +14,20 @@
                 <a class="button" href="{{ route('partidas.create') }}"><span aria-hidden="true">+</span> Registrar partida</a>
                 <a class="button secondary" href="{{ route('portal.contador') }}">Portal principal</a>
             </div>
+        @elseif($role === 'Auditor')
+            <div class="actions panel-modulos-acciones">
+                <a class="button" href="{{ route('auditoria.index') }}">Centro de auditoría</a>
+            </div>
         @endif
     </header>
 
     @if($role === 'Admin')
         <div class="panel-modulos-enlaces panel-admin-tarjetas">
             <a href="{{ route('catalogo.index') }}">
-                <span>Catálogo de cuentas</span><span aria-hidden="true">›</span>
+                <span class="panel-modulo-icono" aria-hidden="true"></span><span>Catálogo de cuentas</span>
             </a>
             <a href="{{ route('admin.users.index') }}">
-                <span>Gestión de usuarios</span><span aria-hidden="true">›</span>
+                <span class="panel-modulo-icono" aria-hidden="true"></span><span>Gestión de usuarios</span>
             </a>
         </div>
     @else
@@ -60,7 +64,7 @@
                 <h3>{{ $titulo }}</h3>
                 <div class="panel-modulos-enlaces">
                     @foreach($enlaces as $destino => $etiqueta)
-                        <a href="{{ route($destino) }}"><span>{{ $etiqueta }}</span><span aria-hidden="true">›</span></a>
+                        <a href="{{ route($destino) }}"><span class="panel-modulo-icono" aria-hidden="true"></span><span>{{ $etiqueta }}</span></a>
                     @endforeach
                 </div>
             </section>
