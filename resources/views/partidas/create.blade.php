@@ -41,7 +41,8 @@
         @unless($borrador)
             <button type="submit" name="accion" value="contabilizar" class="button success">Contabilizar partida</button>
         @endunless
-        <a class="button secondary" href="{{ route('partidas.index') }}">Cancelar</a>
+        <x-volver :destino="route('partidas.index')" texto="Cancelar"
+            :origenes="['partidas.index', 'panel.contador', 'partidas.borradores.show']" />
     </div>
 </form>
 @include('partidas._scripts')

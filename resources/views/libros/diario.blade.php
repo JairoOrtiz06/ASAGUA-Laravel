@@ -10,6 +10,7 @@
             <h2 id="titulo-diario">Libro diario</h2>
             <p class="muted">Movimientos ordinarios y de ajuste en orden cronológico.</p>
         </div>
+        <x-volver :destino="route(auth()->user()->rol === 'Auditor' ? 'panel.auditor' : 'panel.contador')" texto="Volver al panel" />
         <div class="actions diario-exportar" role="group" aria-label="Exportar libro diario">
             <a class="button secondary" href="{{ route('reportes.libro-diario.ver', $filtros) }}" target="_blank" rel="noopener">Ver PDF</a>
             <a class="button secondary" href="{{ route('reportes.libro-diario.descargar', $filtros) }}">Descargar PDF</a>

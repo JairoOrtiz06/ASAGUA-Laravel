@@ -229,7 +229,7 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->gro
 
     Route::middleware('role:Admin')->prefix('admin')->name('admin.')->group(function (): void {
         Route::get('bitacora', [BitacoraController::class, 'index'])->name('bitacora.index');
-        Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'edit', 'update']);
+        Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
         Route::patch('users/{user}/status', [UserController::class, 'toggleStatus'])->name('users.status');
         Route::resource('cuentas', CuentaContableController::class)
             ->only(['create', 'store', 'edit', 'update', 'destroy']);

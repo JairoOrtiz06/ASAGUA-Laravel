@@ -3,7 +3,11 @@
 @use('App\Services\IngenieriaEconomica\ContextoEvaluacion')
 
 @section('economia-content')
-@include('ingenieria-economica.documental._cabecera',['titulo'=>'Validación del proyecto'])
+@include('ingenieria-economica.documental._cabecera', [
+    'titulo' => 'Validación del proyecto',
+    'volverUrl' => ContextoEvaluacion::enlace('informes.index', $proyecto),
+    'volverTexto' => 'Regresar a Resultados Económicos',
+])
 <p>{{ $evaluacion ? 'Evaluación guardada #'.$evaluacion->id : 'Sin evaluación guardada' }}. Se verifican la estructura y los registros documentales por separado.</p>
 @if ($aviso)
     <p class="errors">{{ $aviso }}</p>

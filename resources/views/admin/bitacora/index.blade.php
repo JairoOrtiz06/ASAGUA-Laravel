@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="topbar"><div><h1>Bitácora del sistema</h1><p class="muted">Acciones contables y decisiones económicas importantes.</p></div></div>
+<div class="topbar"><div><h1>Bitácora del sistema</h1><p class="muted">Acciones contables y decisiones económicas importantes.</p></div><x-volver :destino="route('panel.admin')" texto="Volver al panel" /></div>
 <form method="GET" class="form-grid" style="margin-bottom:18px">
     <label>Desde<input type="date" name="desde" value="{{ $filtro['desde'] ?? '' }}"></label>
     <label>Hasta<input type="date" name="hasta" value="{{ $filtro['hasta'] ?? '' }}"></label>

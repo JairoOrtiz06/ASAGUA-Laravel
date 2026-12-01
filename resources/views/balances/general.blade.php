@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'ASAGUA — Balance general')
 @section('content')
-<div class="topbar"><div><h2>Balance general</h2><p class="muted">Estado de situación financiera.</p></div><div class="actions"><a class="button secondary" href="{{ route('reportes.balance-general.descargar', request()->only(['fecha_inicio', 'fecha_fin'])) }}">Descargar PDF</a><a class="button secondary" href="{{ route('reportes.balance-general.excel', request()->only(['fecha_inicio', 'fecha_fin'])) }}">Descargar Excel</a></div></div>
+<div class="topbar"><div><h2>Balance general</h2><p class="muted">Estado de situación financiera.</p></div><div class="actions"><x-volver :destino="route(auth()->user()->rol === 'Auditor' ? 'panel.auditor' : 'panel.contador')" texto="Volver al panel" /><a class="button secondary" href="{{ route('reportes.balance-general.descargar', request()->only(['fecha_inicio', 'fecha_fin'])) }}">Descargar PDF</a><a class="button secondary" href="{{ route('reportes.balance-general.excel', request()->only(['fecha_inicio', 'fecha_fin'])) }}">Descargar Excel</a></div></div>
 <form method="GET" action="{{ route('balances.general') }}" class="form-grid" style="margin-bottom:18px">
     <label>Fecha de inicio<input type="date" name="fecha_inicio" value="{{ request('fecha_inicio') }}"></label>
     <label>Fecha final<input type="date" name="fecha_fin" value="{{ request('fecha_fin') }}"></label>

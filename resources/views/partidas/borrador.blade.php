@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'ASAGUA — Borrador de partida')
 @section('content')
-<div class="topbar"><h2>Borrador de partida</h2><a class="button secondary" href="{{ route('partidas.index') }}">Volver</a></div>
+<div class="topbar"><h2>Borrador de partida</h2><x-volver :destino="route('partidas.index')" :origenes="['partidas.index']" /></div>
 <p>{{ $borrador->fecha->format('d/m/Y') }} · {{ $borrador->concepto ?: 'Sin concepto' }}</p>
 @include('partidas._acciones-borrador')
 <h3>Movimientos</h3>

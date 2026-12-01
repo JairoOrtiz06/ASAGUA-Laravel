@@ -30,7 +30,8 @@
 @section('economia-content')
 <div class="topbar">
     <div><h2>{{ $d['nombre'] }}{{ $guardado ? ' #'.$guardado->id : '' }}</h2><p class="muted">{{ $base['proyecto']['nombre'] }} · {{ SensibilidadService::MODOS[$d['modo']] }} · {{ Evaluacion::PERSPECTIVAS[$d['perspectiva']] }}</p></div>
-    <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('sensibilidad.index', $proyecto) }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Análisis</a>
+    <x-volver :destino="ContextoEvaluacion::enlace('sensibilidad.index', $proyecto)"
+        :origenes="['ingenieria-economica.proyectos.sensibilidad.index', 'ingenieria-economica.proyectos.sensibilidad.create', 'ingenieria-economica.proyectos.informes.index']" />
 </div>
 <section class="panel-link">
     <h3>Base, supuestos y advertencias</h3>

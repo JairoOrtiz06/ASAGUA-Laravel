@@ -29,10 +29,8 @@
         @if ($evaluacion && ! isset($resultado['fiscal']))
             <a class="button evaluacion-accion-principal" href="{{ ContextoEvaluacion::enlace('sensibilidad.create', ['proyecto' => $proyecto, 'evaluacion_id' => $evaluacion->id]) }}">Simular esta versión</a>
         @endif
-        @if ($evaluacion)
-            <a class="button secondary" href="{{ ContextoEvaluacion::enlace('show', $proyecto) }}">Volver al proyecto</a>
-        @endif
-        <a class="button secondary" href="{{ ContextoEvaluacion::enlace('evaluaciones.index', $proyecto) }}">Evaluaciones</a>
+        <x-volver :destino="ContextoEvaluacion::enlace('evaluaciones.index', $proyecto)"
+            :origenes="['ingenieria-economica.proyectos.show', 'ingenieria-economica.proyectos.evaluaciones.index', 'ingenieria-economica.proyectos.flujos.index', 'ingenieria-economica.proyectos.validacion', 'ingenieria-economica.proyectos.evidencias.index', 'ingenieria-economica.proyectos.informes.index', 'ingenieria-economica.proyectos.informes.show']" />
     </div>
 </div>
 
