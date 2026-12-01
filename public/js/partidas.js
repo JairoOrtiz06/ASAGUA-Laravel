@@ -229,7 +229,7 @@
             if (importe !== null) control.value = String(importe / 100n) + '.' + String(importe % 100n).padStart(2, '0');
         } else if (control.matches('.cuenta')) {
             const descripcion = control.closest('[data-movimiento]').querySelector('.descripcion');
-            if (!descripcion.value) descripcion.value = control.selectedOptions[0]?.dataset.nombre || '';
+            descripcion.value = control.selectedOptions[0]?.dataset.nombre || '';
         }
         resumen(control.closest('[data-partida-form]'));
     });
