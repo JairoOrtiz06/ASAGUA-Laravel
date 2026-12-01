@@ -195,6 +195,10 @@
         .economia .flujo-barra.negativa { left:auto; right:50%; background:#b45309; }
         .economia details:target { outline:2px solid var(--navy); outline-offset:4px; }
         .economia summary { cursor:pointer; }
+        @media (width > 680px) {
+            html:has(.asagua-ingenieria-economica),
+            .asagua-ingenieria-economica .sidebar { scrollbar-gutter: stable; }
+        }
         .asagua-ingenieria-economica .sidebar .nav { gap:5px; }
         .asagua-ingenieria-economica .sidebar .nav-group-label.economia-nav-seccion {
             margin:14px 9px 5px;
@@ -244,7 +248,6 @@
             color:#b5fff0;
         }
         .asagua-ingenieria-economica .contabilidad-menu:not([hidden]) {
-            display:flex;
             align-items:center;
             gap:10px;
             min-height:44px;
@@ -275,7 +278,10 @@
         }
         .asagua-ingenieria-economica .contabilidad-menu[aria-expanded="true"] .contabilidad-menu-chevron { transform:rotate(180deg); }
         @media(max-width:680px) {
-            .asagua-ingenieria-economica .contabilidad-menu:not([hidden]) { width:100%; }
+            .asagua-ingenieria-economica .contabilidad-menu:not([hidden]) {
+                display:flex;
+                width:100%;
+            }
             .asagua-ingenieria-economica .sidebar .nav { gap:6px; }
             .asagua-ingenieria-economica .sidebar .nav a.economia-nav-enlace {
                 min-height:54px;

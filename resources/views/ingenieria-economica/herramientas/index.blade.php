@@ -10,6 +10,7 @@
     ];
 @endphp
 <section class="economia-herramientas" aria-labelledby="titulo-herramientas">
+    <x-volver :destino="route('ingenieria-economica.index')" texto="Volver a Ingeniería Económica" />
     <header class="economia-encabezado">
         <div><span class="economia-eyebrow">CAJA DE HERRAMIENTAS</span><h2 id="titulo-herramientas">Herramientas financieras</h2><p>Calcula equivalencias y consulta el procedimiento de cada operación.</p></div>
         <span class="economia-header-mark" aria-hidden="true">∑</span>

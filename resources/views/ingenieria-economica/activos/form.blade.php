@@ -12,7 +12,8 @@
 @section('economia-content')
 <div class="topbar">
     <h2>{{ $activo->exists ? 'Editar activo' : 'Registrar activo' }}</h2>
-    <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('activos.index', $proyecto) }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Activos</a>
+    <x-volver :destino="$activo->exists ? ContextoEvaluacion::enlace('activos.show', [$proyecto, $activo]) : ContextoEvaluacion::enlace('activos.index', $proyecto)"
+        :origenes="['ingenieria-economica.proyectos.activos.index', 'ingenieria-economica.proyectos.activos.show']" />
 </div>
 <form class="panel-link economia-form" method="POST" action="{{ $destino }}">
     @csrf

@@ -16,7 +16,8 @@
 @section('economia-content')
 <div class="topbar">
     <div><h2>Nuevo análisis de sensibilidad</h2><p class="muted">{{ $proyecto->nombre }}</p></div>
-    <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('sensibilidad.index', $proyecto) }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Análisis guardados</a>
+    <x-volver :destino="ContextoEvaluacion::enlace('sensibilidad.index', $proyecto)"
+        :origenes="['ingenieria-economica.proyectos.sensibilidad.index', 'ingenieria-economica.proyectos.evaluaciones.show']" />
 </div>
 <form class="panel-link" method="GET" action="{{ ContextoEvaluacion::enlace('sensibilidad.create', $proyecto) }}">
     @include('ingenieria-economica._contexto-campos')

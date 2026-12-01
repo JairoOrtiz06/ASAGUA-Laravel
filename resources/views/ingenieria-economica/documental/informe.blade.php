@@ -3,7 +3,12 @@
 @use('App\Services\IngenieriaEconomica\ContextoEvaluacion')
 
 @section('economia-content')
-@include('ingenieria-economica.documental._cabecera',['titulo'=>$guardado?'Informe guardado #'.$guardado->id:'Vista previa del informe','nombreProyecto'=>$informe['evaluacion']['proyecto']['nombre']])
+@include('ingenieria-economica.documental._cabecera', [
+    'titulo' => $guardado ? 'Informe guardado #'.$guardado->id : 'Vista previa del informe',
+    'nombreProyecto' => $informe['evaluacion']['proyecto']['nombre'],
+    'volverUrl' => ContextoEvaluacion::enlace('informes.index', [$proyecto, 'evaluacion_id' => $informe['evaluacion_id']]),
+    'volverOrigenes' => ['ingenieria-economica.proyectos.informes.index'],
+])
 @if ($guardado)
     <p><strong>{{ ucfirst($guardado->estado) }}</strong> · Folio {{ $guardado->folio }} · {{ $guardado->created_at->format('d/m/Y H:i') }}</p>
     @if ($guardado->pdf_pendiente_exists)

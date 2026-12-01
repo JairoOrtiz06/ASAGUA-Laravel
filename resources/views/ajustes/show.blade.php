@@ -3,7 +3,7 @@
 @section('content')
 <div class="topbar">
     <div><h2>Ajuste #{{ $partida->numero_partida }}</h2><p class="muted">{{ $partida->tipo_ajuste }} — {{ $partida->concepto_ajuste }}</p></div>
-    <a class="button secondary" href="{{ route('ajustes.index') }}">Volver</a>
+    <x-volver :destino="route('ajustes.index')" :origenes="['ajustes.index', 'libros.diario']" />
 </div>
 <p><strong>Fecha:</strong> {{ $partida->fecha?->format('d/m/Y') }} &nbsp; <strong>Estado:</strong> Contabilizado &nbsp; <strong>Registró:</strong> {{ $partida->usuario?->nombre ?? '—' }}</p>
 <div class="table-wrap tabla-contable" tabindex="0" role="region" aria-label="Tabla contable desplazable">

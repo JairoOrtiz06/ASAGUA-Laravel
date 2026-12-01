@@ -25,4 +25,5 @@
         </div>
         <button class="auth-submit" type="submit">Guardar contraseña nueva</button>
     </form>
+    <a class="auth-back" href="{{ route('login') }}">Volver al inicio de sesión</a>
 @endsection

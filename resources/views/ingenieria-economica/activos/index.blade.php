@@ -2,11 +2,25 @@
 
 @use('App\Services\IngenieriaEconomica\ContextoEvaluacion')
 
+@php
+    $origen = request()->query('origen');
+    [$rutaRegreso, $textoRegreso, $anclaRegreso] = match ($origen) {
+        'evaluacion' => ['evaluaciones.index', 'Volver a la evaluación', '#evaluacion-fiscal'],
+        'conceptos' => ['conceptos.index', 'Volver a conceptos', ''],
+        default => [null, null, ''],
+    };
+@endphp
+
 @section('economia-content')
 <div class="topbar">
     <div><h2>Activos y depreciación</h2><p class="muted">{{ $proyecto->nombre }}</p></div>
     <div class="actions">
-        <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('show', $proyecto) }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Proyecto</a>
+        @if ($rutaRegreso)
+            <x-volver :destino="ContextoEvaluacion::enlace($rutaRegreso, $proyecto).$anclaRegreso" :texto="$textoRegreso" />
+        @else
+            <x-volver :destino="ContextoEvaluacion::enlace('conceptos.index', $proyecto)"
+                :origenes="['ingenieria-economica.proyectos.validacion', 'ingenieria-economica.proyectos.informes.index', 'ingenieria-economica.proyectos.informes.show']" />
+        @endif
         <a class="button" href="{{ ContextoEvaluacion::enlace('activos.create', $proyecto) }}">Registrar activo</a>
     </div>
 </div>
@@ -28,5 +42,9 @@
         </tbody>
     </table>
 </div>
-@include('ingenieria-economica._paginacion', ['paginas' => $activos])
+@include('ingenieria-economica._paginacion', [
+    'paginas' => $rutaRegreso
+        ? $activos->appends(['origen' => $origen] + (ContextoEvaluacion::actual()?->consulta() ?? []))
+        : $activos,
+])
 @endsection

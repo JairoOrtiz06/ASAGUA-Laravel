@@ -1,0 +1,1 @@
+<a href="{{ $destino }}" {{ $attributes->class(['button', 'secondary' => ! request()->routeIs('ingenieria-economica.*'), 'button-regresar' => request()->routeIs('ingenieria-economica.*')]) }}><span class="button-regresar-icono" aria-hidden="true">←</span> {{ $texto }}</a>

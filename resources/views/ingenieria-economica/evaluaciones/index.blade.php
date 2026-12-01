@@ -80,8 +80,7 @@
         <div id="evaluacion-fiscal" tabindex="-1">
             @include('ingenieria-economica.evaluaciones._configuracion-fiscal')
             <div class="actions section">
-                <a class="button secondary" href="{{ ContextoEvaluacion::enlace('activos.index', $proyecto) }}"
-                    target="_blank" rel="noopener">Depreciación y otros cálculos de activos <span class="proyecto-solo-lector">(abre en una pestaña nueva)</span></a>
+                <a class="button secondary" href="{{ ContextoEvaluacion::enlace('activos.index', [$proyecto, 'origen' => 'evaluacion']) }}">Depreciación y otros cálculos de activos</a>
             </div>
         </div>
         <div class="actions section">

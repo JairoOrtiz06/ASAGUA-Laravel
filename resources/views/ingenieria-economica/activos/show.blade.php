@@ -18,7 +18,8 @@
     <div><h2>{{ $activo->nombre }}</h2><p class="muted">{{ $proyecto->nombre }} · {{ $activo->alternativa?->nombre ?? 'Compartido en el proyecto' }}</p></div>
     <div class="actions">
         <a class="button secondary" href="{{ ContextoEvaluacion::enlace('evidencias.index',[$proyecto,'tipo'=>'activo','registro'=>$activo->id]) }}">Respaldo documental</a>
-        <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('activos.index', $proyecto) }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Activos</a>
+        <x-volver :destino="ContextoEvaluacion::enlace('activos.index', $proyecto)"
+            :origenes="['ingenieria-economica.proyectos.activos.index', 'ingenieria-economica.proyectos.conceptos.show', 'ingenieria-economica.proyectos.referencias', 'ingenieria-economica.proyectos.validacion']" />
         <a class="button" href="{{ ContextoEvaluacion::enlace('activos.edit', [$proyecto, $activo]) }}">Editar</a>
         @include('ingenieria-economica._eliminar',['ruta'=>ContextoEvaluacion::enlace('activos.destroy',[$proyecto,$activo]),'nombre'=>$activo->nombre,'accion'=>'Eliminar','conserva'=>'Los cálculos, documentos y movimientos vinculados se conservan.'])
 

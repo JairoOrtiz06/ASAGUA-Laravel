@@ -3,7 +3,7 @@
 @section('content')
 <div class="topbar">
     <h2>{{ $documento->nombre_documento }}</h2>
-    <a class="button secondary" href="{{ route('documentos.index') }}">Volver</a>
+    <x-volver :destino="route('documentos.index')" :origenes="['documentos.index', 'partidas.show', 'partidas.borradores.show', 'partidas.borradores.edit', 'libros.diario', 'ingenieria-economica.proyectos.activos.show', 'ingenieria-economica.proyectos.conceptos.show']" />
 </div>
 <div class="form-grid">
     <p><strong>Tipo</strong> {{ $documento->tipo_documento }}</p>
