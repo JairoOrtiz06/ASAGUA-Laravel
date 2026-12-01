@@ -19,7 +19,7 @@
     <x-volver :destino="ContextoEvaluacion::enlace('sensibilidad.index', $proyecto)"
         :origenes="['ingenieria-economica.proyectos.sensibilidad.index', 'ingenieria-economica.proyectos.evaluaciones.show']" />
 </div>
-<form class="panel-link" method="GET" action="{{ ContextoEvaluacion::enlace('sensibilidad.create', $proyecto) }}">
+<form class="panel-link" method="GET" action="{{ route('ingenieria-economica.proyectos.sensibilidad.create', $proyecto) }}">
     @include('ingenieria-economica._contexto-campos')
     <div class="form-grid">
         @include('ingenieria-economica._campo', ['campo'=>'escenario_id','etiqueta'=>'Escenario con datos vigentes','tipo'=>'select','opciones'=>$escenarios->pluck('nombre','id'),'valor'=>$escenario?->id])

@@ -558,7 +558,9 @@ class GestionEconomicaTest extends TestCase
         $this->assertSame($ultima, $vista->viewData('contexto')->datos);
         $this->assertSame($pasos, $vista->viewData('progreso')['pasos']);
         $this->assertCount(7, $pasos);
-        $this->get(route(self::RUTA.'show', $otro))->assertRedirect(route(self::RUTA.'show', [$otro, 'contexto' => $independiente]));
+        $consultaMinima = route(self::RUTA.'show', [$otro, 'contexto' => array_diff_key($independiente, ['referencia_id' => true])]);
+        $this->get(route(self::RUTA.'show', $otro))->assertRedirect($consultaMinima);
+        $this->assertSame($independiente, $this->get($consultaMinima)->assertOk()->viewData('contexto')->datos);
 
         $this->from(route(self::RUTA.'evaluaciones.index', $proyecto))
             ->post(route(self::RUTA.'evaluaciones.seleccion', $proyecto), array_replace($ultima, ['moneda' => 'inválida']))

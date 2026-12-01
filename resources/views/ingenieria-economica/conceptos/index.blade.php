@@ -35,7 +35,7 @@
     <p>Registra aquí los conceptos que afectan por igual a todas las alternativas. Se aplican desde una única fuente del proyecto.</p>
 @endif
 
-<form class="panel-link" method="GET" action="{{ ContextoEvaluacion::enlace('conceptos.index', $proyecto) }}">
+<form class="panel-link" method="GET" action="{{ route('ingenieria-economica.proyectos.conceptos.index', $proyecto) }}">
     @include('ingenieria-economica._contexto-campos')
     <div class="form-grid">
         <div class="field">

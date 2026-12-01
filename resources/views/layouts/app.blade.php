@@ -10,17 +10,20 @@
     @stack('styles')
 </head>
 @php($contabilidad = request()->routeIs('libros.*', 'balances.*', 'hoja-trabajo.*', 'catalogo.*', 'admin.cuentas.*', 'partidas.*', 'ajustes.*', 'documentos.*', 'panel.contador'))
+@php($esAdmin = auth()->user()?->rol === 'Admin')
+@php($navegacionContable = $contabilidad && !$esAdmin)
 @php($ingenieriaEconomica = request()->routeIs('ingenieria-economica.*'))
-<body @class(['asagua-app', 'asagua-contabilidad' => $contabilidad, 'asagua-ingenieria-economica' => $ingenieriaEconomica])>
+@php($menuMovil = $esAdmin || $navegacionContable || $ingenieriaEconomica)
+<body @class(['asagua-app', 'asagua-contabilidad' => $contabilidad, 'asagua-navegacion-contable' => $navegacionContable, 'asagua-ingenieria-economica' => $ingenieriaEconomica])>
 <div class="app">
-    <aside class="sidebar">
+    <aside @class(['sidebar', 'sidebar-admin' => $esAdmin])>
         <a class="brand" href="{{ auth()->check() && auth()->user()->rol === 'Contador' ? route('portal.contador') : route('dashboard') }}" aria-label="ASAGUA, inicio">
-            <span class="brand-mark" aria-hidden="true"><img src="{{ asset('images/asagua-gota.svg') }}" alt=""></span>
+            <span class="brand-mark" aria-hidden="true"><img src="{{ asset('images/asagua-logo-login.png') }}" alt="" width="1254" height="1254"></span>
             <span class="brand-copy"><strong>ASAGUA</strong><small>Sistema de gestión</small></span>
         </a>
         @auth
             <div class="sidebar-caption">ESPACIO DE TRABAJO</div>
-            @if($contabilidad || $ingenieriaEconomica)
+            @if($menuMovil)
                 <button type="button" class="contabilidad-menu" aria-controls="navegacion-principal" aria-expanded="false" hidden>
                     <svg class="contabilidad-menu-icono" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
@@ -34,7 +37,9 @@
             <nav id="navegacion-principal" class="nav" aria-label="Navegación principal">
                 @section('sidebar-navigation')
                 <a href="{{ auth()->user()->rol === 'Contador' ? route('portal.contador') : route('dashboard') }}" @class(['active' => request()->routeIs('portal.contador', 'dashboard', 'panel.*')])><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m3.5 10 8.5-6.5 8.5 6.5M5.5 9v10h13V9M9 19v-6h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Inicio</span></a>
-                @if($contabilidad)<div class="nav-group-label nav-group-label-contable">OPERACIÓN CONTABLE</div>@endif
+                @if($navegacionContable)
+                    <div class="nav-group-label nav-group-label-contable">OPERACIÓN CONTABLE</div>
+                @endif
                 <a href="{{ route('catalogo.index') }}" @class(['active' => request()->routeIs('catalogo.*')])><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4.5h13.5A1.5 1.5 0 0 1 20 6v14H6a2 2 0 0 1-2-2V5.5A1 1 0 0 1 5 4.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 9h8m-8 4h8m-8 4h5M4.5 17.5A2.5 2.5 0 0 1 7 15h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span>Catálogo de cuentas</span></a>
                 @if(in_array(auth()->user()->rol, ['Contador', 'Auditor'], true))
                     <a href="{{ route('partidas.index') }}" @class(['active' => request()->routeIs('partidas.index', 'partidas.show')])><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 4h10a2 2 0 0 1 2 2v14H5V6a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 9h6m-6 4h6m-6 4h3m5-12v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span>Partidas contables</span></a>
@@ -90,16 +95,29 @@
             @if($errors->any())<div class="errors" role="alert"><strong>Revisa la información ingresada.</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
             @yield('content')
         </section>
-        <footer class="app-footer"><span class="footer-brand"><span class="footer-mark" aria-hidden="true"><img src="{{ asset('images/asagua-gota.svg') }}" alt=""></span><span><strong>ASAGUA</strong><small>Sistema institucional de gesti&oacute;n</small></span></span><span class="footer-meta"><i></i> Plataforma de uso interno</span></footer>
+        <footer class="app-footer"><span class="footer-brand"><span class="footer-mark" aria-hidden="true"><img src="{{ asset('images/asagua-logo-login.png') }}" alt="" width="1254" height="1254"></span><span><strong>ASAGUA</strong><small>Sistema institucional de gesti&oacute;n</small></span></span><span class="footer-meta"><i></i> Plataforma de uso interno</span></footer>
     </main>
 </div>
-@if(($contabilidad || $ingenieriaEconomica) && auth()->check())
+@if($menuMovil && auth()->check())
 <script>
     const menuNavegacion = document.querySelector('.contabilidad-menu');
+    const textoMenu = menuNavegacion.querySelector('.contabilidad-menu-texto');
+
+    function cambiarEstadoMenu(abierto) {
+        menuNavegacion.setAttribute('aria-expanded', String(abierto));
+        textoMenu.textContent = abierto ? 'Cerrar navegación' : 'Abrir navegación';
+    }
+
     menuNavegacion.addEventListener('click', () => {
-        const abierto = menuNavegacion.getAttribute('aria-expanded') === 'true';
-        menuNavegacion.setAttribute('aria-expanded', String(!abierto));
-        menuNavegacion.querySelector('.contabilidad-menu-texto').textContent = abierto ? 'Abrir navegación' : 'Cerrar navegación';
+        cambiarEstadoMenu(menuNavegacion.getAttribute('aria-expanded') === 'false');
+    });
+
+    menuNavegacion.parentElement.addEventListener('keydown', (evento) => {
+        if (evento.key === 'Escape' && menuNavegacion.getAttribute('aria-expanded') === 'true' && menuNavegacion.getClientRects().length) {
+            evento.preventDefault();
+            cambiarEstadoMenu(false);
+            menuNavegacion.focus();
+        }
     });
     menuNavegacion.hidden = false;
 </script>

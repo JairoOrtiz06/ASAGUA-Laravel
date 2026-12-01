@@ -73,7 +73,7 @@
 <section class="section panel-link">
     <h3>Fuentes de evaluaciones guardadas</h3>
     @if ($versiones->isNotEmpty())
-        <form class="actions" method="GET" action="{{ ContextoEvaluacion::enlace('evidencias.index',$proyecto) }}">
+        <form class="actions" method="GET" action="{{ route('ingenieria-economica.proyectos.evidencias.index',$proyecto) }}">
             @include('ingenieria-economica._contexto-campos')
             @foreach (array_diff_key($contexto, ['evaluacion_fuentes' => true]) as $clave => $valor)
                 <input type="hidden" name="{{ $clave }}" value="{{ $valor }}">

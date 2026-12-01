@@ -56,8 +56,18 @@ class ActivosTest extends TestCase
         $this->post(route(self::R.'depreciacion.store', [$p, $activo]))->assertRedirect()->assertSessionHasNoErrors();
         $calculo = CalculoActivo::query()->sole();
         $original = $calculo->instantanea;
-        $this->get(route(self::R.'calculos.show', [$p, $activo, $calculo]))->assertOk()->assertSee('180.00')->assertSee('29.60');
-        $this->get(route(self::R.'calculos.csv', [$p, $activo, $calculo]))->assertDownload('calculo-activo-'.$calculo->id.'.csv');
+        $contexto = ['escenario_id' => $p->escenarios()->sole()->id, 'alternativas' => [$a->id],
+            'moneda' => 'USD', 'periodicidad' => 'escenario', 'perspectiva' => 'caja'];
+        $parametros = [$p, $activo, $calculo];
+        $csv = route(self::R.'calculos.csv', $parametros);
+        $csvAnterior = route(self::R.'calculos.csv', [...$parametros, 'contexto' => $contexto]);
+        $this->get(route(self::R.'calculos.show', [...$parametros, 'contexto' => $contexto]))
+            ->assertOk()->assertSee('180.00')->assertSee('29.60')->assertSee('href="'.$csv.'"', false)
+            ->assertDontSee('href="'.$csv.'?', false);
+        $this->assertSame(
+            $this->get($csvAnterior)->assertDownload()->streamedContent(),
+            $this->get($csv)->assertDownload('calculo-activo-'.$calculo->id.'.csv')->streamedContent(),
+        );
 
         $this->patch(route(self::R.'update', [$p, $activo]), array_replace(self::ACTIVO, [
             'alternativa_id' => $a->id, 'costo_adquisicion' => '1200',
@@ -191,13 +201,32 @@ class ActivosTest extends TestCase
             'id_documento' => $documento->id_documento, 'debe' => '1000', 'haber' => '0']);
         $contables = [$cuenta, $partida, $documento, $detalle];
         $antes = array_map(fn ($item) => $item->fresh()->getAttributes(), $contables);
-        $this->actingAs($u)->get(route(self::R.'fuentes.create', [$p, $activo, 'q'=>'Comprobante']))->assertOk()
-            ->assertSee('Comprobante original')->assertDontSee('ID de documento contable');
-        $this->post(route(self::R.'fuentes.store', [$p, $activo]), [
+        $contexto = ['escenario_id' => $e->id, 'alternativas' => [$a->id],
+            'moneda' => 'EUR', 'periodicidad' => 'trimestral', 'perspectiva' => 'economica'];
+        $regreso = route(self::R.'show', [$p, $activo, 'contexto' => $contexto]);
+        $crearFuente = route(self::R.'fuentes.create', [$p, $activo, 'contexto' => $contexto]);
+        $guardarFuente = route(self::R.'fuentes.store', [$p, $activo, 'contexto' => $contexto]);
+        $this->actingAs($u)->get($regreso)->assertOk()->assertSee('href="'.e($crearFuente).'"', false);
+        $formulario = $this->get($crearFuente)->assertOk();
+
+        $html = new \DOMDocument;
+        $html->loadHTML($formulario->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new \DOMXPath($html);
+        $busqueda = $xpath->query('//form[@method="GET"]')->item(0);
+        $this->assertSame(route(self::R.'fuentes.create', [$p, $activo]), $busqueda->getAttribute('action'));
+        $campos = [];
+        foreach ($xpath->query('.//input[@type="hidden"]', $busqueda) as $campo) {
+            $campos[] = urlencode($campo->getAttribute('name')).'='.urlencode($campo->getAttribute('value'));
+        }
+
+        $this->get($busqueda->getAttribute('action').'?'.implode('&', $campos).'&tipo_contable=documento&q=Comprobante')
+            ->assertOk()->assertSee('Comprobante original')->assertDontSee('ID de documento contable')
+            ->assertSee('href="'.e($regreso).'"', false)->assertSee('action="'.e($guardarFuente).'"', false);
+        $this->post($guardarFuente, [
             'tipo' => 'comprobante', 'uso' => 'adquisicion', 'fecha' => '2026-01-01', 'referencia' => 'Comprobante de pago',
             'id_detalle' => $detalle->id_detalle, 'id_documento' => $documento->id_documento,
             'importe_observado' => '1000', 'justificacion' => 'Pago confirmado con comprobante.',
-        ])->assertRedirect()->assertSessionHasNoErrors();
+        ])->assertRedirect($regreso)->assertSessionHasNoErrors();
         $fuente = $activo->fuentes()->sole();
         $this->get(route(self::R.'show', [$p, $activo]))->assertOk()->assertSee('Comprobante original')->assertSee('1101');
         $this->get(route(self::R.'flujo.create', [$p, $activo]))->assertOk()->assertSee('Confirmar movimiento');

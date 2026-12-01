@@ -12,7 +12,7 @@
 .economia{min-width:0}.economia details:target{outline-color:#3c93ce}.economia .economia-aviso,.economia .economia-bloqueo{border-radius:0 8px 8px 0}:focus-visible{outline:3px solid #51a9e5;outline-offset:3px}.nav a:focus-visible,.logout-button:focus-visible{outline-color:#8bd0ff}.economia a:focus-visible,.economia button:focus-visible,.economia input:focus-visible,.economia select:focus-visible,.economia textarea:focus-visible,.economia summary:focus-visible,.economia [tabindex]:focus-visible{outline:3px solid #2589d4;outline-offset:3px}.economia .economia-salto{position:fixed;top:8px;left:8px;z-index:10;transform:translateY(-150%)}.economia .economia-salto:focus{transform:none;background:white;color:var(--navy)}
 .asagua-app .logout-button{width:100%;min-height:39px;justify-content:flex-start;padding:10px 11px;border:1px solid #ffffff26;border-radius:9px;background:transparent;box-shadow:none;color:#d6e6f4;text-align:left;font-size:.81rem}.asagua-app .logout-button:hover{transform:none;background:#ffffff17;box-shadow:none;color:white}
 /* Marca y controles adaptables */
-.brand-mark img{display:block;width:31px;height:31px;object-fit:contain}.footer-mark img{display:block;width:24px;height:24px;object-fit:contain}.footer-mark{background:#e7f4f8}.portal-gota img{display:block;width:31px;height:31px;object-fit:contain}
+.brand-mark img{display:block;width:31px;height:31px;object-fit:contain}.footer-mark img{display:block;width:30px;height:30px;object-fit:contain}.portal-gota img{display:block;width:31px;height:31px;object-fit:contain}
 .economia .actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px 10px;margin-block:12px}.economia .actions>.button,.economia .actions>button,.economia .actions>form,.economia .actions>form>.button,.economia .actions>form>button{min-height:42px}.economia .topbar .actions{margin:0}.economia .topbar{align-items:flex-start;flex-wrap:wrap}.economia .button{white-space:normal;text-align:center}.economia .table-wrap{max-width:100%;overscroll-behavior-inline:contain}.economia :where(input,select,textarea,button,.button){max-width:100%}.economia .form-grid,.economia .panel-grid{min-width:0}.economia .proyecto-paso-acciones{gap:8px}
 .main,.card,.economia,.economia>*{min-width:0}.main{overflow-wrap:anywhere}.asagua-app img{max-width:100%}.asagua-app table{max-width:100%}.asagua-app :where(input,select,textarea){min-width:0}.asagua-app .actions>form{display:inline-flex;flex-wrap:wrap;gap:8px}.asagua-app .actions>form button{min-height:42px}
 @media(max-width:760px){.main{padding-inline:clamp(12px,3vw,20px)}.card{padding:clamp(15px,3vw,22px)}.app-footer{flex-wrap:wrap;align-items:center}.asagua-app .form-grid{grid-template-columns:minmax(0,1fr)}.economia .proyecto-contexto{grid-template-columns:repeat(2,minmax(0,1fr))}.economia .actions>.button,.economia .actions>button{flex:0 1 auto}}
@@ -21,7 +21,7 @@
 @media(max-width:680px){.app{display:block}.sidebar{position:relative;width:100%;height:auto;max-height:none;padding:12px 14px 10px;overflow:visible}.brand{padding:1px 5px 11px}.brand-mark{width:36px;height:36px;flex-basis:36px;border-radius:11px}.brand-mark svg{width:22px}.brand-copy strong{font-size:.96rem}.sidebar-caption{display:none}.nav{display:flex;gap:5px;padding:7px 0 3px;overflow-x:auto;scrollbar-width:thin}.nav a{flex:0 0 auto;min-height:37px;padding:7px 9px;font-size:.74rem}.nav-icon{flex-basis:20px;width:20px;height:20px}.nav-group-label{display:none}.sidebar-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:7px 0 0}.sidebar-note{padding:6px 8px;border:0;background:transparent;font-size:.7rem}.sidebar-note small{display:none}.logout-button{width:auto;min-height:34px;padding:6px 9px;font-size:.73rem}.main{padding:0 13px 10px}.app-topbar{min-height:65px;margin-bottom:14px}.topbar-date{font-size:.68rem}.topbar-user{gap:7px}.user-avatar{width:33px;height:33px}.user-details strong{max-width:135px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.72rem}.user-details small{font-size:.65rem}.card{padding:18px 15px;border-radius:13px}.app-footer{font-size:.61rem}.topbar{align-items:flex-start;flex-direction:column;gap:12px}.topbar>.actions{width:100%}.form-grid{grid-template-columns:1fr}.field-full{grid-column:auto}.economia .topbar{flex-direction:column}.economia .panel-grid{grid-template-columns:minmax(0,1fr)}.asagua-app table{font-size:.78rem}.asagua-app th,.asagua-app td{padding:10px 11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 .sidebar{position:sticky;background:radial-gradient(ellipse at 12% 3%,rgb(54 170 200 / 22%),transparent 24%),linear-gradient(165deg,#092d51 0%,#0d416c 43%,#10556e 100%)}.sidebar::before{position:fixed;top:0;bottom:0;left:0;width:3px;background:linear-gradient(180deg,#53c9bf,#51a8e6 48%,#e8c879);content:'';pointer-events:none}.brand-mark{border-color:#80d9d560;background:linear-gradient(145deg,#28b8b0,#1684c3)}.sidebar-caption,.nav-group-label{color:#8fd0d0}.nav a:hover{background:linear-gradient(100deg,#ffffff1a,#53c9bf14);color:white}.nav a.active{border-color:#5bd0d14d;background:linear-gradient(100deg,#20a9a866,#287cc555);box-shadow:inset 3px 0 #72e0ce;color:white}.nav a.active .nav-icon{background:#7ae0d447;color:white}.status-dot{background:#54d6b5;box-shadow:0 0 0 4px #54d6b522}
-.app-topbar{position:relative;isolation:isolate;min-height:96px;margin:17px 0 24px;padding:17px 23px;overflow:hidden;border:1px solid #1b688533;border-radius:15px;background:radial-gradient(ellipse at 94% 0%,#65c7c54d,transparent 32%),linear-gradient(108deg,#0b345b 0%,#0c5576 58%,#0f7778 100%);box-shadow:0 10px 26px rgb(12 55 84 / 12%)}.app-topbar::after{position:absolute;z-index:-1;right:28%;bottom:-80px;width:205px;height:205px;border:1px solid #ffffff1a;border-radius:50%;box-shadow:0 0 0 22px #ffffff09,0 0 0 48px #ffffff06;content:'';pointer-events:none}.app-topbar .topbar-kicker{color:white;font-size:.88rem}.app-topbar .topbar-kicker>span:first-child{color:#7ed7d2}.app-topbar .topbar-kicker>span:last-child{color:#f0fbff}.app-topbar .topbar-date{color:#c0d9e6}.app-topbar .topbar-user{position:relative;padding:8px 13px 8px 9px;border:1px solid #ffffff2c;border-radius:12px;background:#ffffff12}.app-topbar .user-avatar{border-color:#ffffff3d;background:#d8f1ef;color:#105879}.app-topbar .user-details strong{color:white}.app-topbar .user-details small{color:#bce1e6}.app-footer{align-items:center;min-height:64px;margin-top:17px;padding:10px 16px;border-top:1px solid #dce7eb;background:linear-gradient(90deg,#f7fafb,#eef5f6);color:#6f8392}.footer-brand{display:flex;align-items:center;gap:10px}.footer-mark{display:grid;width:30px;height:30px;place-items:center;border-radius:10px;background:linear-gradient(145deg,#dcf2ef,#dcecff);color:#117398;font:800 .78rem Manrope,sans-serif}.footer-brand>span:last-child{display:grid;line-height:1.2}.footer-brand strong{color:#284a63;font:800 .69rem Manrope,sans-serif;letter-spacing:.08em}.footer-brand small{margin-top:3px;color:#8395a2;font-size:.65rem}.footer-meta{display:flex;align-items:center;gap:8px;color:#718797;font-size:.69rem}.footer-meta i{width:7px;height:7px;border-radius:50%;background:#28a786;box-shadow:0 0 0 4px #28a7861c}
+.app-topbar{position:relative;isolation:isolate;min-height:96px;margin:17px 0 24px;padding:17px 23px;overflow:hidden;border:1px solid #1b688533;border-radius:15px;background:radial-gradient(ellipse at 94% 0%,#65c7c54d,transparent 32%),linear-gradient(108deg,#0b345b 0%,#0c5576 58%,#0f7778 100%);box-shadow:0 10px 26px rgb(12 55 84 / 12%)}.app-topbar::after{position:absolute;z-index:-1;right:28%;bottom:-80px;width:205px;height:205px;border:1px solid #ffffff1a;border-radius:50%;box-shadow:0 0 0 22px #ffffff09,0 0 0 48px #ffffff06;content:'';pointer-events:none}.app-topbar .topbar-kicker{color:white;font-size:.88rem}.app-topbar .topbar-kicker>span:first-child{color:#7ed7d2}.app-topbar .topbar-kicker>span:last-child{color:#f0fbff}.app-topbar .topbar-date{color:#c0d9e6}.app-topbar .topbar-user{position:relative;padding:8px 13px 8px 9px;border:1px solid #ffffff2c;border-radius:12px;background:#ffffff12}.app-topbar .user-avatar{border-color:#ffffff3d;background:#d8f1ef;color:#105879}.app-topbar .user-details strong{color:white}.app-topbar .user-details small{color:#bce1e6}.app-footer{align-items:center;min-height:64px;margin-top:17px;padding:10px 16px;border-top:1px solid #dce7eb;background:linear-gradient(90deg,#f7fafb,#eef5f6);color:#6f8392}.footer-brand{display:flex;align-items:center;gap:10px}.footer-mark{display:grid;width:30px;height:30px;place-items:center}.footer-brand>span:last-child{display:grid;line-height:1.2}.footer-brand strong{color:#284a63;font:800 .69rem Manrope,sans-serif;letter-spacing:.08em}.footer-brand small{margin-top:3px;color:#8395a2;font-size:.65rem}.footer-meta{display:flex;align-items:center;gap:8px;color:#718797;font-size:.69rem}.footer-meta i{width:7px;height:7px;border-radius:50%;background:#28a786;box-shadow:0 0 0 4px #28a7861c}
 .economia-encabezado{position:relative;isolation:isolate;display:flex;min-height:146px;align-items:center;justify-content:space-between;gap:20px;margin-bottom:22px;padding:25px clamp(20px,4vw,38px);overflow:hidden;border:1px solid #d6e7eb;border-radius:16px;background:linear-gradient(105deg,#edf7fa,#eaf4f7 53%,#e5f3f1)}.economia-encabezado::after{position:absolute;z-index:-1;right:8%;bottom:-106px;width:230px;height:230px;border:1px solid #1a81931a;border-radius:50%;box-shadow:0 0 0 23px #1a81930b,0 0 0 48px #1a819308;content:''}.economia-encabezado h2{margin:5px 0 5px;font-size:clamp(1.45rem,2.8vw,2rem)}.economia-encabezado p{margin:0;color:#647c8b;font-size:.88rem}.economia-eyebrow{color:#14827f;font-size:.64rem;font-weight:800;letter-spacing:.15em}.economia-header-mark{display:grid;width:64px;height:64px;place-items:center;border:1px solid #ffffffa0;border-radius:20px;background:linear-gradient(145deg,#fff,#dcefed);box-shadow:0 9px 20px #174d6312;color:#0d7b82;font:700 1.8rem Manrope,sans-serif}.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.tool-card{position:relative;display:flex;min-height:222px;flex-direction:column;justify-content:space-between;gap:18px;padding:21px 23px;overflow:hidden;border:1px solid #dfe9ec;border-radius:15px;background:linear-gradient(145deg,#fff 10%,#f8fbfc 100%);box-shadow:0 6px 18px rgb(23 68 89 / 5%);color:inherit;text-decoration:none;transition:transform .18s,border-color .18s,box-shadow .18s}.tool-card::after{position:absolute;right:-57px;top:-66px;width:160px;height:160px;border:1px solid #12888913;border-radius:50%;box-shadow:0 0 0 19px #12888908,0 0 0 39px #12888906;content:'';pointer-events:none}.tool-card:hover{transform:translateY(-3px);border-color:#9bcacb;box-shadow:0 14px 28px rgb(17 81 99 / 11%)}.tool-card-top,.tool-card-bottom{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px}.tool-card-icon{display:grid;width:48px;height:48px;place-items:center;border:1px solid #cde9e9;border-radius:14px;background:linear-gradient(145deg,#e3f6f4,#e1effa);color:#087e8c;font:700 1.2rem Manrope,sans-serif}.tool-card-type{padding:6px 9px;border:1px solid #dce9eb;border-radius:99px;background:#f5faf9;color:#6b828e;font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.tool-card-copy{position:relative;z-index:1;display:grid;gap:7px;max-width:42ch}.tool-card-copy strong{color:#173f59;font:750 1.03rem Manrope,sans-serif}.tool-card-copy>span{color:#687f8e;font-size:.83rem;line-height:1.55}.tool-card-bottom{padding-top:12px;border-top:1px solid #e8eff1;color:#177c83;font-size:.74rem;font-weight:700}.tool-card-arrow{display:grid;width:29px;height:29px;place-items:center;border-radius:50%;background:#e8f4f2;color:#127a82;font-size:.95rem;transition:transform .18s}.tool-card:hover .tool-card-arrow{transform:translate(2px,-2px)}.economia-ayuda{display:flex;align-items:center;gap:11px;margin-top:18px;padding:12px 15px;border:1px solid #e1ebeb;border-radius:10px;background:#f7faf9;color:#71838d}.economia-ayuda>span{display:grid;width:22px;height:22px;flex:0 0 22px;place-items:center;border-radius:50%;background:#dff0ec;color:#187d77;font-size:.76rem;font-weight:800}.economia-ayuda p{margin:0;font-size:.76rem}
 @media(max-width:680px){.app-topbar{min-height:78px;margin:12px 0 14px;padding:13px 14px;border-radius:12px}.app-topbar .topbar-context{min-width:0}.app-topbar .topbar-kicker{font-size:.76rem}.app-topbar .topbar-date{font-size:.65rem}.app-topbar .topbar-user{padding:5px;border:0;background:transparent}.app-topbar .user-details strong{max-width:115px}.app-footer{min-height:58px;margin-top:12px;padding:8px}.footer-meta{font-size:0}.footer-meta i{width:8px;height:8px}.tool-grid{grid-template-columns:1fr}.tool-card{min-height:190px;padding:19px}.economia-encabezado{min-height:125px;padding:20px}.economia-header-mark{width:48px;height:48px;border-radius:15px;font-size:1.35rem}}
 
@@ -42,8 +42,8 @@
     min-width: var(--ancho-minimo-tabla);
 }
 
-.asagua-contabilidad .contabilidad-menu[hidden],
-.asagua-contabilidad .contabilidad-menu,
+:is(.asagua-navegacion-contable, .sidebar-admin) .contabilidad-menu[hidden],
+:is(.asagua-navegacion-contable, .sidebar-admin) .contabilidad-menu,
 .asagua-ingenieria-economica .contabilidad-menu[hidden],
 .asagua-ingenieria-economica .contabilidad-menu {
     display: none;
@@ -120,7 +120,7 @@
     }
 
     .asagua-contabilidad .actions > :is(.button, button),
-    .asagua-contabilidad .nav a {
+    .asagua-navegacion-contable .nav a {
         min-height: 44px;
     }
 
@@ -147,25 +147,25 @@
 }
 
 @media (max-width: 680px) {
-    .asagua-contabilidad .contabilidad-menu:not([hidden]),
+    :is(.asagua-navegacion-contable, .sidebar-admin) .contabilidad-menu:not([hidden]),
     .asagua-ingenieria-economica .contabilidad-menu:not([hidden]) {
         display: inline-flex;
         min-height: 44px;
         margin-bottom: 5px;
     }
 
-    .asagua-contabilidad .contabilidad-menu:not([hidden])[aria-expanded="false"] + .nav,
+    :is(.asagua-navegacion-contable, .sidebar-admin) .contabilidad-menu:not([hidden])[aria-expanded="false"] + .nav,
     .asagua-ingenieria-economica .contabilidad-menu:not([hidden])[aria-expanded="false"] + .nav {
         display: none;
     }
 
-    .asagua-contabilidad .nav,
+    .asagua-navegacion-contable .nav,
     .asagua-ingenieria-economica .nav {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .asagua-contabilidad .nav a,
+    .asagua-navegacion-contable .nav a,
     .asagua-ingenieria-economica .nav a {
         min-width: 0;
         white-space: normal;
@@ -173,20 +173,20 @@
 }
 
 @media (max-width: 380px) {
-    .asagua-contabilidad .nav,
+    .asagua-navegacion-contable .nav,
     .asagua-ingenieria-economica .nav {
         grid-template-columns: 1fr;
     }
 }
 
-.asagua-contabilidad .contabilidad-menu-icono,
+:is(.asagua-navegacion-contable, .sidebar-admin) .contabilidad-menu-icono,
 .asagua-ingenieria-economica .contabilidad-menu-icono {
     display: block;
     flex: 0 0 19px;
     width: 19px;
     height: 19px;
 }
-.asagua-contabilidad .contabilidad-menu-chevron,
+:is(.asagua-navegacion-contable, .sidebar-admin) .contabilidad-menu-chevron,
 .asagua-ingenieria-economica .contabilidad-menu-chevron {
     display: block;
     flex: 0 0 17px;
@@ -195,7 +195,7 @@
 }
 
 @media (max-width: 680px) {
-    .asagua-contabilidad .contabilidad-menu:not([hidden]) {
+    :is(.asagua-navegacion-contable, .sidebar-admin) .contabilidad-menu:not([hidden]) {
         display: flex;
         width: 100%;
         min-height: 44px;
@@ -215,35 +215,35 @@
         transition: border-color .16s ease,background .16s ease,box-shadow .16s ease;
     }
 
-    .asagua-contabilidad .contabilidad-menu:not([hidden]):hover {
+    :is(.asagua-navegacion-contable, .sidebar-admin) .contabilidad-menu:not([hidden]):hover {
         transform: none;
         border-color: #a9d1d1;
         background: #f6fbfb;
         box-shadow: 0 5px 14px rgb(17 69 83 / 10%);
     }
 
-    .asagua-contabilidad .contabilidad-menu-chevron {
+    :is(.asagua-navegacion-contable, .sidebar-admin) .contabilidad-menu-chevron {
         margin-left: auto;
         color: #54818b;
         transition: transform .16s ease;
     }
 
-    .asagua-contabilidad .contabilidad-menu[aria-expanded="true"] .contabilidad-menu-chevron {
+    :is(.asagua-navegacion-contable, .sidebar-admin) .contabilidad-menu[aria-expanded="true"] .contabilidad-menu-chevron {
         transform: rotate(180deg);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .asagua-contabilidad .contabilidad-menu-chevron,
-    .asagua-contabilidad .contabilidad-menu:not([hidden]) {
+    :is(.asagua-navegacion-contable, .sidebar-admin) .contabilidad-menu-chevron,
+    :is(.asagua-navegacion-contable, .sidebar-admin) .contabilidad-menu:not([hidden]) {
         transition: none;
     }
 }
 
-.asagua-contabilidad .sidebar .nav {
+.asagua-navegacion-contable .sidebar .nav {
     gap: 5px;
 }
-.asagua-contabilidad .sidebar .nav-group-label {
+.asagua-navegacion-contable .sidebar .nav-group-label {
     margin: 14px 9px 5px;
     padding: 14px 2px 6px;
     border-top: 1px solid rgb(214 240 245 / 16%);
@@ -251,7 +251,7 @@
     font-size: .62rem;
     letter-spacing: .12em;
 }
-.asagua-contabilidad .sidebar .nav a {
+.asagua-navegacion-contable .sidebar .nav a {
     min-height: 46px;
     padding: 8px 10px;
     gap: 11px;
@@ -261,19 +261,19 @@
     line-height: 1.35;
     transition: background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;
 }
-.asagua-contabilidad .sidebar .nav a:hover {
+.asagua-navegacion-contable .sidebar .nav a:hover {
     transform: translateX(2px);
     border-color: rgb(159 221 221 / 18%);
     background: rgb(255 255 255 / 8%);
     color: #fff;
 }
-.asagua-contabilidad .sidebar .nav a.active {
+.asagua-navegacion-contable .sidebar .nav a.active {
     border-color: rgb(117 222 208 / 30%);
     background: linear-gradient(100deg,rgb(32 169 160 / 27%),rgb(40 124 197 / 19%));
     box-shadow: inset 3px 0 #72e0ce,0 5px 14px rgb(0 23 41 / 12%);
     color: #fff;
 }
-.asagua-contabilidad .sidebar .nav .nav-icon {
+.asagua-navegacion-contable .sidebar .nav .nav-icon {
     flex: 0 0 30px;
     width: 30px;
     height: 30px;
@@ -282,48 +282,48 @@
     background: rgb(255 255 255 / 7%);
     color: #a9d8e8;
 }
-.asagua-contabilidad .sidebar .nav .nav-icon svg {
+.asagua-navegacion-contable .sidebar .nav .nav-icon svg {
     width: 17px;
     height: 17px;
 }
-.asagua-contabilidad .sidebar .nav a.active .nav-icon {
+.asagua-navegacion-contable .sidebar .nav a.active .nav-icon {
     border-color: rgb(127 226 210 / 24%);
     background: rgb(122 224 212 / 17%);
     color: #b5fff0;
 }
 
 @media (max-width: 680px) {
-    .asagua-contabilidad .sidebar .nav {
+    .asagua-navegacion-contable .sidebar .nav {
         gap: 6px;
     }
 
-    .asagua-contabilidad .sidebar .nav-group-label {
+    .asagua-navegacion-contable .sidebar .nav-group-label {
         display: block;
         grid-column: 1 / -1;
         margin: 9px 0 1px;
         padding: 9px 3px 4px;
     }
 
-    .asagua-contabilidad .sidebar .nav a {
+    .asagua-navegacion-contable .sidebar .nav a {
         min-height: 54px;
         padding: 8px;
         gap: 8px;
         font-size: .75rem;
     }
 
-    .asagua-contabilidad .sidebar .nav .nav-icon {
+    .asagua-navegacion-contable .sidebar .nav .nav-icon {
         flex-basis: 27px;
         width: 27px;
         height: 27px;
     }
 
-    .asagua-contabilidad .sidebar .nav a:hover {
+    .asagua-navegacion-contable .sidebar .nav a:hover {
         transform: none;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .asagua-contabilidad .sidebar .nav a {
+    .asagua-navegacion-contable .sidebar .nav a {
         transition: none;
     }
 }
@@ -460,6 +460,40 @@
     .panel-modulos-grupo { margin-top: 15px; }
 }
 
+.panel-admin-tarjetas {
+    --dorado: #e8c879;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.panel-admin-tarjetas a {
+    min-height: 112px;
+    padding: 20px;
+    border-color: var(--dorado);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--dorado) 22%, white);
+    box-shadow: var(--shadow);
+    font-size: 1rem;
+}
+
+.panel-admin-tarjetas a:hover,
+.panel-admin-tarjetas a:focus-visible {
+    border-color: var(--dorado);
+    background: color-mix(in srgb, var(--dorado) 40%, white);
+}
+
+@media (max-width: 680px) {
+    .panel-admin-tarjetas {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .panel-admin-tarjetas a {
+        min-height: 80px;
+    }
+}
+
 /* Escritorio contable */
 .main:has(.panel-contador, .diario-reporte) .app-topbar {
     min-height: 58px;
@@ -555,7 +589,7 @@
 }
 
 @media (max-width: 680px) {
-    .asagua-contabilidad .sidebar {
+    .asagua-navegacion-contable .sidebar {
         position: relative;
         top: auto;
     }
@@ -842,5 +876,58 @@
 
     .economia .tabla-contable--apilada .proyectos-dato-corto {
         white-space: normal;
+    }
+}
+
+.sidebar .brand {
+    flex-direction: column;
+    gap: 6px;
+    text-align: center;
+}
+
+.sidebar .brand-mark {
+    flex: 0 0 auto;
+    width: clamp(68px, 9vw, 88px);
+    height: auto;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.sidebar .brand-mark img {
+    width: 100%;
+    height: auto;
+}
+
+.sidebar-admin .nav a.active {
+    font-weight: 500;
+}
+
+@media (max-width: 680px) {
+    .sidebar-admin .contabilidad-menu:not([hidden]) {
+        border-color: #ffffff30;
+        background: #ffffff14;
+        color: #e9f4ff;
+        cursor: pointer;
+    }
+
+    .sidebar-admin .contabilidad-menu:not([hidden]):hover,
+    .sidebar-admin .contabilidad-menu[aria-expanded="true"]:not([hidden]) {
+        border-color: #72e0ce;
+        background: #20a9a833;
+    }
+
+    .sidebar-admin .contabilidad-menu-chevron {
+        color: #e8c879;
+    }
+
+    .sidebar-admin .nav {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        overflow: visible;
+    }
+
+    .sidebar-admin .nav a {
+        min-height: 44px;
     }
 }

@@ -11,7 +11,8 @@
 <div class="topbar"><h2>Agregar evidencia de {{ $activo->nombre }}</h2><a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('activos.show', [$proyecto, $activo]) }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Activo</a></div>
 <details class="section" @if ($filtros) open @endif>
     <summary>Buscar una referencia contable</summary>
-    <form class="actions" method="GET">
+    <form class="actions" method="GET" action="{{ route('ingenieria-economica.proyectos.activos.fuentes.create', [$proyecto, $activo]) }}">
+        @include('ingenieria-economica._contexto-campos')
         @include('ingenieria-economica._campo',['campo'=>'tipo_contable','etiqueta'=>'Tipo','tipo'=>'select','opciones'=>['documento'=>'Documento','detalle'=>'Detalle de partida'],'valor'=>$tipo])
         @include('ingenieria-economica._campo',['campo'=>'q','etiqueta'=>'Nombre, cuenta o número de partida','valor'=>$filtros['q'] ?? null])
         <button class="button">Buscar</button>

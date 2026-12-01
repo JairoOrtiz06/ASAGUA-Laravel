@@ -196,8 +196,10 @@
         .economia details:target { outline:2px solid var(--navy); outline-offset:4px; }
         .economia summary { cursor:pointer; }
         @media (width > 680px) {
-            html:has(.asagua-ingenieria-economica),
-            .asagua-ingenieria-economica .sidebar { scrollbar-gutter: stable; }
+                html:has(.asagua-ingenieria-economica),
+                .asagua-ingenieria-economica .sidebar {
+                    scrollbar-gutter: stable;
+                }
         }
         .asagua-ingenieria-economica .sidebar .nav { gap:5px; }
         .asagua-ingenieria-economica .sidebar .nav-group-label.economia-nav-seccion {
