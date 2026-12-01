@@ -3,7 +3,10 @@
 @section('content')
 <div class="topbar">
     <div><h2>Partidas de ajuste</h2><p class="muted">Ajustes contabilizados en el Libro Diario.</p></div>
-    <a class="button success" href="{{ route('ajustes.create') }}">＋ Registrar ajuste</a>
+    <div class="actions">
+        <x-volver :destino="route(auth()->user()->rol === 'Auditor' ? 'panel.auditor' : 'panel.contador')" texto="Volver al panel" />
+        <a class="button success" href="{{ route('ajustes.create') }}">＋ Registrar ajuste</a>
+    </div>
 </div>
 <div class="table-wrap tabla-contable" tabindex="0" role="region" aria-label="Tabla contable desplazable">
     <table>

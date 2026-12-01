@@ -11,7 +11,8 @@
     <div>
         <h2>{{ $editando ? 'Editar proyecto' : 'Nuevo proyecto' }}</h2>
     </div>
-    <a class="button button-regresar" href="{{ $editando ? ContextoEvaluacion::enlace('show', $proyecto) : route('ingenieria-economica.proyectos.index') }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Volver</a>
+    <x-volver :destino="$editando ? ContextoEvaluacion::enlace('show', $proyecto) : route('ingenieria-economica.proyectos.index')"
+        :origenes="['ingenieria-economica.index', 'ingenieria-economica.proyectos.index', 'ingenieria-economica.proyectos.validacion']" />
 </div>
 
 @if ($editando && ($proyecto->horizonte_anios < 1 || $proyecto->horizonte_anios > ProyeccionFlujosService::MAX_ANIOS))

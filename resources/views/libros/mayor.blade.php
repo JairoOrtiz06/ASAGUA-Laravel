@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'ASAGUA — Libro mayor')
 @section('content')
-<div class="topbar"><div><h2>Libro mayor</h2><p class="muted">Consulta de cargos, abonos y saldo por cuenta contable.</p></div></div>
+<div class="topbar"><div><h2>Libro mayor</h2><p class="muted">Consulta de cargos, abonos y saldo por cuenta contable.</p></div><x-volver :destino="route(auth()->user()->rol === 'Auditor' ? 'panel.auditor' : 'panel.contador')" texto="Volver al panel" /></div>
 <form method="GET" action="{{ route('libros.mayor') }}" class="form-grid" style="margin-bottom:18px">
     <label>Cuenta contable
         <select name="cuenta_id" required>

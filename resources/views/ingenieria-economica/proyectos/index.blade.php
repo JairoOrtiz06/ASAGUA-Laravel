@@ -7,7 +7,10 @@
             <h2 id="mis-proyectos">Mis proyectos</h2>
             <p class="muted">Consulta tus proyectos de inversión y gestiona sus alternativas y escenarios.</p>
         </div>
-        <a class="button" href="{{ route('ingenieria-economica.proyectos.create') }}">Nuevo proyecto</a>
+        <div class="actions">
+            <x-volver :destino="route('ingenieria-economica.index')" texto="Volver a Ingeniería Económica" />
+            <a class="button" href="{{ route('ingenieria-economica.proyectos.create') }}">Nuevo proyecto</a>
+        </div>
     </div>
     <form class="proyectos-busqueda" id="filtro-proyectos" role="search" aria-label="Buscar proyectos" method="GET"
         action="{{ route('ingenieria-economica.proyectos.index') }}">

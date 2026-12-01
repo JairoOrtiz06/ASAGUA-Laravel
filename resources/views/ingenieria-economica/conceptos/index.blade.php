@@ -18,7 +18,7 @@
     </div>
     <div class="actions">
         <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('show', $proyecto) }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Proyecto</a>
-        <a class="button secondary" href="{{ ContextoEvaluacion::enlace('activos.index', $proyecto) }}">Consultar activos de la inversión</a>
+        <a class="button secondary" href="{{ ContextoEvaluacion::enlace('activos.index', [$proyecto, 'origen' => 'conceptos']) }}">Consultar activos de la inversión</a>
         <a class="button" href="{{ ContextoEvaluacion::enlace('conceptos.create', ['proyecto' => $proyecto, 'alternativa_id' => $alternativaId]) }}">Nuevo concepto</a>
     </div>
 </div>

@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -24,7 +26,6 @@ class AuthenticatedSessionController extends Controller
     public function store(LoginRequest $request): RedirectResponse
     {
         $credentials = $request->validated();
-        $credentials['activo'] = true;
         $identifier = Str::lower(trim($credentials['usuario']));
         $key = 'asagua:login:'.hash('sha256', $identifier.'|'.$request->ip());
 
@@ -36,12 +37,35 @@ class AuthenticatedSessionController extends Controller
                 ->withErrors(['usuario' => "Demasiados intentos de inicio de sesión. Vuelve a intentarlo en {$seconds} s."]);
         }
 
-        if (! Auth::attempt($credentials)) {
+        $mensaje = 'No se pudo iniciar sesión con las credenciales proporcionadas.';
+        $autenticado = DB::transaction(function () use ($credentials, &$mensaje): bool {
+            return Auth::attemptWhen($credentials, function (User $usuario) use (&$mensaje): bool {
+                $actual = User::query()->lockForUpdate()->find($usuario->getKey());
+                if (! $actual || $actual->getAuthPassword() !== $usuario->getAuthPassword()) {
+                    return false;
+                }
+
+                if (! $actual->activo) {
+                    $mensaje = 'Tu cuenta está desactivada. Ponte en contacto con ASAGUA para solicitar acceso.';
+
+                    return false;
+                }
+
+                $usuario->setRawAttributes($actual->getAttributes(), true);
+                if ($usuario->sin_acceso_verificado) {
+                    $usuario->forceFill(['sin_acceso_verificado' => false])->save();
+                }
+
+                return true;
+            });
+        });
+
+        if (! $autenticado) {
             RateLimiter::hit($key, self::DECAY_SECONDS);
 
             return back()
                 ->withInput($request->only('usuario'))
-                ->withErrors(['usuario' => 'No se pudo iniciar sesión con las credenciales proporcionadas.']);
+                ->withErrors(['usuario' => $mensaje]);
         }
 
         RateLimiter::clear($key);

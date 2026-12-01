@@ -5,6 +5,7 @@
 @section('economia-content')
 @include('ingenieria-economica.documental._cabecera', [
     'titulo' => 'Registrar evidencia',
+    'volverOrigenes' => ['ingenieria-economica.proyectos.evidencias.index'],
     'volverTexto' => 'Volver a evidencias',
     'volverUrl' => ContextoEvaluacion::enlace('evidencias.index', [$proyecto, ...$contexto]),
 ])
