@@ -16,8 +16,8 @@
     </form>
     <p class="muted" id="estado-busqueda-proyectos" role="status" hidden></p>
     <div id="resultados-proyectos" data-total="{{ $proyectos->total() }}">
-        <div class="table-wrap">
-            <table aria-labelledby="mis-proyectos">
+        <div class="table-wrap tabla-contable--apilada" tabindex="0" role="region" aria-labelledby="mis-proyectos">
+            <table class="proyectos-tabla" aria-labelledby="mis-proyectos">
                 <thead>
                     <tr>
                         <th scope="col">Proyecto</th>
@@ -33,13 +33,13 @@
                     @forelse ($proyectos as $proyecto)
                         <tr>
                             <th scope="row">{{ $proyecto->nombre }}</th>
-                            <td>{{ $proyecto->organizacion ?? '—' }}</td>
-                            <td>{{ $proyecto::TIPOS_DECISION[$proyecto->tipo_decision] }}</td>
-                            <td>{{ $proyecto->fecha_base->format('d/m/Y') }}</td>
-                            <td>{{ $proyecto->horizonte_anios }} {{ $proyecto->horizonte_anios === 1 ? 'año' : 'años' }}</td>
-                            <td>{{ $proyecto::ESTADOS[$proyecto->estado] }}</td>
-                            <td>
-                                <div class="actions">
+                            <td data-label="Organización">{{ $proyecto->organizacion ?? '—' }}</td>
+                            <td data-label="Tipo de decisión">{{ $proyecto::TIPOS_DECISION[$proyecto->tipo_decision] }}</td>
+                            <td class="proyectos-dato-corto" data-label="Fecha base">{{ $proyecto->fecha_base->format('d/m/Y') }}</td>
+                            <td class="proyectos-dato-corto" data-label="Horizonte">{{ $proyecto->horizonte_anios }} {{ $proyecto->horizonte_anios === 1 ? 'año' : 'años' }}</td>
+                            <td class="proyectos-dato-corto" data-label="Estado">{{ $proyecto::ESTADOS[$proyecto->estado] }}</td>
+                            <td data-label="Acciones">
+                                <div class="proyectos-acciones">
                                     <a class="button" href="{{ route('ingenieria-economica.proyectos.show', $proyecto) }}"
                                         aria-label="Ver proyecto {{ $proyecto->nombre }}">Ver proyecto</a>
                                     @can('delete', $proyecto)

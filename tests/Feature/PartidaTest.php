@@ -347,6 +347,30 @@ class PartidaTest extends TestCase
             ->assertSee('20.00');
     }
 
+    public function test_partida_list_has_labeled_fields_for_mobile_cards(): void
+    {
+        $usuario = User::factory()->create(['rol' => 'Contador']);
+        [$debe, $haber] = $this->cuentasActivas();
+        $partida = Partida::create([
+            'id_usuario' => $usuario->id_usuario,
+            'numero_partida' => 8,
+            'fecha' => '2026-01-15',
+            'concepto' => 'Compra de materiales',
+        ]);
+        $partida->detalles()->createMany([
+            ['id_cuenta' => $debe->id_cuenta, 'id_usuario' => $usuario->id_usuario, 'debe' => '40.00', 'haber' => '0.00'],
+            ['id_cuenta' => $haber->id_cuenta, 'id_usuario' => $usuario->id_usuario, 'debe' => '0.00', 'haber' => '40.00'],
+        ]);
+
+        $this->actingAs($usuario)->get(route('partidas.index'))
+            ->assertOk()
+            ->assertSee('partidas-lista-contabilizadas', false)
+            ->assertSee('data-label="Número"', false)
+            ->assertSee('data-label="Debe"', false)
+            ->assertSee('data-label="Acciones"', false)
+            ->assertSee('class="importe-contable"', false);
+    }
+
     /** @return array{0: CuentaContable, 1: CuentaContable} */
     private function cuentasActivas(): array
     {

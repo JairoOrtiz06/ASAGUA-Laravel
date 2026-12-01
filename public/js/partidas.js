@@ -155,7 +155,9 @@
         });
         const diferencia = debe >= haber ? debe - haber : haber - debe;
         const estado = incompleta ? 'Incompleta' : diferencia > 0n ? 'Descuadrada' : respaldo ? 'Cuadrada' : 'Incompleta';
-        formulario.querySelector('[data-resumen-partida]').toggleAttribute('data-resumen-cuadrada', estado === 'Cuadrada');
+        const panelResumen = formulario.querySelector('[data-resumen-partida]');
+        panelResumen.toggleAttribute('data-resumen-cuadrada', estado === 'Cuadrada');
+        panelResumen.toggleAttribute('data-resumen-descuadrada', estado === 'Descuadrada');
         formulario.querySelector('[data-total-debe]').textContent = dinero(debe);
         formulario.querySelector('[data-total-haber]').textContent = dinero(haber);
         formulario.querySelector('[data-diferencia]').textContent = dinero(diferencia);
@@ -213,10 +215,6 @@
         if (control.matches('[data-importe]') && centavos(control.value) > 0n) {
             const lado = control.dataset.importe === 'debe' ? 'haber' : 'debe';
             const otro = control.closest('[data-movimiento]').querySelector('[data-importe="' + lado + '"]');
-            if (centavos(otro.value) > 0n) {
-                const aviso = control.closest('[data-partida-form]').querySelector('[data-cambio-lado]');
-                aviso.textContent = 'Se puso en cero el ' + (lado === 'debe' ? 'Debe' : 'Haber') + ' de este movimiento.';
-            }
             otro.value = '0.00';
         }
         resumen(control.closest('[data-partida-form]'));

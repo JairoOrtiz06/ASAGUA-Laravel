@@ -5,14 +5,14 @@
 <p>{{ $borrador->fecha->format('d/m/Y') }} · {{ $borrador->concepto ?: 'Sin concepto' }}</p>
 @include('partidas._acciones-borrador')
 <h3>Movimientos</h3>
-<div class="table-wrap">
+<div class="table-wrap tabla-contable" tabindex="0" role="region" aria-label="Tabla contable desplazable">
     <table>
-        <thead><tr><th>Cuenta</th><th>Descripción</th><th>Debe</th><th>Haber</th><th>Respaldo específico</th></tr></thead>
+        <thead><tr><th>Cuenta</th><th>Descripción</th><th class="importe-contable">Debe</th><th class="importe-contable">Haber</th><th>Respaldo específico</th></tr></thead>
         <tbody>
             @forelse($lineas as $linea)
                 <tr>
                     <td>{{ $cuentas->get($linea['id_cuenta']) ?? 'Sin cuenta disponible' }}</td>
-                    <td>{{ $linea['descripcion'] }}</td><td>{{ $linea['debe'] }}</td><td>{{ $linea['haber'] }}</td>
+                    <td>{{ $linea['descripcion'] }}</td><td class="importe-contable">{{ $linea['debe'] }}</td><td class="importe-contable">{{ $linea['haber'] }}</td>
                     <td>{{ $documentos->firstWhere('id_documento', $linea['id_documento'])?->nombre_documento ?? '—' }}</td>
                 </tr>
             @empty

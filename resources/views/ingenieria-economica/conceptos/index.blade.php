@@ -53,7 +53,7 @@
     <div class="actions"><button class="button" type="submit">Filtrar conceptos</button></div>
 </form>
 
-<div class="section table-wrap">
+<div class="section table-wrap tabla-contable--apilada">
     <table>
         <thead>
             <tr><th>Concepto</th><th>Tipo</th><th>Monto</th><th>Periodicidad</th><th>Clasificación</th><th>Estado</th></tr>
@@ -62,11 +62,11 @@
             @forelse ($conceptos as $concepto)
                 <tr>
                     <th scope="row"><a href="{{ ContextoEvaluacion::enlace('conceptos.show', [$proyecto, $concepto]) }}">{{ $concepto->nombre }}</a></th>
-                    <td>{{ Concepto::TIPOS[$concepto->tipo_concepto] }}</td>
-                    <td>{{ DecimalFinanciero::dinero(BigDecimal::of($concepto->monto)) }} {{ $concepto->moneda }}</td>
-                    <td>{{ Concepto::PERIODICIDADES[$concepto->periodicidad] }}</td>
-                    <td>{{ Concepto::CLASIFICACIONES[$concepto->clasificacion_decision] }}</td>
-                    <td>{{ Concepto::ESTADOS[$concepto->estado_dato] }}</td>
+                    <td data-label="Tipo">{{ Concepto::TIPOS[$concepto->tipo_concepto] }}</td>
+                    <td data-label="Monto">{{ DecimalFinanciero::dinero(BigDecimal::of($concepto->monto)) }} {{ $concepto->moneda }}</td>
+                    <td data-label="Periodicidad">{{ Concepto::PERIODICIDADES[$concepto->periodicidad] }}</td>
+                    <td data-label="Clasificación">{{ Concepto::CLASIFICACIONES[$concepto->clasificacion_decision] }}</td>
+                    <td data-label="Estado">{{ Concepto::ESTADOS[$concepto->estado_dato] }}</td>
                 </tr>
             @empty
                 <tr><td colspan="6" class="muted">No hay conceptos que coincidan con la selección.</td></tr>

@@ -23,11 +23,12 @@
     El balance ajustado incorpora el saldo inicial, los movimientos ordinarios y los ajustes. El estado de resultados cubre el período seleccionado.
 </div>
 
-<div class="table-wrap">
-    <table style="min-width:1100px">
+<div class="table-wrap hoja-tabla tabla-contable" tabindex="0" role="region" aria-label="Tabla contable desplazable">
+    <table>
+        <colgroup><col class="hoja-codigo"><col class="hoja-cuenta"><col span="12"></colgroup>
         <thead>
         <tr>
-            <th rowspan="2">Código</th><th rowspan="2">Cuenta</th>
+            <th class="hoja-fija-codigo" rowspan="2">Código</th><th class="hoja-fija-cuenta" rowspan="2">Cuenta</th>
             <th colspan="2">Saldo inicial</th>
             <th colspan="2">Balance de comprobación</th>
             <th colspan="2">Ajustes</th>
@@ -40,7 +41,7 @@
         <tbody>
         @forelse($hoja['filas'] as $fila)
             <tr>
-                <td>{{ $fila['codigo'] ?: '—' }}</td><td>{{ $fila['cuenta'] }}</td>
+                <td class="hoja-fija-codigo">{{ $fila['codigo'] ?: '—' }}</td><th class="hoja-fija-cuenta" scope="row">{{ $fila['cuenta'] }}</th>
                 <td>{{ $fila['saldo_inicial']['debe'] }}</td><td>{{ $fila['saldo_inicial']['haber'] }}</td>
                 <td>{{ $fila['balance_comprobacion']['debe'] }}</td><td>{{ $fila['balance_comprobacion']['haber'] }}</td>
                 <td>{{ $fila['ajustes']['debe'] }}</td><td>{{ $fila['ajustes']['haber'] }}</td>
@@ -53,7 +54,7 @@
         @endforelse
         </tbody>
         <tfoot>
-        <tr><th colspan="2">Totales</th>
+        <tr><th class="hoja-fija-codigo" colspan="2" scope="row">Totales</th>
             <th>{{ $hoja['totales']['saldo_inicial']['debe'] }}</th><th>{{ $hoja['totales']['saldo_inicial']['haber'] }}</th>
             <th>{{ $hoja['totales']['balance_comprobacion']['debe'] }}</th><th>{{ $hoja['totales']['balance_comprobacion']['haber'] }}</th>
             <th>{{ $hoja['totales']['ajustes']['debe'] }}</th><th>{{ $hoja['totales']['ajustes']['haber'] }}</th>

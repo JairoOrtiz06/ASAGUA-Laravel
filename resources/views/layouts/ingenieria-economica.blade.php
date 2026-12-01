@@ -18,7 +18,7 @@
         .economia .economia-bloqueo { border-inline-start:4px solid #991b1b; background:#fee2e2; color:#7f1d1d; padding:.75rem 1rem; }
         @media(max-width:760px) {
             .main:has(.economia) .card { padding:16px; }
-            .app:has(.economia) .sidebar { padding:14px; }
+            .app:has(.economia) .sidebar { position:relative; top:auto; padding:14px; }
             .app:has(.economia) .sidebar .brand { margin-bottom:10px; }
             .economia .form-grid, .economia .panel-grid { grid-template-columns:minmax(0,1fr); }
             .economia .panel-link { padding:12px; }
@@ -71,6 +71,19 @@
         .economia .summary { margin:0; }
         .economia .summary dt { font-weight:600; color:var(--navy); }
         .economia .summary dd { margin:6px 0 0; overflow-wrap:anywhere; }
+        .economia .evaluacion-resumen { border-inline-start:4px solid #167c79; background:linear-gradient(110deg,#f3faf9,#fff); }
+        .economia .evaluacion-resumen ul { margin:.75rem 0 0; padding-inline-start:1.2rem; }
+        .economia .evaluacion-resumen li + li { margin-top:.45rem; }
+        .economia .tabla-financiera-indicadores table { min-width:580px; }
+        .economia .tabla-financiera-simulaciones table { min-width:960px; }
+        .economia .tabla-financiera-simulaciones thead th:first-child,
+        .economia .tabla-financiera-simulaciones tbody th[scope="row"] { min-width:130px; }
+        .economia .tabla-financiera-simulaciones tbody td:nth-child(2) { min-width:220px; }
+        .economia .tabla-financiera-memoria table { min-width:1040px; }
+        .economia .tabla-financiera-equilibrio table,
+        .economia .tabla-financiera-matriz table { min-width:880px; }
+        .economia .tabla-financiera-anexo table { min-width:900px; }
+        .economia .sensibilidad-valor { white-space:nowrap; font-variant-numeric:tabular-nums; }
         .economia .proyecto-titulo {
             margin:0 0 7px; font-size:clamp(1.35rem,2vw,1.8rem); font-weight:800;
             letter-spacing:-.035em; overflow-wrap:anywhere;
@@ -133,6 +146,40 @@
             .economia .proyecto-recorrido > li { grid-template-columns:auto minmax(0,1fr); }
             .economia .proyecto-paso-acciones { grid-column:2; }
         }
+        @media(max-width:680px) {
+            .economia .table-wrap:not(.tabla-contable--apilada):has(table)::before {
+                position:sticky;
+                left:0;
+                z-index:1;
+                display:block;
+                width:max-content;
+                max-width:100%;
+                padding:.45rem .7rem;
+                border-bottom:1px solid var(--line);
+                background:#f7fafc;
+                color:#526a7c;
+                font-size:.72rem;
+                content:"Desliza la tabla horizontalmente para ver todas las columnas.";
+            }
+        }
+        @media(max-width:480px) {
+            .economia .proyecto-contexto { grid-template-columns:minmax(0,1fr); }
+            .economia .evaluacion-acciones { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; }
+            .economia .evaluacion-acciones > .button { width:100%; min-width:0; }
+            .economia .evaluacion-acciones > .evaluacion-accion-principal { grid-column:1/-1; }
+        }
+        @media(max-width:380px) {
+            .app:has(.economia) .app-topbar { flex-wrap:wrap; }
+            .app:has(.economia) .app-topbar .topbar-context { flex:1 1 100%; }
+            .app:has(.economia) .app-topbar .topbar-user { margin-left:auto; }
+            .app:has(.economia) .app-topbar .user-details strong {
+                max-width:none;
+                overflow:visible;
+                overflow-wrap:anywhere;
+                text-overflow:clip;
+                white-space:normal;
+            }
+        }
         @media(prefers-reduced-motion:reduce) {
             .economia .proyecto-paso-acciones .button { transition:none; transform:none; }
         }
@@ -148,21 +195,134 @@
         .economia .flujo-barra.negativa { left:auto; right:50%; background:#b45309; }
         .economia details:target { outline:2px solid var(--navy); outline-offset:4px; }
         .economia summary { cursor:pointer; }
-        .economia-nav-icono { display:inline-block; min-width:1.25em; text-align:center; }
+        .asagua-ingenieria-economica .sidebar .nav { gap:5px; }
+        .asagua-ingenieria-economica .sidebar .nav-group-label.economia-nav-seccion {
+            margin:14px 9px 5px;
+            padding:14px 2px 6px;
+            border-top:1px solid rgb(214 240 245 / 16%);
+            color:#9bcbd2;
+            font-size:.62rem;
+            letter-spacing:.12em;
+        }
+        .asagua-ingenieria-economica .sidebar .nav a.economia-nav-enlace {
+            min-height:46px;
+            padding:8px 10px;
+            gap:11px;
+            border-radius:10px;
+            color:#d5e8f1;
+            font-size:.82rem;
+            line-height:1.35;
+            transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;
+        }
+        .asagua-ingenieria-economica .sidebar .nav a.economia-nav-enlace:hover {
+            border-color:rgb(159 221 221 / 18%);
+            background:rgb(255 255 255 / 8%);
+            color:#fff;
+            transform:translateX(2px);
+        }
+        .asagua-ingenieria-economica .sidebar .nav a.economia-nav-enlace.active {
+            border-color:rgb(117 222 208 / 30%);
+            background:linear-gradient(100deg,rgb(32 169 160 / 27%),rgb(40 124 197 / 19%));
+            box-shadow:inset 3px 0 #72e0ce,0 5px 14px rgb(0 23 41 / 12%);
+            color:#fff;
+        }
+        .asagua-ingenieria-economica .sidebar .nav .economia-nav-icono {
+            display:grid;
+            flex:0 0 30px;
+            width:30px;
+            height:30px;
+            place-items:center;
+            border:1px solid rgb(183 224 238 / 12%);
+            border-radius:9px;
+            background:rgb(255 255 255 / 7%);
+            color:#a9d8e8;
+        }
+        .asagua-ingenieria-economica .sidebar .nav .economia-nav-icono svg { width:17px; height:17px; }
+        .asagua-ingenieria-economica .sidebar .nav a.active .economia-nav-icono {
+            border-color:rgb(127 226 210 / 24%);
+            background:rgb(122 224 212 / 17%);
+            color:#b5fff0;
+        }
+        .asagua-ingenieria-economica .contabilidad-menu:not([hidden]) {
+            display:flex;
+            align-items:center;
+            gap:10px;
+            min-height:44px;
+            margin:0 0 8px;
+            padding:8px 12px;
+            border:1px solid #d5e5e9;
+            border-radius:11px;
+            background:linear-gradient(135deg,#fff,#f1f8f8);
+            box-shadow:0 3px 10px rgb(17 69 83 / 6%);
+            color:#174d62;
+            font-size:.8rem;
+            font-weight:700;
+            text-align:left;
+            transition:border-color .16s ease,background .16s ease,box-shadow .16s ease;
+        }
+        .asagua-ingenieria-economica .contabilidad-menu:not([hidden]):hover {
+            border-color:#a9d1d1;
+            background:#f6fbfb;
+            box-shadow:0 5px 14px rgb(17 69 83 / 10%);
+        }
+        .asagua-ingenieria-economica .contabilidad-menu-icono { width:19px; height:19px; }
+        .asagua-ingenieria-economica .contabilidad-menu-chevron {
+            width:17px;
+            height:17px;
+            margin-left:auto;
+            color:#54818b;
+            transition:transform .16s ease;
+        }
+        .asagua-ingenieria-economica .contabilidad-menu[aria-expanded="true"] .contabilidad-menu-chevron { transform:rotate(180deg); }
+        @media(max-width:680px) {
+            .asagua-ingenieria-economica .contabilidad-menu:not([hidden]) { width:100%; }
+            .asagua-ingenieria-economica .sidebar .nav { gap:6px; }
+            .asagua-ingenieria-economica .sidebar .nav a.economia-nav-enlace {
+                min-height:54px;
+                padding:8px;
+                gap:8px;
+                font-size:.75rem;
+            }
+            .asagua-ingenieria-economica .sidebar .nav .economia-nav-icono {
+                flex-basis:27px;
+                width:27px;
+                height:27px;
+            }
+            .asagua-ingenieria-economica .sidebar .nav a.economia-nav-enlace:hover { transform:none; }
+            .asagua-ingenieria-economica .sidebar .nav-group-label.economia-nav-seccion { display:none; }
+        }
+        @media(prefers-reduced-motion:reduce) {
+            .asagua-ingenieria-economica .sidebar .nav a.economia-nav-enlace,
+            .asagua-ingenieria-economica .contabilidad-menu-chevron { transition:none; }
+        }
     </style>
 @endpush
 
 @section('sidebar-navigation')
     <a class="economia-salto" href="#contenido-economico">Saltar al contenido</a>
-    <a href="{{ route('portal.contador') }}"><span class="economia-nav-icono" aria-hidden="true">⌂</span> Portal principal</a>
-    <a href="{{ route('ingenieria-economica.index') }}"
-        @if(request()->routeIs('ingenieria-economica.index')) class="active" aria-current="page" @endif><span class="economia-nav-icono" aria-hidden="true">↗</span> Inicio de Ingeniería Económica</a>
-    <a href="{{ route('ingenieria-economica.proyectos.index') }}"
-        @class(['active' => request()->routeIs('ingenieria-economica.proyectos.*')])
-        @if(request()->routeIs('ingenieria-economica.proyectos.*')) aria-current="{{ request()->routeIs('ingenieria-economica.proyectos.index') ? 'page' : 'location' }}" @endif><span class="economia-nav-icono" aria-hidden="true">▰</span> Mis proyectos</a>
-    <a href="{{ route('ingenieria-economica.herramientas.index') }}"
-        @class(['active' => request()->routeIs('ingenieria-economica.herramientas.*')])
-        @if(request()->routeIs('ingenieria-economica.herramientas.*')) aria-current="{{ request()->routeIs('ingenieria-economica.herramientas.index') ? 'page' : 'location' }}" @endif><span class="economia-nav-icono" aria-hidden="true">▦</span> Herramientas financieras</a>
+    <a class="economia-nav-enlace" href="{{ route('portal.contador') }}">
+        <span class="nav-icon economia-nav-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M13 5h6v14h-6M5 12h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span>Portal principal</span>
+    </a>
+    <div class="nav-group-label economia-nav-seccion">INGENIERÍA ECONÓMICA</div>
+    <a @class(['economia-nav-enlace', 'active' => request()->routeIs('ingenieria-economica.index')])
+        href="{{ route('ingenieria-economica.index') }}"
+        @if(request()->routeIs('ingenieria-economica.index')) aria-current="page" @endif>
+        <span class="nav-icon economia-nav-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m3.5 10 8.5-6.5 8.5 6.5M5.5 9v10h13V9M9 19v-6h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span>Inicio de Ingeniería Económica</span>
+    </a>
+    <a @class(['economia-nav-enlace', 'active' => request()->routeIs('ingenieria-economica.proyectos.*')])
+        href="{{ route('ingenieria-economica.proyectos.index') }}"
+        @if(request()->routeIs('ingenieria-economica.proyectos.*')) aria-current="{{ request()->routeIs('ingenieria-economica.proyectos.index') ? 'page' : 'location' }}" @endif>
+        <span class="nav-icon economia-nav-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h3l2 2h6A2.5 2.5 0 0 1 20 10.5v7a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.5 10h15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+        <span>Mis proyectos</span>
+    </a>
+    <a @class(['economia-nav-enlace', 'active' => request()->routeIs('ingenieria-economica.herramientas.*')])
+        href="{{ route('ingenieria-economica.herramientas.index') }}"
+        @if(request()->routeIs('ingenieria-economica.herramientas.*')) aria-current="{{ request()->routeIs('ingenieria-economica.herramientas.index') ? 'page' : 'location' }}" @endif>
+        <span class="nav-icon economia-nav-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5m0 14h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m7 15 3-4 3 2 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7h3v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span>Herramientas financieras</span>
+    </a>
 @endsection
 
 @section('content')

@@ -51,8 +51,10 @@
         <button type="button" class="button secondary" data-quitar-archivo>Quitar archivo</button>
     </fieldset>
     @endunless
-    @include('partidas._preview', ['previewUrl' => $guardado ? route('documentos.preview', $guardado) : null])
-    @if($quitable ?? false)
-        <button type="button" class="button warning" data-quitar-documento>Quitar respaldo</button>
-    @endif
+    <div class="partida-documento-acciones">
+        @include('partidas._preview', ['previewUrl' => $guardado ? route('documentos.preview', $guardado) : null])
+        @if($quitable ?? false)
+            <button type="button" class="button warning" data-quitar-documento>Quitar respaldo</button>
+        @endif
+    </div>
 </div>

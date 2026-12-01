@@ -26,22 +26,26 @@
         @php $baseVan = \App\Services\IngenieriaEconomica\PresentacionInformeEconomico::lideres($r['alternativas'], $lectura['candidatas'], 'van'); @endphp
     @endif
     @if ($s['datos']['simulaciones'])
-        <div class="table-wrap"><table>
+        <div class="table-wrap @unless ($pdf) tabla-contable--apilada @endunless"><table>
             <thead><tr><th>Simulación</th><th>Alternativa</th><th>VAN</th><th>VPC</th><th>CAUE/año</th>@if ($pdf)<th>RCB</th>@endif</tr></thead>
             <tbody>
             @if ($pdf)
                 @foreach ($r['alternativas'] as $a)
-                    <tr><th scope="row">Base</th><td>{{ $a['nombre'] }}</td>
-                        @foreach (['van','vpc','caue'] as $k)<td>{{ $importe($a['indicadores'][$k]) }}</td>@endforeach
-                        @if ($pdf)<td>{{ \App\Services\IngenieriaEconomica\PresentacionInformeEconomico::numero($a['indicadores']['rcb'] ?? null, 3, 'No aplicable') }}</td>@endif
+                    <tr><th scope="row">Base</th><td data-label="Alternativa">{{ $a['nombre'] }}</td>
+                        <td data-label="VAN">{{ $importe($a['indicadores']['van']) }}</td>
+                        <td data-label="VPC">{{ $importe($a['indicadores']['vpc']) }}</td>
+                        <td data-label="CAUE/año">{{ $importe($a['indicadores']['caue']) }}</td>
+                        @if ($pdf)<td data-label="RCB">{{ \App\Services\IngenieriaEconomica\PresentacionInformeEconomico::numero($a['indicadores']['rcb'] ?? null, 3, 'No aplicable') }}</td>@endif
                     </tr>
                 @endforeach
             @endif
             @foreach ($s['datos']['simulaciones'] as $fila)
                 @foreach ($fila['alternativas'] as $id=>$a)
-                    <tr><th scope="row">{{ $fila['nombre'] }}</th><td>{{ $r['alternativas'][$id]['nombre'] }}</td>
-                        @foreach (['van','vpc','caue'] as $k)<td>{{ $importe($a['indicadores'][$k]) }}</td>@endforeach
-                        @if ($pdf)<td>{{ \App\Services\IngenieriaEconomica\PresentacionInformeEconomico::numero($a['indicadores']['rcb'] ?? null, 3, 'No aplicable') }}</td>@endif
+                    <tr><th scope="row">{{ $fila['nombre'] }}</th><td data-label="Alternativa">{{ $r['alternativas'][$id]['nombre'] }}</td>
+                        <td data-label="VAN">{{ $importe($a['indicadores']['van']) }}</td>
+                        <td data-label="VPC">{{ $importe($a['indicadores']['vpc']) }}</td>
+                        <td data-label="CAUE/año">{{ $importe($a['indicadores']['caue']) }}</td>
+                        @if ($pdf)<td data-label="RCB">{{ \App\Services\IngenieriaEconomica\PresentacionInformeEconomico::numero($a['indicadores']['rcb'] ?? null, 3, 'No aplicable') }}</td>@endif
                     </tr>
                 @endforeach
             @endforeach</tbody>

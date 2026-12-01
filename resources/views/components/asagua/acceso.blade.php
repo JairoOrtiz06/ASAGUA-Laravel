@@ -6,5 +6,4 @@
         <strong>{{ $titulo }}</strong>
         <span>{{ $descripcion }}</span>
     </span>
-    <span class="asagua-flecha" aria-hidden="true">→</span>
 </a>

@@ -21,18 +21,18 @@
         <h2>{{ $evaluacion ? 'Evaluación #'.$evaluacion->id : 'Vista previa de evaluación' }}</h2>
         <p class="muted">{{ $resultado['proyecto']['nombre'] }} · {{ $escenario['nombre'] }} · {{ Evaluacion::PERSPECTIVAS_PRESENTACION[$resultado['perspectiva']] }}</p>
     </div>
-    <div class="actions">
+    <div class="actions evaluacion-acciones">
         @if ($evaluacion)
             <a class="button secondary" href="{{ ContextoEvaluacion::enlace('validacion', $proyecto) }}">Validar esta evaluación</a>
             <a class="button secondary" href="{{ ContextoEvaluacion::enlace('evidencias.index',[$proyecto,'tipo'=>'evaluacion','registro'=>$evaluacion->id,'evaluacion_fuentes'=>$evaluacion->id]) }}">Respaldo documental</a>
         @endif
         @if ($evaluacion && ! isset($resultado['fiscal']))
-            <a class="button" href="{{ ContextoEvaluacion::enlace('sensibilidad.create', ['proyecto' => $proyecto, 'evaluacion_id' => $evaluacion->id]) }}">Simular esta versión</a>
+            <a class="button evaluacion-accion-principal" href="{{ ContextoEvaluacion::enlace('sensibilidad.create', ['proyecto' => $proyecto, 'evaluacion_id' => $evaluacion->id]) }}">Simular esta versión</a>
         @endif
         @if ($evaluacion)
-            <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('show', $proyecto) }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Volver al proyecto</a>
+            <a class="button secondary" href="{{ ContextoEvaluacion::enlace('show', $proyecto) }}">Volver al proyecto</a>
         @endif
-        <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('evaluaciones.index', $proyecto) }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Evaluaciones</a>
+        <a class="button secondary" href="{{ ContextoEvaluacion::enlace('evaluaciones.index', $proyecto) }}">Evaluaciones</a>
     </div>
 </div>
 
@@ -40,6 +40,11 @@
 @if ($evaluacion)
     <p><a href="{{ route('ingenieria-economica.proyectos.evaluaciones.index', [$proyecto, ...ContextoEvaluacion::entrada(ContextoEvaluacion::desdeInstantanea($resultado))]) }}#seleccion-evaluacion">Preparar nuevo cálculo con datos actuales</a></p>
 @endif
+
+<section class="section panel-link evaluacion-resumen" aria-labelledby="resumen-evaluacion">
+    <h3 id="resumen-evaluacion">Conclusiones de la comparación económica</h3>
+    <ul>@foreach ($interpretacion['conclusiones'] as $conclusion)<li>{{ $conclusion }}</li>@endforeach</ul>
+</section>
 
 <section class="panel-link">
     <h3>Parámetros y supuestos</h3>
@@ -85,11 +90,6 @@
             <button class="button" type="submit">Guardar evaluación</button>
         </form>
     @endunless
-</section>
-
-<section class="section panel-link">
-    <h3>Interpretación de la comparación económica</h3>
-    <ul>@foreach ($interpretacion['conclusiones'] as $conclusion)<li>{{ $conclusion }}</li>@endforeach</ul>
 </section>
 
 @foreach ($resultado['alternativas'] as $id => $alternativa)

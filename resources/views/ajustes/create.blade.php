@@ -1,5 +1,8 @@
 @extends('layouts.app')
 @section('title', 'ASAGUA — Registrar ajuste')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/asagua-partidas.css').'?v='.filemtime(public_path('css/asagua-partidas.css')) }}">
+@endpush
 @section('content')
 <div class="topbar"><div><h2>Registrar partida de ajuste</h2><p class="muted">El ajuste se identificará en el Libro Diario con el tipo seleccionado.</p></div></div>
 <form method="POST" action="{{ route('ajustes.store') }}" enctype="multipart/form-data" data-partida-form data-cierre="{{ $cierre }}">

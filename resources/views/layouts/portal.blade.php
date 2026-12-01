@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'ASAGUA')</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/asagua-gota.svg') }}">
-    <link rel="stylesheet" href="{{ asset('css/asagua-inicios.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/asagua-inicios.css') }}?v={{ filemtime(public_path('css/asagua-inicios.css')) }}">
 </head>
 <body class="asagua-portal">
 <main class="portal-shell">

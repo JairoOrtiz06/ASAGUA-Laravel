@@ -26,7 +26,7 @@
     @foreach ($porCategoria as $categoria=>$requisitos)
         <section class="section">
             <h4>{{ $categoria }}</h4>
-            <div class="table-wrap"><table>
+            <div class="table-wrap tabla-contable--apilada"><table>
                 <thead><tr><th scope="col">Requisito</th><th scope="col">Estado</th><th scope="col">Razón y siguiente paso</th></tr></thead>
                 <tbody>@foreach ($requisitos as $c)
                     @php
@@ -37,10 +37,10 @@
                     @endphp
                     <tr>
                         <th scope="row">{{ $c['requisito'] }}<br><small>{{ $c['grupo'] }}</small></th>
-                        <td>{{ CalidadProyectoService::ESTADOS[$c['estado']] }}
+                        <td data-label="Estado">{{ CalidadProyectoService::ESTADOS[$c['estado']] }}
                             @if ($pendiente && $c['critico'])<br><strong>Bloquea informe validado</strong>@endif
                         </td>
-                        <td>{{ $c['detalle'] }}
+                        <td data-label="Razón y siguiente paso">{{ $c['detalle'] }}
                             @if (isset($proyecto))
                             <div class="actions">
                                 <a href="{{ ContextoEvaluacion::enlace($ruta, $parametros) }}">{{ $accion }}</a>

@@ -34,7 +34,7 @@
             <form method="POST" action="{{ route('login.store') }}">@csrf
                 <div class="field"><label for="usuario">Usuario</label><input id="usuario" name="usuario" value="{{ old('usuario') }}" autocomplete="username" placeholder="Tu nombre de usuario" required autofocus></div>
                 <div class="field"><label for="password">Contraseña</label><input id="password" type="password" name="password" autocomplete="current-password" placeholder="Tu contraseña" required></div>
-                <button class="submit" type="submit">Iniciar sesión <span aria-hidden="true">→</span></button>
+                <button class="submit" type="submit">Iniciar sesión</button>
             </form>
             <a class="recovery-link" href="{{ route('password.recovery') }}">¿Olvidaste tu contraseña?</a>
             <div class="secure-note"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5 16 5v4.4c0 3.7-2.5 6.6-6 8.1-3.5-1.5-6-4.4-6-8.1V5l6-2.5Z" stroke="currentColor" stroke-width="1.5"/><path d="m7.5 9.7 1.7 1.7 3.4-3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Acceso protegido para personal autorizado</div>

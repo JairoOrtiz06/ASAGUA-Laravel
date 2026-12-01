@@ -8,18 +8,18 @@
 <p><strong>Estado</strong> {{ $partida->reversion ? 'Reversada' : ($partida->reversa_de ? 'Reversión contabilizada' : 'Contabilizada') }}</p>
 <p><strong>Identificador</strong> {{ $partida->getKey() }} · <strong>Fecha contable</strong> {{ $partida->fecha->format('d/m/Y') }}
     · <strong>Responsable</strong> {{ $partida->usuario?->usuario ?? '—' }} · <strong>Registro</strong> {{ $partida->registrado_en?->format('d/m/Y H:i') ?? 'Histórico, sin hora registrada' }}</p>
-<div class="table-wrap">
+<div class="table-wrap tabla-contable" tabindex="0" role="region" aria-label="Tabla contable desplazable">
     <table>
-        <thead><tr><th>Cuenta</th><th>Descripción</th><th>Debe</th><th>Haber</th></tr></thead>
+        <thead><tr><th>Cuenta</th><th>Descripción</th><th class="importe-contable">Debe</th><th class="importe-contable">Haber</th></tr></thead>
         <tbody>
             @foreach($partida->detalles as $detalle)
                 <tr>
                     <td>{{ $detalle->cuenta?->codigo_cuenta }} — {{ $detalle->cuenta?->nombre_cuenta }}</td>
-                    <td>{{ $detalle->descripcion }}</td><td>{{ $detalle->debe }}</td><td>{{ $detalle->haber }}</td>
+                    <td>{{ $detalle->descripcion }}</td><td class="importe-contable">{{ $detalle->debe }}</td><td class="importe-contable">{{ $detalle->haber }}</td>
                 </tr>
             @endforeach
         </tbody>
-        <tfoot><tr><th colspan="2">Totales</th><td>{{ $totales->debe }}</td><td>{{ $totales->haber }}</td></tr></tfoot>
+        <tfoot><tr><th colspan="2">Totales</th><td class="importe-contable">{{ $totales->debe }}</td><td class="importe-contable">{{ $totales->haber }}</td></tr></tfoot>
     </table>
 </div>
 <p><strong>Diferencia</strong> {{ $diferencia }}</p>

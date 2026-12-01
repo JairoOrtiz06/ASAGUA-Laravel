@@ -74,12 +74,12 @@
     </section>
 @endif
 <section class="section panel-link"><h3 id="historial-informes" tabindex="-1">Historial de informes</h3>
-    <div class="table-wrap"><table>
+    <div class="table-wrap tabla-contable--apilada"><table>
         <thead><tr><th>Versión</th><th>Evaluación</th><th>Fecha</th><th>Estado</th><th>PDF</th></tr></thead>
         <tbody>@forelse ($historial as $item)
             <tr><th scope="row"><a href="{{ route($ruta.'show',[$proyecto,$item]) }}">Informe #{{ $item->id }}</a></th>
-                <td>#{{ $item->evaluacion_id }}</td><td>{{ $item->created_at->format('d/m/Y H:i') }}</td><td>{{ $item->estado }}</td>
-                <td>
+                <td data-label="Evaluación">#{{ $item->evaluacion_id }}</td><td data-label="Fecha">{{ $item->created_at->format('d/m/Y H:i') }}</td><td data-label="Estado">{{ $item->estado }}</td>
+                <td data-label="PDF">
                     @if ($item->pdf_pendiente_exists)
                         <a href="{{ route($ruta.'show',[$proyecto,$item]) }}">Publicación pendiente</a>
                     @else

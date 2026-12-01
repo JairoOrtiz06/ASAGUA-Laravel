@@ -37,12 +37,12 @@
 @if ($destino)
     <p class="section"><strong>{{ $destino['etiqueta'] }}</strong> · Las evidencias ya vinculadas aparecen primero. Selecciona una evidencia para revisar o confirmar el vínculo.</p>
 @endif
-<div class="section table-wrap"><table>
+<div class="section table-wrap tabla-contable--apilada"><table>
     <thead><tr><th>Evidencia</th><th>Procedencia</th><th>Fecha</th><th>Calidad del dato</th><th>Estado del documento</th></tr></thead>
     <tbody>@forelse ($evidencias as $e)
         <tr><th scope="row"><a href="{{ ContextoEvaluacion::enlace('evidencias.show',[$proyecto,$e,...$contexto]).($destino ? '#confirmar-vinculo' : '') }}">{{ $e->titulo }}</a>@if ($destino && $e->vinculado_al_destino) · Vinculada @endif</th>
-            <td>{{ $e->procedencia }}</td><td>{{ $e->fecha_documento->format('d/m/Y') }}</td>
-            <td>{{ $e::CALIDADES[$e->calidad] }}</td><td>{{ $e::ESTADOS[$e->estado] }}</td></tr>
+            <td data-label="Procedencia">{{ $e->procedencia }}</td><td data-label="Fecha">{{ $e->fecha_documento->format('d/m/Y') }}</td>
+            <td data-label="Calidad del dato">{{ $e::CALIDADES[$e->calidad] }}</td><td data-label="Estado del documento">{{ $e::ESTADOS[$e->estado] }}</td></tr>
     @empty
         <tr><td colspan="5">El expediente aún no tiene evidencias registradas.</td></tr>
     @endforelse</tbody>

@@ -13,11 +13,11 @@
         <div class="card" style="min-height:0;padding:18px">
             <h3 style="color:var(--navy);margin-top:0">{{ $seccion['titulo'] }}</h3>
             @if($estado[$seccion['clave']])
-                <div class="table-wrap"><table>
-                    <thead><tr><th>Cuenta</th><th>Total</th></tr></thead>
+                <div class="table-wrap" tabindex="0" role="region" aria-label="Tabla contable desplazable"><table>
+                    <thead><tr><th>Cuenta</th><th class="importe-contable">Total</th></tr></thead>
                     <tbody>
                     @foreach($estado[$seccion['clave']] as $fila)
-                        <tr><td>{{ $fila['cuenta'] }}</td><td>{{ $fila['saldo'] }}</td></tr>
+                        <tr><td>{{ $fila['cuenta'] }}</td><td class="importe-contable">{{ $fila['saldo'] }}</td></tr>
                     @endforeach
                     </tbody>
                 </table></div>

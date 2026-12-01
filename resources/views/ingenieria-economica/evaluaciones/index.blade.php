@@ -101,17 +101,17 @@
             <a class="button secondary" href="{{ ContextoEvaluacion::enlace('sensibilidad.index', $proyecto) }}">Sensibilidad y punto de equilibrio</a>
         </div>
     @endif
-    <div class="table-wrap">
+    <div class="table-wrap tabla-contable--apilada">
         <table>
             <thead><tr><th>Versión guardada</th><th>Fecha y hora</th><th>Perspectiva</th><th>Moneda</th><th>Motor</th></tr></thead>
             <tbody>
                 @forelse ($evaluaciones as $guardada)
                     <tr>
                         <th scope="row"><a href="{{ ContextoEvaluacion::enlace('evaluaciones.show', [$proyecto, $guardada]) }}">Evaluación #{{ $guardada->id }}</a></th>
-                        <td>{{ $guardada->created_at->format('d/m/Y H:i') }}</td>
-                        <td>{{ Evaluacion::PERSPECTIVAS_PRESENTACION[$guardada->perspectiva_historica ?? $guardada->perspectiva] }}</td>
-                        <td>{{ $guardada->moneda }}</td>
-                        <td>{{ $guardada->version_motor }}</td>
+                        <td data-label="Fecha y hora">{{ $guardada->created_at->format('d/m/Y H:i') }}</td>
+                        <td data-label="Perspectiva">{{ Evaluacion::PERSPECTIVAS_PRESENTACION[$guardada->perspectiva_historica ?? $guardada->perspectiva] }}</td>
+                        <td data-label="Moneda">{{ $guardada->moneda }}</td>
+                        <td data-label="Motor">{{ $guardada->version_motor }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="5">Aún no hay evaluaciones guardadas.</td></tr>

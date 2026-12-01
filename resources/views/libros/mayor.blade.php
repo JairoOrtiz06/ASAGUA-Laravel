@@ -23,17 +23,17 @@
         Total Debe: {{ $mayor['total_debe'] }} | Total Haber: {{ $mayor['total_haber'] }} |
         Saldo {{ $mayor['naturaleza'] }}: {{ $mayor['saldo'] }}
     </div>
-    <div class="table-wrap">
+    <div class="table-wrap tabla-contable" tabindex="0" role="region" aria-label="Tabla contable desplazable">
         <table>
-            <thead><tr><th>Fecha</th><th>Partida</th><th>Descripción</th><th>Debe / Cargo</th><th>Haber / Abono</th><th>Tipo</th></tr></thead>
+            <thead><tr><th>Fecha</th><th>Partida</th><th>Descripción</th><th class="importe-contable">Debe / Cargo</th><th class="importe-contable">Haber / Abono</th><th>Tipo</th></tr></thead>
             <tbody>
             @forelse($mayor['movimientos'] as $movimiento)
                 <tr>
                     <td>{{ $movimiento['fecha'] }}</td>
                     <td>#{{ $movimiento['numero_partida'] }}</td>
                     <td>{{ $movimiento['descripcion'] ?: $movimiento['concepto_visible'] }}</td>
-                    <td>{{ $movimiento['debe'] }}</td>
-                    <td>{{ $movimiento['haber'] }}</td>
+                    <td class="importe-contable">{{ $movimiento['debe'] }}</td>
+                    <td class="importe-contable">{{ $movimiento['haber'] }}</td>
                     <td>{{ $movimiento['es_ajuste'] ? 'Ajuste: '.$movimiento['tipo_ajuste'] : 'Ordinaria' }}</td>
                 </tr>
             @empty
