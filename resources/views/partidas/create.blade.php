@@ -4,7 +4,14 @@
     <link rel="stylesheet" href="{{ asset('css/asagua-partidas.css').'?v='.filemtime(public_path('css/asagua-partidas.css')) }}">
 @endpush
 @section('content')
-<h2 class="partida-form-titulo">{{ $borrador ? 'Editar borrador' : 'Registrar partida contable' }}</h2>
+<div class="partida-form-cabecera">
+    <div>
+        <span class="partida-form-eyebrow">Contabilidad general</span>
+        <h2>{{ $borrador ? 'Editar borrador de partida' : 'Registrar partida contable' }}</h2>
+        <p>{{ $borrador ? 'Revise y complete la información antes de contabilizar.' : 'Complete la información contable y adjunte los respaldos correspondientes.' }}</p>
+    </div>
+    <span class="partida-form-estado"><span aria-hidden="true"></span>{{ $borrador ? 'Borrador editable' : 'Nueva partida' }}</span>
+</div>
 <form method="POST" action="{{ $borrador ? route('partidas.borradores.update', $borrador) : route('partidas.store') }}" enctype="multipart/form-data" data-partida-form data-cierre="{{ $cierre }}">
     @csrf
     @if($borrador)

@@ -28,5 +28,5 @@
         <input type="hidden" name="email" value="{{ $email }}">
         <button type="submit">Enviar otro código</button>
     </form>
-    <a class="auth-back" href="{{ route('login') }}">← Volver al inicio de sesión</a>
+    <a class="auth-back" href="{{ route('login') }}">Volver al inicio de sesión</a>
 @endsection

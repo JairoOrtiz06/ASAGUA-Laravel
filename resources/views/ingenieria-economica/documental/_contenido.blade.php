@@ -68,12 +68,16 @@
 
 <section class="section">
     <h3>Inversiones, costos e indicadores</h3>
-    <div class="table-wrap"><table>
+    <div class="table-wrap tabla-contable--apilada"><table>
         <thead><tr><th>Alternativa</th><th>Inversión nominal</th><th>Costos recurrentes de caja</th><th>Oportunidad incluida</th><th>VAN ({{ $moneda }})</th><th>VPC ({{ $moneda }})</th><th>CAUE ({{ $moneda }}/año)</th></tr></thead>
         <tbody>@foreach ($r['alternativas'] as $id=>$a)
             <tr><th scope="row">{{ $a['nombre'] }}</th>
-                @foreach (['inversion','recurrente','oportunidad'] as $k)<td>{{ $importe($informe['resumen']['resultados'][$id][$k]) }}</td>@endforeach
-                @foreach (['van','vpc','caue'] as $k)<td>{{ $importe($a['indicadores'][$k]) }}</td>@endforeach
+                <td data-label="Inversión nominal">{{ $importe($informe['resumen']['resultados'][$id]['inversion']) }}</td>
+                <td data-label="Costos recurrentes de caja">{{ $importe($informe['resumen']['resultados'][$id]['recurrente']) }}</td>
+                <td data-label="Oportunidad incluida">{{ $importe($informe['resumen']['resultados'][$id]['oportunidad']) }}</td>
+                <td data-label="VAN ({{ $moneda }})">{{ $importe($a['indicadores']['van']) }}</td>
+                <td data-label="VPC ({{ $moneda }})">{{ $importe($a['indicadores']['vpc']) }}</td>
+                <td data-label="CAUE ({{ $moneda }}/año)">{{ $importe($a['indicadores']['caue']) }}</td>
             </tr>
         @endforeach</tbody>
     </table></div>

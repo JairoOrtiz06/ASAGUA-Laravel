@@ -79,7 +79,7 @@ class GestionEconomicaTest extends TestCase
             ->assertSee('Revisar flujos');
         $this->get(route(self::RUTA.'index'))
             ->assertOk()
-            ->assertSee('class="table-wrap"', false)
+            ->assertSee('table-wrap tabla-contable--apilada', false)
             ->assertSee($proyecto->nombre)
             ->assertSee('Ver proyecto');
 

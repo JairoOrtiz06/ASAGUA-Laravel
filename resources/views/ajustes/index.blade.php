@@ -5,7 +5,7 @@
     <div><h2>Partidas de ajuste</h2><p class="muted">Ajustes contabilizados en el Libro Diario.</p></div>
     <a class="button success" href="{{ route('ajustes.create') }}">＋ Registrar ajuste</a>
 </div>
-<div class="table-wrap">
+<div class="table-wrap tabla-contable" tabindex="0" role="region" aria-label="Tabla contable desplazable">
     <table>
         <thead><tr><th>Número</th><th>Fecha</th><th>Tipo</th><th>Concepto</th><th>Registró</th><th>Detalles</th><th></th></tr></thead>
         <tbody>

@@ -4,7 +4,7 @@
 <div class="topbar">
     <div><h2>Documentos fuente</h2><p class="muted">Documentos binarios y metadatos registrados en ASAGUA.</p></div>
 </div>
-<div class="table-wrap">
+<div class="table-wrap tabla-contable" tabindex="0" role="region" aria-label="Tabla contable desplazable">
     <table>
         <thead><tr><th>ID</th><th>Nombre</th><th>Tipo</th><th>Fecha</th><th>Número de partida</th><th></th></tr></thead>
         <tbody>

@@ -93,3 +93,143 @@
 .app:has(.asagua-inicio-economico) .main{background:radial-gradient(ellipse at 96% 2%,rgb(207 236 241 / 54%),transparent 32%),#f2f6f8}.app:has(.asagua-inicio-economico) .main>.card{border-color:#e2ebef;box-shadow:0 16px 42px rgb(18 51 76 / 8%)}
 @media(max-width:760px){.app:has(.asagua-inicio-economico) .sidebar{position:relative;overflow:visible}.asagua-inicio-economico .asagua-banner{min-height:185px;border-radius:17px}.asagua-inicio-economico .asagua-banner::after{right:-170px}.asagua-inicio-economico .asagua-accesos{grid-template-columns:1fr;gap:12px}.asagua-inicio-economico .asagua-acceso{min-height:150px}}
 .portal-header{position:relative;background:linear-gradient(105deg,#fff 0%,#f2f8fa 50%,#e8f4f2 100%);box-shadow:0 5px 20px rgb(19 70 84 / 5%)}.portal-header::before{position:absolute;top:0;right:0;left:0;height:3px;background:linear-gradient(90deg,#20a9a0,#2589c8 55%,#e1bd67);content:''}.portal-gota{border:1px solid #d4ebec;box-shadow:0 5px 13px rgb(13 97 124 / 8%)}.portal-salir{display:grid;width:42px;height:42px;min-height:42px;place-items:center;padding:0;border-color:#d4e4e8;background:#fff;color:#176e87;box-shadow:0 3px 9px rgb(20 72 91 / 5%)}.portal-salir svg{width:19px;height:19px}.portal-salir:hover{transform:translateY(-1px);border-color:#98c9ca;background:#eaf6f4;color:#126776;box-shadow:0 6px 14px rgb(20 72 91 / 10%)}.portal-salir:focus-visible{outline:3px solid #309cbb;outline-offset:3px}
+.asagua-portal .asagua-flecha {
+    display: none !important;
+}
+
+.asagua-portal .portal-main .asagua-acceso {
+    grid-template-columns: auto minmax(0, 1fr);
+}
+
+.asagua-portal .asagua-inicio-economico .asagua-acceso {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.asagua-inicio-economico .asagua-acceso {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 760px) {
+    .asagua-portal .portal-main {
+        justify-content: flex-start;
+        padding: 18px 17px 12px;
+    }
+
+    .asagua-portal .portal-main .asagua-banner {
+        display: grid;
+        min-height: 0;
+        grid-template-columns: 46px minmax(0, 1fr);
+        align-items: start;
+        gap: 12px;
+        padding: 20px;
+    }
+
+    .asagua-portal .portal-main .asagua-banner .asagua-icono {
+        width: 44px;
+        height: 44px;
+        grid-column: 1;
+        grid-row: 1;
+        border-radius: 13px;
+        font-size: 1.25rem;
+    }
+
+    .asagua-portal .portal-main .asagua-banner-texto {
+        grid-column: 2;
+        min-width: 0;
+    }
+
+    .asagua-portal .portal-main .asagua-banner h2 {
+        margin-bottom: 7px;
+        font-size: clamp(1.45rem, 5vw, 1.8rem);
+        line-height: 1.15;
+    }
+
+    .asagua-portal .portal-main .asagua-banner p {
+        font-size: .84rem;
+        line-height: 1.5;
+    }
+
+    .asagua-portal .portal-componentes {
+        margin-top: 24px;
+    }
+
+    .asagua-portal .portal-seccion-titulo {
+        margin-bottom: 14px;
+    }
+
+    .asagua-portal .portal-seccion-titulo h2 {
+        font-size: 1.3rem;
+        line-height: 1.25;
+    }
+
+    .asagua-portal .portal-seccion-titulo p {
+        font-size: .8rem;
+    }
+
+    .asagua-portal .portal-main .asagua-accesos {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .asagua-portal .portal-main .asagua-acceso {
+        min-height: 0;
+        grid-template-columns: 48px minmax(0, 1fr);
+        align-content: start;
+        align-items: start;
+        gap: 13px;
+        padding: 16px;
+    }
+
+    .asagua-portal .portal-main .asagua-acceso .asagua-icono {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        font-size: 1.2rem;
+    }
+
+    .asagua-portal .portal-main .asagua-acceso-texto {
+        font-size: .82rem;
+        line-height: 1.5;
+    }
+
+    .asagua-portal .portal-main .asagua-acceso-texto strong {
+        margin-bottom: 4px;
+        font-size: 1.02rem;
+    }
+
+    .asagua-portal .portal-footer {
+        padding-top: 22px;
+    }
+}
+
+@media (max-width: 380px) {
+    .asagua-portal .portal-header {
+        padding-inline: 13px;
+    }
+
+    .asagua-portal .portal-main {
+        padding-inline: 13px;
+    }
+
+    .asagua-portal .portal-main .asagua-banner {
+        grid-template-columns: 40px minmax(0, 1fr);
+        gap: 10px;
+        padding: 16px;
+    }
+
+    .asagua-portal .portal-main .asagua-banner .asagua-icono {
+        width: 40px;
+        height: 40px;
+    }
+
+    .asagua-portal .portal-main .asagua-acceso {
+        grid-template-columns: 42px minmax(0, 1fr);
+        gap: 11px;
+        padding: 14px;
+    }
+
+    .asagua-portal .portal-main .asagua-acceso .asagua-icono {
+        width: 42px;
+        height: 42px;
+    }
+}

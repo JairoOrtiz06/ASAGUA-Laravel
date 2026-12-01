@@ -7,7 +7,7 @@
         <p><strong>Comparación preliminar.</strong> Revisa TMAR, viabilidad y equivalencia antes de usar el cruce para tomar una decisión.</p>
     @endif
     @if ($punto['cruces'])
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Resultados del equilibrio"><table>
+        <div class="table-wrap tabla-financiera-equilibrio" tabindex="0" role="region" aria-label="Resultados del equilibrio"><table>
             <thead><tr><th>Entrada crítica</th><th>Residual ({{ $moneda }}{{ $punto['criterio'] === 'caue' ? '/año' : '' }})</th><th>Indicador en el cruce</th><th>Izquierda (entrada, Δ)</th><th>Derecha (entrada, Δ)</th></tr></thead>
             <tbody>@foreach ($punto['cruces'] as $i => $c)
                 <tr>

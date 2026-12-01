@@ -18,5 +18,5 @@
         <button class="auth-submit" type="submit">Enviar código</button>
     </form>
 
-    <a class="auth-back" href="{{ route('login') }}">← Volver al inicio de sesión</a>
+    <a class="auth-back" href="{{ route('login') }}">Volver al inicio de sesión</a>
 @endsection

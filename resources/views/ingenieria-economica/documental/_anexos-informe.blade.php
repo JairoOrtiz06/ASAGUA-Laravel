@@ -6,7 +6,7 @@
     @foreach ($r['alternativas'] as $a)
         <h4>{{ $a['nombre'] }}</h4>
         <p>Factor A/P {{ $decimal($a['indicadores']['factor_ap']) }} · VP de beneficios {{ $importe($a['indicadores']['vp_beneficios']) }} {{ $moneda }}.</p>
-        <div class="table-wrap"><table class="{{ $pdf ? 'memoria' : '' }}">
+        <div class="table-wrap @unless ($pdf) tabla-financiera-anexo @endunless"><table class="{{ $pdf ? 'memoria' : '' }}">
             <thead><tr><th>Período</th><th>Cierre</th><th>{{ $r['perspectiva'] === 'economica' ? 'Beneficios y ahorros' : 'Entradas' }}</th><th>Costos</th><th>Flujo neto</th><th @if ($pdf) style="width:18%" @endif>P/F</th><th>VP</th></tr></thead>
             <tbody>@foreach ($a['periodos'] as $n=>$p)
                 <tr><th scope="row">{{ $n }}</th><td>{{ $fecha($p['hasta']) }}</td><td>{{ $importe($p['beneficios']) }}</td><td>{{ $importe($p['costos']) }}</td>
@@ -14,7 +14,7 @@
             @endforeach</tbody>
         </table></div>
         <h4>Movimientos · {{ $a['nombre'] }}</h4>
-        <div class="table-wrap"><table class="{{ $pdf ? 'memoria' : '' }}">
+        <div class="table-wrap @unless ($pdf) tabla-financiera-anexo @endunless"><table class="{{ $pdf ? 'memoria' : '' }}">
             <thead><tr><th>{{ $pdf ? 'Período / fecha original' : 'Fecha original' }}</th><th>Origen y estado</th><th>Importe</th><th>Tratamiento</th></tr></thead>
             <tbody>
                 @foreach ($a['periodos'] as $numeroPeriodo => $p)
@@ -30,7 +30,7 @@
     @endforeach
     @foreach ($r['comparaciones'] as $c)
         <h4>Memoria incremental · {{ $r['alternativas'][$c['id_a']]['nombre'] }} − {{ $r['alternativas'][$c['id_b']]['nombre'] }}</h4>
-        <div class="table-wrap"><table class="{{ $pdf ? 'memoria' : '' }}">
+        <div class="table-wrap @unless ($pdf) tabla-financiera-anexo @endunless"><table class="{{ $pdf ? 'memoria' : '' }}">
             <thead><tr><th>Período</th><th>Cierre</th><th>Propio A</th><th>Propio B</th><th>Δ neto</th><th @if ($pdf) style="width:18%" @endif>P/F</th><th>VP incremental</th></tr></thead>
             <tbody>@foreach ($c['periodos'] as $n=>$p)
                 <tr><th scope="row">{{ $n }}</th><td>{{ $fecha($p['hasta']) }}</td><td>{{ $importe($p['a']) }}</td><td>{{ $importe($p['b']) }}</td>

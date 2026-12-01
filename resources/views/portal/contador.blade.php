@@ -21,7 +21,7 @@
         <div class="asagua-accesos">
             <x-asagua.acceso :href="route('panel.contador')" icono="▤" titulo="Sistemas Contables"
                 descripcion="Registra operaciones, consulta libros contables y prepara estados financieros." />
-            <x-asagua.acceso :href="route('ingenieria-economica.index')" icono="↗" titulo="Ingeniería Económica"
+            <x-asagua.acceso :href="route('ingenieria-economica.index')" icono="∑" titulo="Ingeniería Económica"
                 descripcion="Formula proyectos de inversión, compara alternativas y analiza resultados." :acento="true" />
         </div>
     </section>

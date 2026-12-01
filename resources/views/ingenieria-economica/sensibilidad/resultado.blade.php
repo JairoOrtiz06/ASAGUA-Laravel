@@ -60,10 +60,10 @@
 
 <section class="section panel-link">
     <h3>Indicadores de la base</h3>
-    <div class="table-wrap"><table>
+    <div class="table-wrap tabla-financiera-indicadores"><table>
         <thead><tr><th>Alternativa</th>@foreach ($d['indicadores'] as $k)<th>{{ SensibilidadService::INDICADORES[$k] }}</th>@endforeach</tr></thead>
         <tbody>@foreach ($base['alternativas'] as $a)
-            <tr><th scope="row">{{ $a['nombre'] }}</th>@foreach ($d['indicadores'] as $k)<td>{{ $valor($a['indicadores'], $k) }}</td>@endforeach</tr>
+            <tr><th scope="row">{{ $a['nombre'] }}</th>@foreach ($d['indicadores'] as $k)<td><span class="sensibilidad-valor">{{ $valor($a['indicadores'], $k) }}</span></td>@endforeach</tr>
         @endforeach</tbody>
     </table></div>
 </section>
@@ -81,7 +81,7 @@
             <p>Los escenarios Optimista y Pesimista usan los cambios y justificaciones ingresados. La fila Base conserva los valores de referencia. El análisis no asigna probabilidades.</p>
         @endif
         <p>Los importes se presentan en {{ $moneda }}. CAUE en {{ $moneda }}/año. El cambio absoluto resta el valor base y conserva la unidad. El cambio relativo divide esa diferencia entre la base y se omite si la base es cero. La sensibilidad relativa es S = (% cambio del indicador) / (% cambio de la variable).</p>
-        <div class="table-wrap"><table>
+        <div class="table-wrap tabla-financiera-simulaciones"><table>
             <thead><tr><th>Simulación</th><th>Alternativa</th>
                 @foreach ($d['indicadores'] as $k)<th>{{ SensibilidadService::INDICADORES[$k] }}</th>@endforeach
                 <th>Memoria</th></tr></thead>
@@ -89,7 +89,7 @@
                 @if ($d['modo'] === 'escenarios')
                     @foreach ($base['alternativas'] as $a)
                         <tr><th scope="row">Base</th><td>{{ $a['nombre'] }}</td>
-                            @foreach ($d['indicadores'] as $k)<td>{{ $valor($a['indicadores'], $k) }}</td>@endforeach
+                            @foreach ($d['indicadores'] as $k)<td><span class="sensibilidad-valor">{{ $valor($a['indicadores'], $k) }}</span></td>@endforeach
                             <td><a href="#memoria">Ver memoria base</a></td></tr>
                     @endforeach
                 @endif
@@ -97,10 +97,10 @@
                 @foreach ($s['alternativas'] as $id => $a)
                     <tr><th scope="row">{{ $s['nombre'] }}</th><td>{{ $nombres[$id] }}</td>
                         @foreach ($d['indicadores'] as $k)
-                            <td>{{ $valor($a['indicadores'], $k) }}
+                            <td><span class="sensibilidad-valor">{{ $valor($a['indicadores'], $k) }}</span>
                                 @if ($k !== 'tir')
-                                    <small class="muted"><br>Δ {{ $k === 'rcb' ? $numero($a['deltas'][$k]) : $dinero($a['deltas'][$k]).' '.$moneda.($k === 'caue' ? '/año' : '') }}<br>
-                                        Δ relativo {{ $numero($a['cambios_pct'][$k] ?? null) }}{{ isset($a['cambios_pct'][$k]) ? ' %' : '' }}<br>S {{ $numero($a['elasticidades'][$k]['valor']) }}
+                                    <small class="muted"><br>Δ <span class="sensibilidad-valor">{{ $k === 'rcb' ? $numero($a['deltas'][$k]) : $dinero($a['deltas'][$k]).' '.$moneda.($k === 'caue' ? '/año' : '') }}</span><br>
+                                        Δ relativo <span class="sensibilidad-valor">{{ $numero($a['cambios_pct'][$k] ?? null) }}{{ isset($a['cambios_pct'][$k]) ? ' %' : '' }}</span><br>S <span class="sensibilidad-valor">{{ $numero($a['elasticidades'][$k]['valor']) }}</span>
                                         @if ($a['elasticidades'][$k]['motivo']) · {{ $a['elasticidades'][$k]['motivo'] }} @endif
                                     </small>
                                 @endif
@@ -164,7 +164,7 @@
     @foreach ($memoria['alternativas'] as $a)
         <details class="section"><summary>{{ $a['nombre'] }} · VAN {{ $dinero($a['indicadores']['van']) }} · VPC {{ $dinero($a['indicadores']['vpc']) }} · CAUE {{ $dinero($a['indicadores']['caue']) }}</summary>
             <p>Factor A/P {{ $numero($a['indicadores']['factor_ap'], 16) }} · VP de beneficios {{ $dinero($a['indicadores']['vp_beneficios']) }}.</p>
-            <div class="table-wrap"><table>
+            <div class="table-wrap tabla-financiera-memoria"><table>
                 <thead><tr><th>Período</th><th>Cierre</th><th>Beneficios</th><th>Costos</th><th>Flujo neto</th><th>P/F</th><th>VP</th><th>Flujos y fechas originales</th></tr></thead>
                 <tbody>@foreach ($a['periodos'] as $i => $fila)
                     <tr><th scope="row">{{ $i }}</th><td>{{ $fila['hasta'] }}</td><td>{{ $dinero($fila['beneficios']) }}</td><td>{{ $dinero($fila['costos']) }}</td>
@@ -181,7 +181,7 @@
     @endforeach
     @foreach ($memoria['comparaciones'] as $c)
         <details class="section"><summary>Memoria incremental · {{ $nombres[$c['id_a']] }} − {{ $nombres[$c['id_b']] }}</summary>
-            <div class="table-wrap"><table>
+            <div class="table-wrap tabla-financiera-memoria"><table>
                 <thead><tr><th>Período</th><th>Cierre</th><th>Propio A</th><th>Propio B</th><th>Flujo incremental</th><th>P/F</th><th>VP incremental</th></tr></thead>
                 <tbody>@foreach ($c['periodos'] as $i => $f)
                     <tr><th scope="row">{{ $i }}</th><td>{{ $f['hasta'] }}</td><td>{{ $dinero($f['a']) }}</td><td>{{ $dinero($f['b']) }}</td><td>{{ $dinero($f['neto']) }}</td><td>{{ $numero($f['factor'],16) }}</td><td>{{ $dinero($f['vp']) }}</td></tr>

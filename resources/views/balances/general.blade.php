@@ -37,11 +37,11 @@
         @foreach($seccion['grupos'] as $grupo)
             @if($balance[$grupo['clave']])
                 <h4 style="margin-bottom:6px">{{ $grupo['nombre'] }}</h4>
-                <div class="table-wrap"><table>
-                    <thead><tr><th>Cuenta</th><th>Saldo</th></tr></thead>
+                <div class="table-wrap" tabindex="0" role="region" aria-label="Tabla contable desplazable"><table>
+                    <thead><tr><th>Cuenta</th><th class="importe-contable">Saldo</th></tr></thead>
                     <tbody>
                     @foreach($balance[$grupo['clave']] as $cuenta)
-                        <tr><td>{{ $cuenta['cuenta'] }}</td><td>{{ $cuenta['saldo'] }}</td></tr>
+                        <tr><td>{{ $cuenta['cuenta'] }}</td><td class="importe-contable">{{ $cuenta['saldo'] }}</td></tr>
                     @endforeach
                     </tbody>
                 </table></div>

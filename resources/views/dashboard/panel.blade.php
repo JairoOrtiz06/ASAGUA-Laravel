@@ -1,15 +1,62 @@
 @extends('layouts.app')
-@section('title', 'ASAGUA — Panel '.$role)
+
+@section('title', 'ASAGUA — '.($role === 'Contador' ? 'Contabilidad' : 'Panel '.$role))
+
 @section('content')
-<div class="topbar"><div><h2>Panel {{ $role }}</h2><p class="muted">Bienvenido, {{ $user->nombre }} {{ $user->apellido }}.</p></div><div class="actions"><span class="muted">Usuario: {{ $user->usuario }}</span>@if($role === 'Contador')<a class="button secondary" href="{{ route('portal.contador') }}">← Portal principal</a>@endif</div></div>
-<p>La autenticación y autorización de este panel están activas. Desde aquí puede consultar los módulos disponibles para su rol.</p>
-<div class="panel-grid">
-    <a class="panel-link" href="{{ route('catalogo.index') }}"><strong>📚 Catálogo de cuentas</strong><br><span class="muted">Consulta de cuentas contables activas.</span></a>
-    @if(in_array($role, ['Contador', 'Auditor'], true))<a class="panel-link" href="{{ route('partidas.index') }}"><strong>🧾 Partidas contables</strong><br><span class="muted">Consulta de partidas y sus detalles.</span></a><a class="panel-link" href="{{ route('documentos.index') }}"><strong>📄 Documentos fuente</strong><br><span class="muted">Consultar y recuperar documentos asociados.</span></a><a class="panel-link" href="{{ route('libros.diario') }}"><strong>📖 Libro diario</strong><br><span class="muted">Movimientos cronológicos del período.</span></a><a class="panel-link" href="{{ route('libros.mayor') }}"><strong>📚 Libro mayor</strong><br><span class="muted">Movimientos y saldo por cuenta.</span></a><a class="panel-link" href="{{ route('balances.comprobacion') }}"><strong>📊 Balance de comprobación</strong><br><span class="muted">Debe, Haber y saldos por cuenta.</span></a><a class="panel-link" href="{{ route('balances.general') }}"><strong>🏦 Balance general</strong><br><span class="muted">Activos, pasivos y patrimonio.</span></a><a class="panel-link" href="{{ route('balances.resultados') }}"><strong>📈 Estado de resultados</strong><br><span class="muted">Ingresos, gastos y utilidad del ejercicio.</span></a>@if($role === 'Contador')<a class="panel-link" href="{{ route('hoja-trabajo.index') }}"><strong>🧮 Hoja de trabajo contable</strong><br><span class="muted">Comprobación, ajustes y estados financieros.</span></a>@endif
-    @endif
-    @if($role === 'Contador')<a class="panel-link" href="{{ route('partidas.create') }}"><strong>＋ Registrar partida</strong><br><span class="muted">Registrar una partida equilibrada.</span></a><a class="panel-link" href="{{ route('ajustes.index') }}"><strong>⚙ Ajustes contables</strong><br><span class="muted">Consultar y registrar partidas de ajuste.</span></a><a class="panel-link" href="{{ route('documentos.create') }}"><strong>＋ Registrar documento</strong><br><span class="muted">Guardar y asociar un documento fuente.</span></a>@endif
-    @if($role === 'Admin')<a class="panel-link" href="{{ route('admin.users.index') }}"><strong>👥 Gestión de Usuarios</strong><br><span class="muted">Registrar, editar, activar, desactivar y asignar roles.</span></a>@endif
-    @if($role === 'Contador')<div class="panel-link"><strong>🧾 Módulos del Contador</strong><br><span class="muted">Partidas, ajustes, observaciones y reportes se implementarán posteriormente.</span></div>@endif
-    @if($role === 'Auditor')<a class="panel-link" href="{{ route('auditoria.index') }}"><strong>Centro de auditoría</strong><br><span class="muted">Verificación contable, evidencias y detección de irregularidades.</span></a>@endif
+<div @class(['panel-modulos', 'panel-contador' => $role === 'Contador'])>
+    <header class="panel-modulos-cabecera">
+        <div>
+            <h2>{{ $role === 'Contador' ? 'Contabilidad' : 'Panel '.$role }}</h2>
+            <p class="muted">{{ $user->nombre }} {{ $user->apellido }}</p>
+        </div>
+        @if($role === 'Contador')
+            <div class="actions panel-modulos-acciones">
+                <a class="button" href="{{ route('partidas.create') }}"><span aria-hidden="true">+</span> Registrar partida</a>
+                <a class="button secondary" href="{{ route('portal.contador') }}">Portal principal</a>
+            </div>
+        @endif
+    </header>
+
+    @php
+        $grupos = [];
+        if ($role === 'Contador') {
+            $grupos['Registro'] = [
+                'ajustes.index' => 'Ajustes contables',
+                'documentos.create' => 'Registrar documento',
+            ];
+        }
+
+        $grupos['Consultas'] = ['catalogo.index' => 'Catálogo de cuentas'];
+        if (in_array($role, ['Contador', 'Auditor'], true)) {
+            $grupos['Consultas'] += [
+                'partidas.index' => 'Partidas contables',
+                'documentos.index' => 'Documentos fuente',
+                'libros.diario' => 'Libro diario',
+                'libros.mayor' => 'Libro mayor',
+            ];
+            $grupos['Reportes'] = [
+                'balances.comprobacion' => 'Balance de comprobación',
+                'balances.general' => 'Balance general',
+                'balances.resultados' => 'Estado de resultados',
+            ];
+        }
+        if ($role === 'Contador') {
+            $grupos['Reportes']['hoja-trabajo.index'] = 'Hoja de trabajo contable';
+        }
+        if ($role === 'Admin') {
+            $grupos['Administración'] = ['admin.users.index' => 'Gestión de Usuarios'];
+        }
+    @endphp
+
+    @foreach($grupos as $titulo => $enlaces)
+        <section class="panel-modulos-grupo">
+            <h3>{{ $titulo }}</h3>
+            <div class="panel-modulos-enlaces">
+                @foreach($enlaces as $destino => $etiqueta)
+                    <a href="{{ route($destino) }}"><span>{{ $etiqueta }}</span><span aria-hidden="true">›</span></a>
+                @endforeach
+            </div>
+        </section>
+    @endforeach
 </div>
 @endsection
