@@ -400,7 +400,21 @@ class ExpedienteDocumentalTest extends TestCase
         $this->post(route(self::R.'informes.store',$p),$d + ['firma'=>$vista->viewData('firma')])->assertRedirect()->assertSessionHasNoErrors();
         $this->assertSame('validado',InformeEconomico::query()->sole()->estado);
         $recorrido = route(self::R.'show', [$p, 'contexto' => ['evaluacion_id' => $eval->id]]);
-        $this->get($recorrido)->assertOk()->assertSee('Informe validado emitido')->assertSee('Ver informe emitido');
+        $guardado = $p->informesEconomicos()->sole();
+        $informeUrl = route(self::R.'informes.show', [$p, $guardado]);
+        $this->get($recorrido)->assertOk()->assertSee('Informe validado emitido')->assertSee('Ver informe emitido')
+            ->assertSee('href="'.$informeUrl.'"', false);
+        $informeAnterior = route(self::R.'informes.show', [$p, $guardado, 'contexto' => ['evaluacion_id' => $eval->id]]);
+        $pdf = route(self::R.'informes.download', [$p, $guardado]);
+        $this->assertSame(
+            $this->get($informeAnterior)->assertOk()->viewData('informe'),
+            $this->get($informeUrl)->assertOk()->assertSee('href="'.$pdf.'"', false)->viewData('informe'),
+        );
+        $this->assertSame(
+            $this->get(route(self::R.'informes.download', [$p, $guardado, 'contexto' => ['evaluacion_id' => $eval->id]]))
+                ->assertDownload()->streamedContent(),
+            $this->get($pdf)->assertDownload()->streamedContent(),
+        );
         $c->update(['monto'=>'40']);
         $this->post(route(self::R.'informes.preview',$p),$d)->assertOk()->assertSee('emisión como validado está bloqueada')->assertSee('insumos vigentes');
         $this->get($recorrido)->assertOk()->assertSee('Informe validado emitido')
@@ -440,6 +454,23 @@ class ExpedienteDocumentalTest extends TestCase
         $informes = $this->get(route(self::R.'informes.index', $consulta))->assertOk();
         $this->assertSame($validacion->viewData('calidad'), $informes->viewData('informe')['calidad']);
         $this->assertSame($e->id, $informes->viewData('informe')['evaluacion_id']);
+        $seleccion = ['escenario_id' => $esc->id, 'alternativas' => [$alt->id], 'moneda' => 'USD',
+            'periodicidad' => 'mensual', 'perspectiva' => 'caja'];
+        $anterior = ['contexto' => $seleccion + ['referencia_id' => $alt->id]];
+        $simplificada = ['contexto' => $seleccion];
+        $informeUrl = route(self::R.'informes.index', [$p, ...$simplificada]);
+        $this->get(route(self::R.'referencias', [$p, ...$anterior]))->assertOk()
+            ->assertSee('href="'.e($informeUrl).'"', false);
+        $this->assertSame(
+            $this->get(route(self::R.'informes.index', [$p, ...$anterior]))->assertOk()->viewData('informe'),
+            $this->get($informeUrl)->assertOk()->viewData('informe'),
+        );
+        $mixta = ['contexto' => ['evaluacion_id' => $e->id] + array_replace($seleccion, ['moneda' => 'EUR'])];
+        $this->assertSame(
+            $informes->viewData('informe'),
+            $this->get(route(self::R.'informes.index', [$p, ...$mixta]))->assertOk()->viewData('informe'),
+        );
+
         $this->get(route(self::R.'validacion', $p))->assertOk()->assertSee('Sin evaluación guardada');
     }
 

@@ -1,7 +1,7 @@
 @extends('layouts.ingenieria-economica')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/asagua-inicios.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/asagua-inicios.css') }}?v={{ filemtime(public_path('css/asagua-inicios.css')) }}">
 @endpush
 
 @section('economia-content')

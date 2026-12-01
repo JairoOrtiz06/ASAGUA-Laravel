@@ -18,7 +18,7 @@
     <div><h2>Nuevo análisis de sensibilidad</h2><p class="muted">{{ $proyecto->nombre }}</p></div>
     <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('sensibilidad.index', $proyecto) }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Análisis guardados</a>
 </div>
-<form class="panel-link" method="GET" action="{{ ContextoEvaluacion::enlace('sensibilidad.create', $proyecto) }}">
+<form class="panel-link" method="GET" action="{{ route('ingenieria-economica.proyectos.sensibilidad.create', $proyecto) }}">
     @include('ingenieria-economica._contexto-campos')
     <div class="form-grid">
         @include('ingenieria-economica._campo', ['campo'=>'escenario_id','etiqueta'=>'Escenario con datos vigentes','tipo'=>'select','opciones'=>$escenarios->pluck('nombre','id'),'valor'=>$escenario?->id])
