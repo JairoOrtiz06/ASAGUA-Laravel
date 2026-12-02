@@ -2,7 +2,7 @@
 
 Aplicación web para registrar y consultar la contabilidad de ASAGUA y evaluar alternativas de inversión con evidencia documental. Está construida con Laravel 12, PHP, Blade y PostgreSQL.
 
-> **Datos reales:** las migraciones crean la estructura, pero no cargan cuentas, partidas ni saldos. `DatabaseSeeder` no inserta registros ficticios. La base de producción debe poblarse únicamente con información autorizada y verificada.
+
 
 ## Funcionalidades
 
@@ -113,7 +113,7 @@ Las migraciones no insertan datos empresariales. El seeder actual tampoco genera
 3. Habilita el primer usuario `Admin` por un procedimiento administrativo seguro; no habilites registro público ni uses credenciales de ejemplo en producción.
 4. Comprueba que el usuario pueda iniciar sesión y que cada rol tenga los permisos previstos.
 
-El archivo `docs/ASAGUA_Catalogo_Contable_Estados.xlsx` es una fuente de referencia del repositorio; valida su vigencia antes de importarlo. No ejecutar `php artisan db:seed` esperando encontrar datos empresariales: todavía no se implementó un seeder real del catálogo.
+
 
 ## Pruebas
 
