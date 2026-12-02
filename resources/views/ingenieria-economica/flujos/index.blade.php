@@ -15,8 +15,8 @@
         <p class="muted">{{ $proyecto->nombre }}</p>
     </div>
     <div class="actions">
-        <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('show', $proyecto) }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Proyecto</a>
-        <a class="button button-regresar" href="{{ route('ingenieria-economica.proyectos.index') }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Cambiar proyecto</a>
+        <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('show', $proyecto) }}">Proyecto</a>
+        <a class="button button-regresar" href="{{ route('ingenieria-economica.proyectos.index') }}">Cambiar proyecto</a>
         @if (! $contexto?->historica && $escenario && $alternativas->isNotEmpty())
             <a class="button" href="{{ ContextoEvaluacion::enlace('ajustes-flujo.create', [
                 'proyecto' => $proyecto, 'escenario_id' => $escenario->id,

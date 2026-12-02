@@ -8,13 +8,14 @@
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/asagua-gota.svg') }}">
     <link rel="stylesheet" href="{{ asset('css/asagua-app.css') }}?v={{ filemtime(public_path('css/asagua-app.css')) }}">
     @stack('styles')
+    <x-asagua.estilos-enlaces />
 </head>
-@php($contabilidad = request()->routeIs('libros.*', 'balances.*', 'hoja-trabajo.*', 'catalogo.*', 'admin.cuentas.*', 'partidas.*', 'ajustes.*', 'documentos.*', 'panel.contador'))
+@php($contabilidad = request()->routeIs('libros.*', 'balances.*', 'hoja-trabajo.*', 'catalogo.*', 'admin.cuentas.*', 'partidas.*', 'ajustes.*', 'documentos.*', 'panel.contador', 'panel.auditor', 'auditoria.*'))
 @php($esAdmin = auth()->user()?->rol === 'Admin')
 @php($navegacionContable = $contabilidad && !$esAdmin)
 @php($ingenieriaEconomica = request()->routeIs('ingenieria-economica.*'))
 @php($menuMovil = $esAdmin || $navegacionContable || $ingenieriaEconomica)
-<body @class(['asagua-app', 'asagua-contabilidad' => $contabilidad, 'asagua-navegacion-contable' => $navegacionContable, 'asagua-ingenieria-economica' => $ingenieriaEconomica])>
+<body @class(['asagua-app', 'asagua-rol-auditor' => auth()->user()?->rol === 'Auditor', 'asagua-contabilidad' => $contabilidad, 'asagua-navegacion-contable' => $navegacionContable, 'asagua-ingenieria-economica' => $ingenieriaEconomica])>
 <div class="app">
     <aside @class(['sidebar', 'sidebar-admin' => $esAdmin])>
         <a class="brand" href="{{ auth()->check() && auth()->user()->rol === 'Contador' ? route('portal.contador') : route('dashboard') }}" aria-label="ASAGUA, inicio">
@@ -59,7 +60,7 @@
                 @endif
                 @if(auth()->user()->rol === 'Auditor')
                     <div class="nav-group-label">AUDITORÍA</div>
-                    <a href="{{ route('auditoria.index') }}" @class(['active' => request()->routeIs('auditoria.*')])><span class="nav-icon" aria-hidden="true">✓</span><span>Centro de auditoría</span></a>
+                    <a href="{{ route('auditoria.index') }}" @class(['active' => request()->routeIs('auditoria.*')])><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Centro de auditoría</span></a>
                 @endif
                 @if(auth()->user()->rol === 'Admin')
                     <a href="{{ route('admin.users.index') }}" @class(['active' => request()->routeIs('admin.users.*')])><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 20v-1.5A4.5 4.5 0 0 1 8 14h2a4.5 4.5 0 0 1 4.5 4.5V20m1-12a3 3 0 0 1 0 6m1 1h1a4 4 0 0 1 4 4v1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Gestión de usuarios</span></a>
@@ -83,6 +84,7 @@
                 request()->routeIs('admin.users.*') => 'Gestión de usuarios',
                 request()->routeIs('ajustes.*') => 'Ajustes contables',
                 request()->routeIs('hoja-trabajo.*') => 'Hoja de trabajo',
+                request()->routeIs('auditoria.*') => 'Centro de auditoría',
                 default => 'Panel de trabajo',
             })
             <header class="app-topbar"><div class="topbar-context"><span class="topbar-kicker">ASAGUA <span aria-hidden="true">/</span> <span>@yield('section-name', $routeTitle)</span></span><span class="topbar-date">Sistema administrativo y contable</span></div>

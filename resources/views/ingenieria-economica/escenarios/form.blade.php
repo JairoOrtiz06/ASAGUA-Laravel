@@ -13,7 +13,7 @@
         <h2>{{ $editando ? 'Editar escenario' : 'Nuevo escenario' }}</h2>
         <p class="muted">{{ $proyecto->nombre }}</p>
     </div>
-    <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('escenarios.index', $proyecto) }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Volver a escenarios</a>
+    <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('escenarios.index', $proyecto) }}">Volver a escenarios</a>
 </div>
 
 @if ($editando && $escenario->horizonte_anios > ProyeccionFlujosService::MAX_ANIOS)

@@ -1,0 +1,138 @@
+:root {
+    --asagua-accion: #125d9b;
+    --asagua-accion-hover: #0d4b80;
+    --asagua-enlace: #155888;
+    --asagua-enlace-hover: #0a3d63;
+    --asagua-foco: #2a79b3;
+    --asagua-borde-enlace: #bfd4e4;
+    --asagua-fondo-enlace: #eef6fb;
+    --asagua-marca-activa: #72e0ce;
+}
+
+a:is(.asagua-acceso, .panel-link, .recovery-link, .auth-back, .enlace-tabla):focus-visible,
+.asagua-app :is(.button, .table-wrap a, .panel-modulos-enlaces a):focus-visible,
+:is(.auth-submit, .login-shell .submit, .auth-resend button):focus-visible {
+    outline: 2px solid var(--asagua-foco);
+    outline-offset: 3px;
+}
+
+.asagua-app .main :is(p, li, dd, td, th) > a:not(:is(.button, .panel-link)),
+.asagua-app .table-wrap a:not(.button),
+.login-shell .recovery-link,
+.asagua-auth .auth-back,
+.asagua-auth .auth-resend button {
+    color: var(--asagua-enlace);
+    font-weight: 650;
+    text-decoration: underline;
+    text-decoration-color: #7bacc8;
+    text-underline-offset: .2em;
+}
+
+.asagua-app .main :is(p, li, dd, td, th) > a:not(:is(.button, .panel-link)):hover,
+.asagua-app .table-wrap a:not(.button):hover,
+.login-shell .recovery-link:hover,
+.asagua-auth .auth-back:hover,
+.asagua-auth .auth-resend button:hover {
+    color: var(--asagua-enlace-hover);
+    text-decoration-color: currentColor;
+}
+
+.login-shell .submit,
+.asagua-auth .auth-submit {
+    min-height: 44px;
+    background: var(--asagua-accion);
+    box-shadow: none;
+}
+
+.login-shell .submit:hover,
+.asagua-auth .auth-submit:hover {
+    background: var(--asagua-accion-hover);
+}
+
+.login-shell .recovery-link,
+.asagua-auth .auth-back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+}
+
+.asagua-portal .portal-main .asagua-acceso,
+.asagua-app .asagua-inicio-economico .asagua-acceso {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-items: center;
+    align-content: center;
+    min-height: 110px;
+    border-color: #d7e4ee;
+    background: #fff;
+    box-shadow: none;
+}
+
+.asagua-portal .portal-main .asagua-acceso:hover,
+.asagua-app .asagua-inicio-economico .asagua-acceso:hover {
+    border-color: #86b8da;
+    background: #f1f8fc;
+    box-shadow: none;
+}
+
+.asagua-portal .portal-main .asagua-acceso > *,
+.asagua-app .asagua-inicio-economico .asagua-acceso > * {
+    grid-column: auto;
+    grid-row: auto;
+}
+
+/* Acciones secundarias y navegación */
+.asagua-app .button:is(.secondary, .button-regresar) {
+    border-color: var(--asagua-borde-enlace);
+    background: #fff;
+    color: var(--asagua-enlace);
+    box-shadow: none;
+}
+
+.asagua-app .button:is(.secondary, .button-regresar):hover {
+    border-color: #8bb5d1;
+    background: var(--asagua-fondo-enlace);
+    color: var(--asagua-enlace-hover);
+}
+
+.asagua-app .sidebar .nav a.active {
+    border-inline-start-color: var(--asagua-marca-activa);
+    box-shadow: inset 3px 0 var(--asagua-marca-activa);
+}
+
+.asagua-app .sidebar .nav a:focus-visible {
+    outline-color: var(--asagua-marca-activa);
+    outline-offset: -3px;
+}
+
+.asagua-app .panel-modulos-enlaces a,
+.asagua-app a.panel-link {
+    border-color: #d7e4ee;
+    background: #fff;
+    box-shadow: none;
+}
+
+.asagua-app .panel-modulos-enlaces a:is(:hover, :focus-visible),
+.asagua-app a.panel-link:is(:hover, :focus-visible) {
+    border-color: #86b8da;
+    background: var(--asagua-fondo-enlace);
+    box-shadow: none;
+}
+
+.asagua-portal .portal-main .asagua-acceso:hover,
+.asagua-app .asagua-inicio-economico .asagua-acceso:hover {
+    transform: none;
+}
+
+@media (max-width: 680px) {
+    .asagua-app a.button,
+    .asagua-app .panel-modulos-enlaces a {
+        min-height: 44px;
+    }
+
+    .asagua-portal .portal-main .asagua-acceso,
+    .asagua-app .asagua-inicio-economico .asagua-acceso {
+        min-height: 80px;
+    }
+}

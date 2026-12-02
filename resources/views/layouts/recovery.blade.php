@@ -6,13 +6,14 @@
     <meta name="theme-color" content="#0a315a">
     <title>@yield('title', 'Recuperar contraseña · ASAGUA')</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/asagua-gota.svg') }}">
-    <link rel="stylesheet" href="{{ asset('css/asagua-auth.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/asagua-auth.css') }}?v={{ filemtime(public_path('css/asagua-auth.css')) }}">
+    <x-asagua.estilos-enlaces />
 </head>
 <body class="asagua-auth">
     <main class="auth-shell">
         <aside class="auth-brand">
             <a class="auth-logo" href="{{ route('login') }}" aria-label="ASAGUA, volver al inicio de sesión">
-                <span class="auth-logo-icon"><img src="{{ asset('images/asagua-gota.svg') }}" alt=""></span>
+                <img class="auth-logo-icon" src="{{ asset('images/asagua-logo-login.png') }}" alt="" width="1254" height="1254">
                 <span><strong>ASAGUA</strong><small>Sistema institucional</small></span>
             </a>
             <div class="auth-brand-copy">

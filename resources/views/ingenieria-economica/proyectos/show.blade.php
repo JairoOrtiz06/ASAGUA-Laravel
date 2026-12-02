@@ -17,7 +17,7 @@
 <div class="topbar proyecto-encabezado" id="resumen-proyecto" tabindex="-1">
     <h1 class="proyecto-titulo">{{ $proyecto->nombre }}</h1>
     <div class="actions">
-        <a class="button button-regresar" href="{{ route('ingenieria-economica.proyectos.index') }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Volver a mis proyectos</a>
+        <a class="button button-regresar" href="{{ route('ingenieria-economica.proyectos.index') }}">Volver a mis proyectos</a>
         <a class="button" href="{{ ContextoEvaluacion::enlace('edit', $proyecto) }}">Editar proyecto</a>
     </div>
 </div>

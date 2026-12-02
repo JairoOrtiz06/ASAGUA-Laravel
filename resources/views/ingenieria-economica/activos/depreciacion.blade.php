@@ -5,7 +5,7 @@
 @section('economia-content')
 <div class="topbar">
     <div><h2>{{ $activo->clasificacion_contable === 'activo_intangible' ? 'Amortización lineal' : 'Comparar métodos de depreciación' }}</h2><p class="muted">{{ $activo->nombre }}</p></div>
-    <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('activos.show', [$proyecto, $activo]) }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Activo</a>
+    <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('activos.show', [$proyecto, $activo]) }}">Activo</a>
 </div>
 <form class="panel-link economia-form" method="POST" action="{{ ContextoEvaluacion::enlace('activos.depreciacion.store', [$proyecto, $activo]) }}">
     @csrf

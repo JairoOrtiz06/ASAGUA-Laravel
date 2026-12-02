@@ -5,7 +5,7 @@
 @section('economia-content')
 <div class="topbar">
     <div><h2>Conservación y reemplazo</h2><p class="muted">Activo existente · {{ $activo->nombre }} · {{ $activo->moneda }}</p></div>
-    <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('activos.show', [$proyecto, $activo]) }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Activo</a>
+    <a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('activos.show', [$proyecto, $activo]) }}">Activo</a>
 </div>
 @if ($escenarios->isEmpty())
     <p>Registra un escenario con TMAR antes de comparar.</p>

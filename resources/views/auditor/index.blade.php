@@ -94,24 +94,89 @@
         color: #0f172a;
     }
 
-    .auditoria-alert-ok {
-        border: 1px solid #bbf7d0;
-        background: #f0fdf4;
-        color: #166534;
-        padding: 0.7rem 0.95rem;
-        border-radius: 8px;
-        margin-bottom: 1rem;
-        font-size: 0.92rem;
+    .auditoria-card {
+        color: inherit;
+        text-decoration: none;
+        min-width: 0;
     }
 
-    .auditoria-alert-error {
-        border: 1px solid #fecaca;
-        background: #fef2f2;
-        color: #991b1b;
-        padding: 0.7rem 0.95rem;
-        border-radius: 8px;
-        margin-bottom: 1rem;
-        font-size: 0.9rem;
+    .auditoria-card:hover, .auditoria-card:focus-visible {
+        border-color: #84b3d6;
+        background: #eef6fc;
+    }
+
+    .auditoria-card--atencion { border-inline-start: 4px solid #a95616; }
+    .auditoria-estado { color: #844013; font-weight: 650; }
+    .auditoria-section { scroll-margin-top: 1rem; }
+    .auditoria-section summary { cursor: pointer; color: var(--navy); padding-block: .65rem; }
+    .auditoria-section summary h3 { display: inline; }
+    .auditoria-section[open] summary { margin-bottom: .5rem; }
+    .auditoria-section .button { white-space: nowrap; }
+
+    @media (max-width: 680px) {
+        .auditoria-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+        .auditoria-card { padding: .7rem; }
+        .auditoria-form-grid { grid-template-columns: minmax(0, 1fr); }
+        .auditoria-field select, .auditoria-field textarea { font-size: 16px; }
+        .auditoria-section .button { padding-inline: 8px; }
+    }
+    .auditoria-filtros { padding: 1rem; border: 1px solid var(--line); border-radius: 10px; background: #f5f9fc; }
+    .auditoria-paginacion { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+    .auditoria-observacion { border: 1px solid var(--line); border-radius: 10px; margin-block: .55rem; overflow: hidden; }
+    .auditoria-observacion summary { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; padding: .8rem; background: #f7fafc; }
+    .auditoria-observacion summary > :first-child { flex: 1 1 13rem; min-width: 0; }
+    .auditoria-observacion summary small { display: block; color: #526a80; margin-top: .2rem; }
+    .auditoria-etiqueta { padding: .24rem .5rem; border-radius: 6px; background: #e8f0f7; color: #244a69; font-size: .76rem; }
+    .auditoria-etiqueta-alta { background: #fff0de; color: #844013; }
+    .auditoria-ver-detalle { font-weight: 650; font-size: .82rem; }
+    .auditoria-observacion:not([open]) .auditoria-ver-detalle span:last-child,
+    .auditoria-observacion[open] .auditoria-ver-detalle span:first-child { display: none; }
+    .auditoria-observacion-cuerpo { padding: .9rem; }
+    .auditoria-observacion-cuerpo :is(h4, p, ul) { margin-block: .4rem .65rem; }
+    .auditoria-observacion-cuerpo p { white-space: pre-wrap; }
+    .auditoria-datos { display: flex; flex-wrap: wrap; gap: .8rem 1.6rem; margin: 0 0 .9rem; }
+    .auditoria-datos dt { font-weight: 650; font-size: .82rem; }
+    .auditoria-datos dd { margin: .2rem 0 0; }
+    .auditoria-celda-nombre { display: none; }
+    .auditoria-tabla tbody tr:hover { background: #f1f7fb; }
+
+    @media (max-width: 680px) {
+        .auditoria-tabla-contenedor { border: 0; overflow: visible; }
+        .auditoria-tabla, .auditoria-tabla tbody { display: block; }
+        .auditoria-tabla thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+        .auditoria-tabla tbody tr {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px 12px;
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: white;
+        }
+        .auditoria-tabla tbody tr + tr { margin-top: 8px; }
+        .asagua-app .auditoria-tabla td {
+            display: block;
+            min-width: 0;
+            padding: 0;
+            border: 0;
+            overflow-wrap: anywhere;
+        }
+        .auditoria-tabla :is(.auditoria-celda-ancha, .auditoria-celda-accion) { grid-column: 1 / -1; }
+        .auditoria-celda-nombre {
+            display: block;
+            margin-bottom: 3px;
+            color: #496782;
+            font-size: .73rem;
+            font-weight: 650;
+        }
+        .auditoria-celda-accion .auditoria-celda-nombre { display: none; }
+        .asagua-app .auditoria-tabla .button { min-height: 44px; padding-inline: 12px; }
     }
 </style>
 @endpush
@@ -120,228 +185,112 @@
 <div class="auditoria-header">
     <div>
         <h2>Centro de Auditoría y Verificación</h2>
-        <p class="muted">Revisión de información contable, evidencias documentales e irregularidades — Auditor: {{ $user->nombre }} {{ $user->apellido }}.</p>
     </div>
     <div class="actions">
-        <a class="button secondary" href="{{ route('panel.auditor') }}">&larr; Panel del rol</a>
+        <a class="button" href="#registrar-observacion">Registrar observación</a>
+        <a class="button secondary" href="{{ route('panel.auditor') }}">Panel del Auditor</a>
     </div>
 </div>
 
-@if(session('status'))
-    <div class="auditoria-alert-ok">{{ session('status') }}</div>
-@endif
-
-@if($errors->any())
-    <div class="auditoria-alert-error">
-        <strong>Revise los datos del formulario:</strong>
-        <ul style="margin: 0.35rem 0 0 1.2rem;">
-            @foreach($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-@endif
-
-<p class="muted">Indicadores de control interno y verificación documental en modo de consulta para auditoría.</p>
-
-<div class="auditoria-grid">
-    <div class="auditoria-card">
-        <span class="auditoria-card__label">Partidas registradas</span>
-        <span class="auditoria-card__value">{{ $partidasCount }}</span>
-        <span class="auditoria-card__meta">Sin soporte documental: {{ $partidasSinSoporte->count() }}</span>
-    </div>
-    <div class="auditoria-card">
+<nav class="auditoria-grid" aria-label="Indicadores de auditoría">
+    <a href="#irregularidades" @class(['auditoria-card', 'auditoria-card--atencion' => $partidasDesbalanceadas->total() > 0])>
+        <span class="auditoria-card__label">Partidas desbalanceadas</span>
+        <span class="auditoria-card__value">{{ $partidasDesbalanceadas->total() }}</span>
+        <span class="auditoria-card__meta">{{ $partidasDesbalanceadas->total() > 0 ? 'Requieren revisión' : 'Sin diferencias detectadas' }}</span>
+    </a>
+    <a href="#sin-respaldo" @class(['auditoria-card', 'auditoria-card--atencion' => $partidasSinSoporte->total() > 0])>
+        <span class="auditoria-card__label">Partidas sin respaldo</span>
+        <span class="auditoria-card__value">{{ $partidasSinSoporte->total() }}</span>
+        <span class="auditoria-card__meta">De {{ $partidasCount }} partidas registradas</span>
+    </a>
+    <a class="auditoria-card" href="#evidencias">
         <span class="auditoria-card__label">Documentos fuente</span>
         <span class="auditoria-card__value">{{ $documentosCount }}</span>
-        <span class="auditoria-card__meta">Archivos sin hash SHA-256: {{ $documentosSinHash }}</span>
-    </div>
-    <div class="auditoria-card">
-        <span class="auditoria-card__label">Partidas desbalanceadas</span>
-        <span class="auditoria-card__value">{{ $partidasDesbalanceadas->count() }}</span>
-        <span class="auditoria-card__meta">Diferencia entre Debe y Haber</span>
-    </div>
-    <div class="auditoria-card">
-        <span class="auditoria-card__label">Proyectos económicos</span>
-        <span class="auditoria-card__value">{{ $proyectosCount }}</span>
-        <span class="auditoria-card__meta">Obs. pendientes: {{ $observacionesPendientes }} · Reportes: {{ $reportesCount }}</span>
-    </div>
-</div>
+        <span class="auditoria-card__meta">Revisar evidencias</span>
+    </a>
+    <a class="auditoria-card" href="{{ route('auditoria.index', ['estado' => \App\Models\ObservacionReporte::ESTADO_PENDIENTE]) }}#observaciones-recientes">
+        <span class="auditoria-card__label">Observaciones pendientes</span>
+        <span class="auditoria-card__value">{{ $observacionesPendientes }}</span>
+        <span class="auditoria-card__meta">{{ $reportesCount }} reportes registrados</span>
+    </a>
+</nav>
 
-<div class="auditoria-section">
+<div class="auditoria-section" id="irregularidades">
     <h3>Detección de irregularidades en partidas contables</h3>
     @if($partidasDesbalanceadas->isEmpty())
         <p class="muted">No se detectaron partidas con diferencia entre Debe y Haber en este momento.</p>
     @else
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID Partida</th>
-                        <th>Fecha</th>
-                        <th>Concepto / Referencia</th>
-                        <th>Debe</th>
-                        <th>Haber</th>
-                        <th>Diferencia</th>
-                        <th>Acción</th>
+        <div class="table-wrap auditoria-tabla-contenedor" tabindex="0" role="region" aria-label="Partidas para revisar">
+            <table class="auditoria-tabla" role="table">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th scope="col" role="columnheader">ID Partida</th>
+                        <th scope="col" role="columnheader">Fecha</th>
+                        <th scope="col" role="columnheader">Concepto / Referencia</th>
+                        <th scope="col" role="columnheader">Debe</th>
+                        <th scope="col" role="columnheader">Haber</th>
+                        <th scope="col" role="columnheader">Diferencia</th>
+                        <th scope="col" role="columnheader">Estado</th>
+                        <th scope="col" role="columnheader">Acción</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                     @foreach($partidasDesbalanceadas as $partida)
                         @php($debe = round((float) ($partida->detalles_sum_debe ?? 0), 2))
                         @php($haber = round((float) ($partida->detalles_sum_haber ?? 0), 2))
                         @php($diff = round(abs($debe - $haber), 2))
-                        <tr>
-                            <td>#{{ $partida->getKey() }}</td>
-                            <td>{{ $partida->fecha ?? '—' }}</td>
-                            <td>{{ $partida->concepto ?? $partida->descripcion ?? 'Partida contable' }}</td>
-                            <td>{{ number_format($debe, 2) }}</td>
-                            <td>{{ number_format($haber, 2) }}</td>
-                            <td><strong>{{ number_format($diff, 2) }}</strong></td>
-                            <td><a class="button secondary" href="{{ route('partidas.show', $partida) }}">Ver partida</a></td>
+                        <tr role="row">
+                            <td role="cell" class="auditoria-celda"><span class="auditoria-celda-nombre" aria-hidden="true">ID Partida</span>#{{ $partida->getKey() }}</td>
+                            <td role="cell" class="auditoria-celda"><span class="auditoria-celda-nombre" aria-hidden="true">Fecha</span>{{ $partida->fecha?->format('d/m/Y') ?? '—' }}</td>
+                            <td role="cell" class="auditoria-celda auditoria-celda-ancha"><span class="auditoria-celda-nombre" aria-hidden="true">Concepto / Referencia</span>{{ $partida->concepto ?? $partida->descripcion ?? 'Partida contable' }}</td>
+                            <td role="cell" class="auditoria-celda"><span class="auditoria-celda-nombre" aria-hidden="true">Debe</span>{{ number_format($debe, 2) }}</td>
+                            <td role="cell" class="auditoria-celda"><span class="auditoria-celda-nombre" aria-hidden="true">Haber</span>{{ number_format($haber, 2) }}</td>
+                            <td role="cell" class="auditoria-celda"><span class="auditoria-celda-nombre" aria-hidden="true">Diferencia</span><strong>{{ number_format($diff, 2) }}</strong></td>
+                            <td role="cell" class="auditoria-celda"><span class="auditoria-celda-nombre" aria-hidden="true">Estado</span><span class="auditoria-estado">Desbalanceada</span></td>
+                            <td role="cell" class="auditoria-celda auditoria-celda-accion"><span class="auditoria-celda-nombre" aria-hidden="true">Acción</span><a class="enlace-tabla" href="{{ route('partidas.show', $partida) }}">Ver detalle</a></td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
         </div>
     @endif
+    @include('auditor._paginacion', ['paginas' => $partidasDesbalanceadas, 'etiqueta' => 'Páginas de partidas desbalanceadas'])
 </div>
 
-<div class="auditoria-section">
+<div class="auditoria-section" id="sin-respaldo">
     <h3>Partidas sin respaldo documental asociado</h3>
     @if($partidasSinSoporte->isEmpty())
         <p class="muted">Todas las partidas registradas tienen al menos un documento fuente vinculado.</p>
     @else
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Partida</th>
-                        <th>Fecha</th>
-                        <th>Concepto</th>
-                        <th>Acción</th>
+        <div class="table-wrap auditoria-tabla-contenedor" tabindex="0" role="region" aria-label="Partidas para revisar">
+            <table class="auditoria-tabla" role="table">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th scope="col" role="columnheader">Partida</th>
+                        <th scope="col" role="columnheader">Fecha</th>
+                        <th scope="col" role="columnheader">Concepto</th>
+                        <th scope="col" role="columnheader">Estado</th>
+                        <th scope="col" role="columnheader">Acción</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                     @foreach($partidasSinSoporte as $partida)
-                        <tr>
-                            <td>#{{ $partida->numero_partida ?? $partida->getKey() }}</td>
-                            <td>{{ $partida->fecha }}</td>
-                            <td>{{ $partida->concepto }}</td>
-                            <td><a class="button secondary" href="{{ route('partidas.show', $partida) }}">Revisar</a></td>
+                        <tr role="row">
+                            <td role="cell" class="auditoria-celda"><span class="auditoria-celda-nombre" aria-hidden="true">Partida</span>#{{ $partida->numero_partida ?? $partida->getKey() }}</td>
+                            <td role="cell" class="auditoria-celda"><span class="auditoria-celda-nombre" aria-hidden="true">Fecha</span>{{ $partida->fecha?->format('d/m/Y') ?? '—' }}</td>
+                            <td role="cell" class="auditoria-celda auditoria-celda-ancha"><span class="auditoria-celda-nombre" aria-hidden="true">Concepto</span>{{ $partida->concepto }}</td>
+                            <td role="cell" class="auditoria-celda"><span class="auditoria-celda-nombre" aria-hidden="true">Estado</span><span class="auditoria-estado">Sin respaldo</span></td>
+                            <td role="cell" class="auditoria-celda auditoria-celda-accion"><span class="auditoria-celda-nombre" aria-hidden="true">Acción</span><a class="enlace-tabla" href="{{ route('partidas.show', $partida) }}">Ver detalle</a></td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
         </div>
     @endif
+    @include('auditor._paginacion', ['paginas' => $partidasSinSoporte, 'etiqueta' => 'Páginas de partidas sin respaldo'])
 </div>
 
-<div class="auditoria-section">
-    <h3>Verificación de evidencias y documentos fuente</h3>
-    @if($documentosObservados->isEmpty())
-        <p class="muted">Todos los documentos fuente registrados cuentan con hash SHA-256 y metadatos de archivo verificados.</p>
-    @else
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Documento</th>
-                        <th>Tipo</th>
-                        <th>MIME / Bytes</th>
-                        <th>Hash SHA-256</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($documentosObservados as $doc)
-                        <tr>
-                            <td>#{{ $doc->getKey() }}</td>
-                            <td>{{ $doc->nombre_documento }}</td>
-                            <td>{{ $doc->tipo_documento }}</td>
-                            <td>{{ $doc->mime_verificado ?? 'Sin MIME' }} ({{ (int) ($doc->archivo_bytes ?? 0) }} B)</td>
-                            <td>{{ $doc->archivo_sha256 ? substr($doc->archivo_sha256, 0, 16) . '...' : 'Sin hash SHA-256' }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-    @endif
-</div>
-
-<div class="auditoria-section">
-    <h3>Partidas con reversión o ajuste contable</h3>
-    @if($partidasConReversa->isEmpty())
-        <p class="muted">No se registran partidas reversadas o con ajuste en este momento.</p>
-    @else
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Partida</th>
-                        <th>Fecha</th>
-                        <th>Concepto</th>
-                        <th>Reversa / Ajuste</th>
-                        <th>Motivo</th>
-                        <th>Acción</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($partidasConReversa as $partida)
-                        <tr>
-                            <td>#{{ $partida->numero_partida ?? $partida->getKey() }}</td>
-                            <td>{{ $partida->fecha }}</td>
-                            <td>{{ $partida->concepto }}</td>
-                            <td>
-                                @if(!empty($partida->reversa_de))
-                                    Reversa de #{{ $partida->reversa_de }}
-                                @endif
-                                @if(!empty($partida->tipo_ajuste))
-                                    {{ !empty($partida->reversa_de) ? ' · ' : '' }}Ajuste: {{ $partida->tipo_ajuste }}
-                                @endif
-                            </td>
-                            <td>{{ $partida->motivo_reversion ?? '—' }}</td>
-                            <td><a class="button secondary" href="{{ route('partidas.show', $partida) }}">Ver partida</a></td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-    @endif
-</div>
-
-<div class="auditoria-section">
-    <h3>Consulta de proyectos de Ingeniería Económica</h3>
-    @if($proyectosEconomicos->isEmpty())
-        <p class="muted">No hay proyectos registrados en Ingeniería Económica.</p>
-    @else
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Proyecto</th>
-                        <th>Organización</th>
-                        <th>Tipo / Estado</th>
-                        <th>Responsable</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($proyectosEconomicos as $proyecto)
-                        <tr>
-                            <td>#{{ $proyecto->id }}</td>
-                            <td>{{ $proyecto->nombre }}</td>
-                            <td>{{ $proyecto->organizacion ?? '—' }}</td>
-                            <td>{{ $proyecto->tipo_decision }} ({{ $proyecto->estado }})</td>
-                            <td>{{ $proyecto->usuario->usuario ?? ('Usuario #' . $proyecto->id_usuario) }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-    @endif
-</div>
-
-<div class="auditoria-section">
+<div class="auditoria-section" id="registrar-observacion">
     <h3>Registrar observación o hallazgo sobre reporte</h3>
     @if($reportesDisponibles->isEmpty() || $contadoresDisponibles->isEmpty())
         <p class="muted">No hay reportes o usuarios Contador activos disponibles para asignar una observación en este momento.</p>
@@ -389,35 +338,185 @@
     @endif
 </div>
 
-<div class="auditoria-section">
-    <h3>Observaciones y hallazgos recientes</h3>
-    @if($observacionesRecientes->isEmpty())
-        <p class="muted">Aún no hay observaciones registradas sobre reportes.</p>
+<div class="auditoria-section" id="observaciones-recientes">
+    <h3>Seguimiento de observaciones</h3>
+    <form class="auditoria-filtros" method="GET" action="{{ route('auditoria.index') }}#observaciones-recientes">
+        <div class="auditoria-form-grid">
+            <label>Estado
+                <select name="estado">
+                    <option value="">Todos</option>
+                    @foreach(\App\Models\ObservacionReporte::ESTADOS as $clave => $etiqueta)
+                        <option value="{{ $clave }}" @selected(($filtros['estado'] ?? null) === $clave)>{{ $etiqueta }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <label>Prioridad
+                <select name="prioridad">
+                    <option value="">Todas</option>
+                    @foreach(\App\Models\ObservacionReporte::PRIORIDADES as $clave => $etiqueta)
+                        <option value="{{ $clave }}" @selected(($filtros['prioridad'] ?? null) === $clave)>{{ $etiqueta }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <label>Contador responsable
+                <select name="contador">
+                    <option value="">Todos</option>
+                    @foreach($contadoresFiltro as $contador)
+                        <option value="{{ $contador->getKey() }}" @selected((string) ($filtros['contador'] ?? '') === (string) $contador->getKey())>{{ $contador->nombre }} {{ $contador->apellido }} ({{ $contador->usuario }})</option>
+                    @endforeach
+                </select>
+            </label>
+            <label>Desde<input type="date" name="desde" value="{{ $filtros['desde'] ?? '' }}"></label>
+            <label>Hasta<input type="date" name="hasta" value="{{ $filtros['hasta'] ?? '' }}"></label>
+        </div>
+        <div class="actions">
+            <button type="submit">Filtrar observaciones</button>
+            @if(array_filter($filtros))
+                <a class="button secondary" href="{{ route('auditoria.index') }}#observaciones-recientes">Limpiar filtros</a>
+            @endif
+        </div>
+    </form>
+    <p class="muted">{{ $observaciones->total() }} observaciones encontradas</p>
+    @forelse($observaciones as $obs)
+        <details class="auditoria-observacion">
+            <summary>
+                <span><strong>{{ $obs->reporte?->nombre ?? ('Reporte #'.$obs->id_reporte) }}</strong><small>Observación #{{ $obs->getKey() }} · {{ $obs->fecha_observacion?->format('d/m/Y') ?? 'Sin fecha' }}</small></span>
+                <span @class(['auditoria-etiqueta', 'auditoria-etiqueta-alta' => $obs->prioridad === \App\Models\ObservacionReporte::PRIORIDAD_ALTA])>Prioridad {{ $obs->etiquetaPrioridad() }}</span>
+                <span class="auditoria-etiqueta">{{ $obs->etiquetaEstado() }}</span>
+                <span class="auditoria-ver-detalle"><span>Ver detalle</span><span>Cerrar detalle</span></span>
+            </summary>
+            <div class="auditoria-observacion-cuerpo">
+                <dl class="auditoria-datos">
+                    <div><dt>Reporte relacionado</dt><dd>#{{ $obs->id_reporte }} · {{ $obs->reporte?->etiquetaEstadoRevision() ?? 'Sin estado' }}</dd></div>
+                    <div><dt>Contador responsable</dt><dd>{{ $obs->contador?->nombre }} {{ $obs->contador?->apellido }}</dd></div>
+                </dl>
+                <h4>Hallazgo</h4>
+                <p>{{ $obs->comentario }}</p>
+                <h4>Respuesta del contador</h4>
+                <p>{{ $obs->respuesta_contador ?? 'Pendiente de respuesta.' }}</p>
+                <h4>Seguimiento registrado</h4>
+                <ul>
+                    <li>Registrada{{ $obs->fecha_observacion ? ' el '.$obs->fecha_observacion->format('d/m/Y H:i') : '' }}@if($obs->auditor) por {{ $obs->auditor->nombre }} {{ $obs->auditor->apellido }}@endif</li>
+                    @if($obs->fecha_vista)<li>Vista el {{ $obs->fecha_vista->format('d/m/Y H:i') }}</li>@endif
+                    @if($obs->fecha_respuesta)<li>Respondida el {{ $obs->fecha_respuesta->format('d/m/Y H:i') }}</li>@endif
+                </ul>
+            </div>
+        </details>
+    @empty
+        <p class="muted">No hay observaciones para los filtros seleccionados.</p>
+    @endforelse
+    @include('auditor._paginacion', ['paginas' => $observaciones, 'etiqueta' => 'Páginas de observaciones'])
+</div>
+
+<details class="auditoria-section" id="evidencias" @if(request()->has('pagina_evidencias')) open @endif>
+    <summary><h3>Verificación de evidencias y documentos fuente</h3></summary>
+    @if($documentosObservados->isEmpty())
+        <p class="muted">Todos los documentos fuente registrados cuentan con hash SHA-256 y metadatos de archivo verificados.</p>
     @else
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Reporte</th>
-                        <th>Prioridad</th>
-                        <th>Estado</th>
-                        <th>Comentario</th>
+        <div class="table-wrap auditoria-tabla-contenedor" tabindex="0" role="region" aria-label="Evidencias observadas">
+            <table class="auditoria-tabla" role="table">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th scope="col" role="columnheader">ID</th>
+                        <th scope="col" role="columnheader">Documento</th>
+                        <th scope="col" role="columnheader">Tipo</th>
+                        <th scope="col" role="columnheader">MIME / Bytes</th>
+                        <th scope="col" role="columnheader">Hash SHA-256</th>
                     </tr>
                 </thead>
-                <tbody>
-                    @foreach($observacionesRecientes as $obs)
-                        <tr>
-                            <td>#{{ $obs->getKey() }}</td>
-                            <td>{{ $obs->reporte->nombre ?? ('Reporte #' . $obs->id_reporte) }}</td>
-                            <td>{{ method_exists($obs, 'etiquetaPrioridad') ? $obs->etiquetaPrioridad() : $obs->prioridad }}</td>
-                            <td>{{ method_exists($obs, 'etiquetaEstado') ? $obs->etiquetaEstado() : $obs->estado }}</td>
-                            <td>{{ $obs->comentario }}</td>
+                <tbody role="rowgroup">
+                    @foreach($documentosObservados as $doc)
+                        <tr role="row">
+                            <td role="cell" class="auditoria-celda"><span class="auditoria-celda-nombre" aria-hidden="true">ID</span>#{{ $doc->getKey() }}</td>
+                            <td role="cell" class="auditoria-celda auditoria-celda-ancha"><span class="auditoria-celda-nombre" aria-hidden="true">Documento</span><a href="{{ route('documentos.show', $doc) }}">{{ $doc->nombre_documento }}</a></td>
+                            <td role="cell" class="auditoria-celda"><span class="auditoria-celda-nombre" aria-hidden="true">Tipo</span>{{ $doc->tipo_documento }}</td>
+                            <td role="cell" class="auditoria-celda"><span class="auditoria-celda-nombre" aria-hidden="true">MIME / Bytes</span>{{ $doc->mime_verificado ?? 'Sin MIME' }} ({{ (int) ($doc->archivo_bytes ?? 0) }} B)</td>
+                            <td role="cell" class="auditoria-celda"><span class="auditoria-celda-nombre" aria-hidden="true">Hash SHA-256</span>{{ $doc->archivo_sha256 ? substr($doc->archivo_sha256, 0, 16) . '...' : 'Sin hash SHA-256' }}</td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
         </div>
     @endif
-</div>
+    @include('auditor._paginacion', ['paginas' => $documentosObservados, 'etiqueta' => 'Páginas de evidencias'])
+</details>
+
+<details class="auditoria-section" id="reversiones">
+    <summary><h3>Partidas con reversión o ajuste contable</h3></summary>
+    @if($partidasConReversa->isEmpty())
+        <p class="muted">No se registran partidas reversadas o con ajuste en este momento.</p>
+    @else
+        <div class="table-wrap auditoria-tabla-contenedor" tabindex="0" role="region" aria-label="Resultados de auditoría">
+            <table class="auditoria-tabla" role="table">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th scope="col" role="columnheader">Partida</th>
+                        <th scope="col" role="columnheader">Fecha</th>
+                        <th scope="col" role="columnheader">Concepto</th>
+                        <th scope="col" role="columnheader">Reversa / Ajuste</th>
+                        <th scope="col" role="columnheader">Motivo</th>
+                        <th scope="col" role="columnheader">Acción</th>
+                    </tr>
+                </thead>
+                <tbody role="rowgroup">
+                    @foreach($partidasConReversa as $partida)
+                        <tr role="row">
+                            <td role="cell" class="auditoria-celda"><span class="auditoria-celda-nombre" aria-hidden="true">Partida</span>#{{ $partida->numero_partida ?? $partida->getKey() }}</td>
+                            <td role="cell" class="auditoria-celda"><span class="auditoria-celda-nombre" aria-hidden="true">Fecha</span>{{ $partida->fecha?->format('d/m/Y') ?? '—' }}</td>
+                            <td role="cell" class="auditoria-celda auditoria-celda-ancha"><span class="auditoria-celda-nombre" aria-hidden="true">Concepto</span>{{ $partida->concepto }}</td>
+                            <td role="cell" class="auditoria-celda"><span class="auditoria-celda-nombre" aria-hidden="true">Reversa / Ajuste</span>
+                                @if(!empty($partida->reversa_de))
+                                    Reversa de #{{ $partida->reversa_de }}
+                                @endif
+                                @if(!empty($partida->tipo_ajuste))
+                                    {{ !empty($partida->reversa_de) ? ' · ' : '' }}Ajuste: {{ $partida->tipo_ajuste }}
+                                @endif
+                            </td>
+                            <td role="cell" class="auditoria-celda auditoria-celda-ancha"><span class="auditoria-celda-nombre" aria-hidden="true">Motivo</span>{{ $partida->motivo_reversion ?? '—' }}</td>
+                            <td role="cell" class="auditoria-celda auditoria-celda-accion"><span class="auditoria-celda-nombre" aria-hidden="true">Acción</span><a class="enlace-tabla" href="{{ route('partidas.show', $partida) }}">Ver partida</a></td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+</details>
+
+<details class="auditoria-section" id="proyectos-economicos">
+    <summary><h3>Proyectos de Ingeniería Económica ({{ $proyectosCount }})</h3></summary>
+    @if($proyectosEconomicos->isEmpty())
+        <p class="muted">No hay proyectos registrados en Ingeniería Económica.</p>
+    @else
+        <div class="table-wrap auditoria-tabla-contenedor" tabindex="0" role="region" aria-label="Resultados de auditoría">
+            <table class="auditoria-tabla" role="table">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th scope="col" role="columnheader">ID</th>
+                        <th scope="col" role="columnheader">Proyecto</th>
+                        <th scope="col" role="columnheader">Organización</th>
+                        <th scope="col" role="columnheader">Tipo / Estado</th>
+                        <th scope="col" role="columnheader">Responsable</th>
+                    </tr>
+                </thead>
+                <tbody role="rowgroup">
+                    @foreach($proyectosEconomicos as $proyecto)
+                        <tr role="row">
+                            <td role="cell" class="auditoria-celda"><span class="auditoria-celda-nombre" aria-hidden="true">ID</span>#{{ $proyecto->id }}</td>
+                            <td role="cell" class="auditoria-celda auditoria-celda-ancha"><span class="auditoria-celda-nombre" aria-hidden="true">Proyecto</span>{{ $proyecto->nombre }}</td>
+                            <td role="cell" class="auditoria-celda"><span class="auditoria-celda-nombre" aria-hidden="true">Organización</span>{{ $proyecto->organizacion ?? '—' }}</td>
+                            <td role="cell" class="auditoria-celda"><span class="auditoria-celda-nombre" aria-hidden="true">Tipo / Estado</span>{{ $proyecto->tipo_decision }} ({{ $proyecto->estado }})</td>
+                            <td role="cell" class="auditoria-celda"><span class="auditoria-celda-nombre" aria-hidden="true">Responsable</span>{{ $proyecto->usuario->usuario ?? ('Usuario #' . $proyecto->id_usuario) }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+</details>
+
+<script>
+    document.querySelector('a[href="#evidencias"]').addEventListener('click', () => {
+        document.getElementById('evidencias').open = true;
+    });
+</script>
 @endsection

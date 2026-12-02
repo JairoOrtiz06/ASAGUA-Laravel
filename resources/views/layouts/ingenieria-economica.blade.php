@@ -30,7 +30,7 @@
         .economia .proyectos-busqueda input { width:min(100%, 22rem); }
         .economia .button.button-regresar {
             min-height:44px;
-            padding:7px 13px 7px 8px;
+            padding:7px 13px;
             border-color:#5a908d;
             background:#eff9f7;
             color:#124e4c;
@@ -44,18 +44,6 @@
             transform:none;
         }
         .economia .button.button-regresar:active { background:#cce8e4; }
-        .economia .button-regresar-icono {
-            display:grid;
-            flex:0 0 26px;
-            width:26px;
-            height:26px;
-            place-items:center;
-            border-radius:50%;
-            background:#d2ebe7;
-            color:inherit;
-            font-size:1.1rem;
-            line-height:1;
-        }
         .economia .economia-form { max-width:960px; }
         .economia .form-grid + .actions { margin-top:20px; }
         .economia textarea { width:100%; margin-top:6px; padding:10px; border:1px solid #a9c5d8; border-radius:6px; font:inherit; resize:vertical; }

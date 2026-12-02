@@ -20,7 +20,7 @@
                 <td>{{ $ajuste->concepto_ajuste }}</td>
                 <td>{{ $ajuste->usuario?->nombre ?? '—' }}</td>
                 <td>{{ $ajuste->detalles_count }}</td>
-                <td><a class="button" href="{{ route('ajustes.show', $ajuste) }}">Ver detalle</a></td>
+                <td><a class="enlace-tabla" href="{{ route('ajustes.show', $ajuste) }}">Ver detalle</a></td>
             </tr>
         @empty
             <tr><td colspan="7" class="muted">No hay ajustes contabilizados.</td></tr>

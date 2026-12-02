@@ -17,7 +17,7 @@
         <h2>{{ $editando ? 'Editar concepto' : 'Nuevo concepto económico' }}</h2>
         <p class="muted">{{ $proyecto->nombre }} · {{ $concepto->alternativa?->nombre ?? 'Común del proyecto' }}</p>
     </div>
-    <a class="button button-regresar" href="{{ $regresar }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Volver</a>
+    <a class="button button-regresar" href="{{ $regresar }}">Volver</a>
 </div>
 
 <form class="panel-link economia-form" method="POST" action="{{ $editando ? ContextoEvaluacion::enlace('conceptos.update', [$proyecto, $concepto]) : ContextoEvaluacion::enlace('conceptos.store', $proyecto) }}" @if ($escenarios->isNotEmpty()) data-vista-previa="{{ $editando

@@ -8,7 +8,7 @@
 @endphp
 
 @section('economia-content')
-<div class="topbar"><h2>Agregar evidencia de {{ $activo->nombre }}</h2><a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('activos.show', [$proyecto, $activo]) }}"><span class="button-regresar-icono" aria-hidden="true">←</span> Activo</a></div>
+<div class="topbar"><h2>Agregar evidencia de {{ $activo->nombre }}</h2><a class="button button-regresar" href="{{ ContextoEvaluacion::enlace('activos.show', [$proyecto, $activo]) }}">Activo</a></div>
 <details class="section" @if ($filtros) open @endif>
     <summary>Buscar una referencia contable</summary>
     <form class="actions" method="GET" action="{{ route('ingenieria-economica.proyectos.activos.fuentes.create', [$proyecto, $activo]) }}">

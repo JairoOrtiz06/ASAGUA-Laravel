@@ -25,18 +25,28 @@ class AuditorController extends Controller
             ->where('estado', ObservacionReporte::ESTADO_PENDIENTE)
             ->count();
 
+        $filtros = $request->validate([
+            'estado' => ['nullable', Rule::in(array_keys(ObservacionReporte::ESTADOS))],
+            'prioridad' => ['nullable', Rule::in(array_keys(ObservacionReporte::PRIORIDADES))],
+            'contador' => ['nullable', 'integer', Rule::exists('tblusuarios', 'id_usuario')],
+            'desde' => ['nullable', 'date_format:Y-m-d'],
+            'hasta' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:desde'],
+        ]);
+
+        $diferencias = DB::table('tbldetalles_partida')
+            ->select('id_partida')
+            ->selectRaw('SUM(debe) AS detalles_sum_debe, SUM(haber) AS detalles_sum_haber')
+            ->groupBy('id_partida')
+            ->havingRaw('ROUND(ABS(SUM(debe) - SUM(haber)), 2) > 0.01');
+
         $partidasDesbalanceadas = Partida::query()
-            ->withSum('detalles', 'debe')
-            ->withSum('detalles', 'haber')
-            ->get()
-            ->filter(function (Partida $partida): bool {
-                $debe = round((float) ($partida->detalles_sum_debe ?? 0), 2);
-                $haber = round((float) ($partida->detalles_sum_haber ?? 0), 2);
+            ->joinSub($diferencias, 'diferencias', 'diferencias.id_partida', '=', 'tblpartidas.id_partida')
+            ->select('tblpartidas.*', 'diferencias.detalles_sum_debe', 'diferencias.detalles_sum_haber')
+            ->orderByDesc('tblpartidas.id_partida')
+            ->paginate(15, pageName: 'pagina_desbalance')
+            ->withQueryString()->fragment('irregularidades');
 
-                return abs($debe - $haber) > 0.01;
-            });
-
-        $partidasSinSoporte = Partida::query()
+        $consultaSinSoporte = Partida::query()
             ->select(['id_partida', 'numero_partida', 'fecha', 'concepto', 'id_usuario'])
             ->whereNotExists(function ($query): void {
                 $query->select(DB::raw(1))
@@ -48,10 +58,11 @@ class AuditorController extends Controller
                     ->from('tbldetalles_partida')
                     ->whereColumn('tbldetalles_partida.id_partida', 'tblpartidas.id_partida')
                     ->whereNotNull('tbldetalles_partida.id_documento');
-            })
+            });
+        $partidasSinSoporte = $consultaSinSoporte
             ->orderByDesc('id_partida')
-            ->limit(15)
-            ->get();
+            ->paginate(15, pageName: 'pagina_respaldo')
+            ->withQueryString()->fragment('sin-respaldo');
 
         $documentosObservados = DocumentoFuente::query()
             ->select([
@@ -71,12 +82,8 @@ class AuditorController extends Controller
                     ->orWhere('archivo_bytes', '<=', 0);
             })
             ->orderByDesc('id_documento')
-            ->limit(15)
-            ->get();
-
-        $documentosSinHash = $documentosObservados->filter(function (DocumentoFuente $doc): bool {
-            return empty(trim((string) $doc->archivo_sha256));
-        })->count();
+            ->paginate(15, pageName: 'pagina_evidencias')
+            ->withQueryString()->fragment('evidencias');
 
         $partidasConReversa = Partida::query()
             ->select([
@@ -103,11 +110,16 @@ class AuditorController extends Controller
             ->limit(15)
             ->get();
 
-        $observacionesRecientes = ObservacionReporte::query()
-            ->with(['reporte', 'auditor', 'contador'])
+        $observaciones = ObservacionReporte::query()
+            ->with(['reporte:id,nombre,estado_revision', 'auditor', 'contador'])
+            ->when($filtros['estado'] ?? null, fn ($query, $estado) => $query->where('estado', $estado))
+            ->when($filtros['prioridad'] ?? null, fn ($query, $prioridad) => $query->where('prioridad', $prioridad))
+            ->when($filtros['contador'] ?? null, fn ($query, $contador) => $query->where('id_contador', $contador))
+            ->when($filtros['desde'] ?? null, fn ($query, $desde) => $query->whereDate('fecha_observacion', '>=', $desde))
+            ->when($filtros['hasta'] ?? null, fn ($query, $hasta) => $query->whereDate('fecha_observacion', '<=', $hasta))
             ->orderByDesc('id_observacion')
-            ->limit(10)
-            ->get();
+            ->paginate(10, pageName: 'pagina_observaciones')
+            ->withQueryString()->fragment('observaciones-recientes');
 
         $reportesDisponibles = Reporte::query()
             ->orderByDesc('id')
@@ -128,12 +140,15 @@ class AuditorController extends Controller
             'observacionesPendientes' => $observacionesPendientes,
             'partidasDesbalanceadas' => $partidasDesbalanceadas,
             'partidasSinSoporte' => $partidasSinSoporte,
-            'documentosSinHash' => $documentosSinHash,
             'documentosObservados' => $documentosObservados,
             'partidasConReversa' => $partidasConReversa,
             'proyectosCount' => $proyectosCount,
             'proyectosEconomicos' => $proyectosEconomicos,
-            'observacionesRecientes' => $observacionesRecientes,
+            'observaciones' => $observaciones,
+            'filtros' => $filtros,
+            'contadoresFiltro' => User::query()->where('rol', 'Contador')
+                ->orWhereIn('id_usuario', ObservacionReporte::query()->select('id_contador'))
+                ->orderBy('nombre')->get(),
             'reportesDisponibles' => $reportesDisponibles,
             'contadoresDisponibles' => $contadoresDisponibles,
         ]);
