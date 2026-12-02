@@ -114,9 +114,30 @@ El catálogo contable inicial se encuentra en:
 
 El seeder incorpora las cuentas faltantes por código, conservando los registros existentes. No genera partidas contables ni usuarios ficticios.
 
-El primer usuario administrador debe habilitarse mediante un procedimiento administrativo seguro.
+Para una instalación de defensa académica, puedes crear un administrador de demostración junto con las demás cuentas descritas en la sección siguiente.
 
 Antes de restaurar o actualizar una base de datos, se recomienda generar un respaldo y verificar el destino de la operación.
+
+## Usuarios de demostración para la defensa
+
+Después de aplicar las migraciones de la instalación nueva, comprueba que la conexión de Laravel apunta a la base independiente de la defensa. Desde la raíz del proyecto, ejecuta esta secuencia en Bash. La contraseña se lee sin mostrarla en pantalla y se entrega al seeder mediante la variable de entorno `ASAGUA_DEFENSA_PASSWORD`, con un mínimo de 8 caracteres sin contar espacios en los extremos y un máximo de 72 bytes.
+
+```bash
+IFS= read -r -s -p 'Contraseña para las cuentas de demostración: ' ASAGUA_DEFENSA_PASSWORD
+printf '\n'
+ASAGUA_DEFENSA_PASSWORD="$ASAGUA_DEFENSA_PASSWORD" php artisan db:seed --class=UsuariosDefensaSeeder
+unset ASAGUA_DEFENSA_PASSWORD
+```
+
+| Usuario | Correo | Rol |
+| --- | --- | --- |
+| `defensa_admin` | `defensa_admin@example.com` | `Admin` |
+| `defensa_contador` | `defensa_contador@example.com` | `Contador` |
+| `defensa_auditor` | `defensa_auditor@example.com` | `Auditor` |
+
+Inicia sesión con el nombre de usuario y la contraseña que elegiste. Las cuentas nuevas se crean activas y comparten la contraseña inicial, que Laravel almacena como un hash individual para cada cuenta. Si el usuario o el correo ya existe, el seeder omite la cuenta de demostración correspondiente y conserva todos los datos existentes, incluida su contraseña.
+
+Este seeder se invoca por separado y solo carga usuarios de demostración. No carga datos históricos de ASAGUA, partidas, datos de Ingeniería Económica ni el catálogo contable.
 
 ## Ejecución
 
