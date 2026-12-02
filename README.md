@@ -150,13 +150,13 @@ php artisan test
 
 ## Proyecto académico
 
-##Integrantes 
+## Integrantes
 
-Isaias Leonel Cañas Rosa CR23032
-Yanira Verenice Martinez Aguilar MA22013
-Victor Manuel Gonzalez Barrera  GB23003
-Bryan Arturo Hernandez Gutierrez HG24001
-Jairo Jair Ortiz Santos OS24002
+- Isaias Leonel Cañas Rosa — CR23032
+- Yanira Veronica Martinez Aguilar — MA22013
+- Victor Manuel Gonzalez Barrera — GB23003
+- Bryan Arturo Hernandez Gutierrez — HG24001
+- Jairo Jair Ortiz Santos — OS24002
 **ASAGUA – Sistema Contable y Evaluación Económica**
 
 Universidad de El Salvador.
