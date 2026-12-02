@@ -1,144 +1,162 @@
-# ASAGUA · Sistema contable y evaluación económica
+# ASAGUA – Sistema Contable y Evaluación Económica
 
-Aplicación web para registrar y consultar la contabilidad de ASAGUA y evaluar alternativas de inversión con evidencia documental. Está construida con Laravel 12, PHP, Blade y PostgreSQL.
+Aplicación web desarrollada con Laravel para la gestión contable de ASAGUA y la evaluación económica de alternativas de inversión.
 
+## Tecnologías utilizadas
 
+- PHP 8.2 o superior
+- Laravel 12
+- PostgreSQL
+- JavaScript
+- Blade
+- Vite
+- HTML y CSS
+- Docker
 
-## Funcionalidades
+## Características principales
 
-- Catálogo jerárquico de cuentas, partidas de doble partida, borradores, ajustes, reversas y cierres contables.
-- Libro diario, libro mayor, balance de comprobación, balance general, estado de resultados y hoja de trabajo.
-- Adjuntos y documentos fuente con acceso autenticado, reportes PDF/Excel y revisión de reportes.
-- Ingeniería Económica: proyectos, alternativas, escenarios, flujos, equivalencias financieras, depreciación, evaluación después de impuestos, VPN, CAUE, TIR, B/C, sensibilidad e informes.
-- Roles de acceso: `Admin`, `Contador` y `Auditor`.
+- Catálogo jerárquico de cuentas contables.
+- Registro y gestión de partidas de doble partida.
+- Gestión de borradores y ajustes contables.
+- Libro diario y libro mayor.
+- Balance de comprobación.
+- Balance general y estado de resultados.
+- Gestión de documentos fuente y archivos adjuntos.
+- Generación de reportes PDF y Excel.
+- Evaluación económica de proyectos y alternativas de inversión.
+- Cálculo de VPN, CAUE, TIR y relación beneficio/costo.
+- Gestión de usuarios y roles: Admin, Contador y Auditor.
 
-## Arquitectura
+## Estructura del proyecto
 
-El proyecto sigue la organización habitual de Laravel:
-
-| Ruta | Responsabilidad |
-|---|---|
-| `routes/web.php` | Rutas web, autenticación y grupos protegidos por rol. |
-| `app/Http/Controllers` | Coordinación de solicitudes y respuestas. |
-| `app/Http/Requests` | Validación y autorización de formularios. |
-| `app/Models` | Modelos Eloquent y relaciones de datos. |
-| `app/Services` | Reglas contables, cálculos, informes e integración documental. |
-| `app/Policies` y `app/Http/Middleware` | Autorización por proyecto, rol y estado de usuario. |
-| `resources/views` | Interfaz Blade y plantillas de reportes. |
-| `database/migrations` | Esquema versionado de contabilidad e Ingeniería Económica. |
-| `database/seeders` | Punto de entrada para datos iniciales autorizados; actualmente no carga el catálogo. |
-| `tests/Feature` y `tests/Unit` | Pruebas de flujos web, reglas y cálculos. |
-| `docs` | Decisiones del esquema, reglas contables y documentación funcional. |
-
-La lógica financiera y contable se mantiene en clases de servicio; las vistas presentan resultados y formularios.
+- `app/`: modelos, controladores, servicios y lógica de la aplicación.
+- `database/`: migraciones, seeders y datos iniciales.
+- `public/`: archivos públicos y recursos compilados.
+- `resources/`: vistas y recursos del frontend.
+- `routes/`: definición de rutas.
+- `storage/`: almacenamiento de documentos y archivos.
+- `tests/`: pruebas automatizadas.
 
 ## Requisitos
 
-- PHP 8.2 o superior con extensiones requeridas por Laravel y el controlador PostgreSQL (`pdo_pgsql`).
+- PHP 8.2 o superior.
 - Composer 2.
 - PostgreSQL.
-- Node.js y npm para compilar los recursos del frontend.
+- Node.js y NPM.
+- Extensión PHP `pdo_pgsql`.
+- Docker y Docker Compose (si se utiliza el entorno contenerizado).
 
-Consulta `composer.json` para la versión de PHP y dependencias de la aplicación.
+## Instalación y configuración
 
-## Instalación local
+1. Clonar el repositorio.
+2. Instalar las dependencias de PHP:
 
-Desde la raíz del repositorio:
+   ```bash
+   composer install
+   ```
+
+3. Crear el archivo de configuración:
+
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+4. Instalar las dependencias del frontend:
+
+   ```bash
+   npm install
+   ```
+
+5. Configurar la conexión a PostgreSQL en el archivo `.env`:
+
+   ```env
+   APP_NAME=ASAGUA
+   APP_ENV=local
+   APP_DEBUG=true
+   APP_URL=http://127.0.0.1:8000
+
+   DB_CONNECTION=pgsql
+   DB_HOST=127.0.0.1
+   DB_PORT=5432
+   DB_DATABASE=asagua
+   DB_USERNAME=usuario_local
+   DB_PASSWORD=contraseña_local
+   ```
+
+6. Crear la base de datos y ejecutar las migraciones:
+
+   ```bash
+   php artisan migrate
+   ```
+
+7. Cargar los datos iniciales:
+
+   ```bash
+   php artisan db:seed
+   ```
+
+8. Compilar los recursos del frontend:
+
+   ```bash
+   npm run build
+   ```
+
+## Base de datos
+
+El proyecto utiliza PostgreSQL para almacenar la información contable y los datos de Ingeniería Económica.
+
+Las migraciones definen la estructura de las tablas y sus relaciones.
+
+El catálogo contable inicial se encuentra en:
+
+`database/seeders/data/catalogo_asagua.csv`
+
+El seeder incorpora las cuentas faltantes por código, conservando los registros existentes. No genera partidas contables ni usuarios ficticios.
+
+El primer usuario administrador debe habilitarse mediante un procedimiento administrativo seguro.
+
+Antes de restaurar o actualizar una base de datos, se recomienda generar un respaldo y verificar el destino de la operación.
+
+## Ejecución
+
+Limpiar las cachés de Laravel:
 
 ```bash
-composer install
-cp .env.example .env
-php artisan key:generate
-npm install
+php artisan optimize:clear
 ```
 
-Configura `.env` para PostgreSQL antes de migrar:
-
-```dotenv
-APP_NAME="ASAGUA"
-APP_ENV=local
-APP_DEBUG=true
-APP_URL=http://127.0.0.1:8000
-
-DB_CONNECTION=pgsql
-DB_HOST=127.0.0.1
-DB_PORT=5432
-DB_DATABASE=asagua
-DB_USERNAME=usuario_local
-DB_PASSWORD=contraseña_local
-```
-
-Crea la base de datos vacía y ejecuta las migraciones:
+Iniciar la aplicación:
 
 ```bash
-php artisan migrate
-npm run build
 php artisan serve
 ```
 
-Abre la URL local que muestra Artisan. Para desarrollo con recarga de frontend, usa `npm run dev` en otra terminal.
+Abrir la dirección local indicada por Artisan.
 
-### Permisos PostgreSQL para borradores y vínculos documentales
+Para desarrollo del frontend, ejecutar en otra terminal:
 
-`asagua_app` es opcional por defecto. Si existe, la migración
-`2026_11_30_230900_grant_app_access_to_partida_lifecycle_tables` le concede
-`SELECT`, `INSERT`, `UPDATE` y `DELETE` sobre `public.tblborradores_partida`
-y `public.tblpartida_documento`. Si falta, la migración continúa sin conceder
-permisos. La cuenta de ejecución debe tener acceso a estas tablas por propiedad
-o mediante los permisos aprovisionados para el entorno.
-
-Si el despliegue exige `asagua_app`, aprovisiona el rol antes de iniciar Laravel.
-Configura `DB_REQUIRE_ASAGUA_APP_ROLE=true` en el proceso que ejecuta las
-migraciones para que el migrador informe si falta el rol en la instancia de
-destino. Usa una cuenta con autoridad para conceder los permisos, por ejemplo
-el propietario de las tablas. Si Laravel intenta conectarse directamente como
-`asagua_app` y el rol falta, PostgreSQL rechaza la conexión antes de ejecutar
-las migraciones.
-
-Antes de actualizar una instalación, confirma la base y el usuario de destino
-y revisa la lista de migraciones con `php artisan migrate:status`. Ejecuta
-`php artisan migrate` después de revisar las migraciones pendientes y vuelve
-a consultar el estado. Si la migración ya figura como aplicada, Laravel no la
-ejecutará de nuevo. Si cambian los roles o sus accesos, el administrador debe
-revisar y aprovisionar los permisos directamente. El rollback de esta
-migración conserva los permisos porque PostgreSQL no distingue qué permisos
-directos del mismo otorgante existían antes de aplicarla.
-
-### Carga inicial y acceso
-
-Las migraciones no insertan datos empresariales. El seeder actual tampoco genera usuarios o cuentas de ejemplo. Antes de usar los módulos contables:
-
-1. Confirma la versión vigente y autorizada del catálogo de cuentas.
-2. Carga el catálogo y, si corresponde, los saldos o partidas del período mediante un proceso controlado y con sus documentos fuente.
-3. Habilita el primer usuario `Admin` por un procedimiento administrativo seguro; no habilites registro público ni uses credenciales de ejemplo en producción.
-4. Comprueba que el usuario pueda iniciar sesión y que cada rol tenga los permisos previstos.
-
-
+```bash
+npm run dev
+```
 
 ## Pruebas
 
-Las pruebas se configuran para usar SQLite en memoria (`phpunit.xml`), separadas del `.env` local:
+Ejecutar las pruebas automatizadas:
 
 ```bash
 php artisan test
 ```
 
-También se pueden ejecutar con `composer test`. Para revisar estilo PHP si está disponible Pint:
+## Proyecto académico
 
-```bash
-vendor/bin/pint --test
-```
+##Integrantes 
 
-## Estructura de la base de datos
+Isaias Leonel Cañas Rosa CR23032
+Yanira Verenice Martinez Aguilar MA22013
+Victor Manuel Gonzalez Barrera  GB23003
+Bryan Arturo Hernandez Gutierrez HG24001
+Jairo Jair Ortiz Santos OS24002
+**ASAGUA – Sistema Contable y Evaluación Económica**
 
-Las migraciones están en `database/migrations`. El dominio contable usa tablas `tbl*`; Ingeniería Económica usa tablas `ie_*`. Las relaciones, índices y restricciones están declarados en las migraciones. Los importes contables usan tipos decimales, no coma flotante.
-
-El esquema de destino se documenta en `docs/MIGRACIONES_INICIALES_ASAGUA.md` y `docs/ESTUDIO_ESQUEMA_BD_ASAGUA.md`. Algunas decisiones se describen como provisionales porque se deben cotejar con el DDL o una exportación autorizada de la base original antes de migrar datos históricos.
-
-## Documentación funcional
-
-- Contabilidad: `docs/PARTIDAS_ASAGUA.md`, `docs/AJUSTES_ASAGUA.md`, `docs/LIBROS_CONTABLES_ASAGUA.md`, `docs/HOJA_TRABAJO_CONTABLE.md` y documentos de balances.
-- Documentos, catálogo y autenticación: `docs/DOCUMENTOS_FUENTE_ASAGUA.md`, `docs/CATALOGO_CUENTAS_ASAGUA.md` y `docs/AUTENTICACION_ASAGUA.md`.
-- Ingeniería Económica: documentos `docs/INGENIERIA_ECONOMICA_*.md`.
-- Decisiones de migración y análisis del esquema: documentos `docs/*MIGRACION*` y `docs/ESTUDIO_ESQUEMA_BD_ASAGUA.md`.
-
+Universidad de El Salvador.
