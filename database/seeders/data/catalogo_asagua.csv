@@ -1,0 +1,129 @@
+id_cuenta,codigo_cuenta,nombre_cuenta,tipo_cuenta,nivel,id_cuenta_padre,estado
+1,1,ACTIVOS,Activo,1,,t
+6,11,Activos corrientes,Activo,2,1,t
+15,1101,Efectivo y equivalentes,Activo,3,6,t
+49,110101,Caja General,Activo,4,15,t
+50,110102,Caja Chica,Activo,4,15,t
+16,1102,Bancos y depósitos en cooperativas,Activo,3,6,t
+51,110201,Cuenta corriente en Cooperativa Acoguadalupana de R.L.,Activo,4,16,t
+52,110202,Cuenta de aportaciones en Cooperativa Acoguadalupana de R.L.,Activo,4,16,t
+17,1103,Cuentas por cobrar,Activo,3,6,t
+53,110301,Cuotas fijas de agua por cobrar,Activo,4,17,t
+54,110302,Consumo de agua por cobrar,Activo,4,17,t
+55,110303,Recargos por mora por cobrar,Activo,4,17,t
+56,110304,Instalaciones por cobrar,Activo,4,17,t
+57,110305,Reconexiones por cobrar,Activo,4,17,t
+18,1104,Inventarios,Activo,3,6,t
+58,110401,Existencias de cloro,Activo,4,18,t
+59,110402,Tuberías y accesorios,Activo,4,18,t
+60,110403,Materiales para reparaciones,Activo,4,18,t
+61,110404,Herramientas y repuestos en inventario,Activo,4,18,t
+127,1105,Impuestos por recuperar,Activo,3,6,t
+128,110501,IVA Crédito Fiscal,Activo,4,127,t
+7,12,Activos no corrientes,Activo,2,1,t
+19,1201,"Propiedad, planta y equipo propio",Activo,3,7,t
+62,120101,Equipo de bombeo,Activo,4,19,t
+63,120102,Tanques de almacenamiento,Activo,4,19,t
+64,120103,Mobiliario y equipo de oficina,Activo,4,19,t
+65,120104,Equipo informático,Activo,4,19,t
+66,120105,Herramientas y equipo técnico,Activo,4,19,t
+20,1202,Depreciación acumulada,Activo,3,7,t
+67,120201,Depreciación acumulada de equipo de bombeo,Activo,4,20,t
+68,120202,Depreciación acumulada de tanques,Activo,4,20,t
+69,120203,Depreciación acumulada de mobiliario y equipo de oficina,Activo,4,20,t
+70,120204,Depreciación acumulada de equipo informático,Activo,4,20,t
+71,120205,Depreciación acumulada de herramientas y equipo técnico,Activo,4,20,t
+2,2,PASIVOS,Pasivo,1,,t
+8,21,Pasivos corrientes,Pasivo,2,2,t
+21,2101,Cuentas por pagar,Pasivo,3,8,t
+72,210101,Proveedores,Pasivo,4,21,t
+73,210102,Materiales y repuestos por pagar,Pasivo,4,21,t
+22,2102,Servicios por pagar,Pasivo,3,8,t
+74,210201,Energía eléctrica por pagar,Pasivo,4,22,t
+75,210202,Internet por pagar,Pasivo,4,22,t
+23,2103,Obligaciones por remuneraciones,Pasivo,3,8,t
+76,210301,Salarios por pagar,Pasivo,4,23,t
+77,210302,Jornales por pagar,Pasivo,4,23,t
+78,210303,Viáticos y dietas por pagar,Pasivo,4,23,t
+24,2104,Retenciones y aportaciones por pagar,Pasivo,3,8,t
+79,210401,ISSS por pagar,Pasivo,4,24,t
+80,210402,AFP por pagar,Pasivo,4,24,t
+25,2105,Obligaciones tributarias,Pasivo,3,8,t
+81,210501,"IVA por pagar, si corresponde",Pasivo,4,25,t
+26,2106,Anticipos recibidos de usuarios,Pasivo,3,8,t
+82,210601,Anticipos de usuarios,Pasivo,4,26,t
+9,22,Pasivos no corrientes,Pasivo,2,2,t
+27,2201,Obligaciones financieras a largo plazo,Pasivo,3,9,t
+83,220101,Préstamos bancarios a largo plazo,Pasivo,4,27,t
+3,3,PATRIMONIO,Patrimonio,1,,t
+10,31,Patrimonio institucional,Patrimonio,2,3,t
+28,3101,Fondo patrimonial,Patrimonio,3,10,t
+84,310101,Patrimonio inicial,Patrimonio,4,28,t
+85,310102,Incrementos patrimoniales,Patrimonio,4,28,t
+29,3102,Reservas,Patrimonio,3,10,t
+86,310201,Reserva para mantenimiento,Patrimonio,4,29,t
+87,310202,Reserva para mejoras del sistema de agua,Patrimonio,4,29,t
+30,3103,Resultados acumulados,Patrimonio,3,10,t
+88,310301,Excedentes acumulados,Patrimonio,4,30,t
+89,310302,Déficits acumulados,Patrimonio,4,30,t
+31,3104,Resultado del ejercicio,Patrimonio,3,10,t
+90,310401,Excedente del ejercicio,Patrimonio,4,31,t
+91,310402,Déficit del ejercicio,Patrimonio,4,31,t
+4,4,COSTOS Y GASTOS,Gasto,1,,t
+11,41,Costos de operación del servicio,Gasto,2,4,t
+32,4101,Energía y bombeo,Gasto,3,11,t
+92,410101,Energía eléctrica del pozo,Gasto,4,32,t
+93,410102,Combustibles para operación,Gasto,4,32,t
+33,4102,Tratamiento y calidad del agua,Gasto,3,11,t
+94,410201,Compra de cloro,Gasto,4,33,t
+95,410202,Otros insumos de tratamiento,Gasto,4,33,t
+96,410203,Análisis y controles de calidad del agua,Gasto,4,33,t
+34,4103,Mantenimiento del sistema,Gasto,3,11,t
+97,410301,Mantenimiento de pozos,Gasto,4,34,t
+98,410302,Mantenimiento de bombas,Gasto,4,34,t
+99,410303,Mantenimiento de tanques,Gasto,4,34,t
+100,410304,Reparación de tuberías,Gasto,4,34,t
+101,410305,Repuestos y accesorios,Gasto,4,34,t
+35,4104,Mano de obra operativa,Gasto,3,11,t
+102,410401,Servicios del fontanero,Gasto,4,35,t
+103,410402,Personal eventual y jornales,Gasto,4,35,t
+104,410403,Servicios de reparación y fontanería,Gasto,4,35,t
+36,4105,Depreciación operativa,Gasto,3,11,t
+105,410501,Depreciación de equipo de bombeo,Gasto,4,36,t
+12,42,Gastos administrativos,Gasto,2,4,t
+37,4201,Remuneraciones y servicios administrativos,Gasto,3,12,t
+106,420101,Servicio del secretario-administrador,Gasto,4,37,t
+107,420102,Viáticos a directivos,Gasto,4,37,t
+108,420103,Servicios profesionales contables,Gasto,4,37,t
+38,4202,Papelería y suministros,Gasto,3,12,t
+109,420201,Papelería y útiles,Gasto,4,38,t
+110,420202,Tinta y suministros de impresión,Gasto,4,38,t
+111,420203,"Servicios Básicos (Luz, Agua, Teléfono)",Gasto,4,38,t
+112,420204,Servicio de internet,Gasto,4,38,t
+39,4203,Servicios básicos,Gasto,3,12,t
+40,4205,Aportaciones patronales,Gasto,3,12,t
+113,420501,Aportación patronal ISSS,Gasto,4,40,t
+114,420502,Aportación patronal AFP,Gasto,4,40,t
+41,4206,Gastos bancarios,Gasto,3,12,t
+115,420601,Comisiones bancarias,Gasto,4,41,t
+42,4207,Otros gastos administrativos,Gasto,3,12,t
+116,420701,Otros gastos administrativos autorizados,Gasto,4,42,t
+43,4208,Depreciación administrativa,Gasto,3,12,t
+117,420801,Depreciación de mobiliario y equipo de oficina,Gasto,4,43,t
+118,420802,Depreciación de equipo informático,Gasto,4,43,t
+5,5,INGRESOS,Ingreso,1,,t
+13,51,Ingresos operativos,Ingreso,2,5,t
+44,5101,Ingresos por servicio de agua,Ingreso,3,13,t
+119,510101,Cuotas fijas mensuales,Ingreso,4,44,t
+120,510102,Consumo de agua,Ingreso,4,44,t
+45,5102,Ingresos por instalaciones,Ingreso,3,13,t
+121,510201,Nuevas instalaciones de agua,Ingreso,4,45,t
+46,5103,Otros ingresos por servicios,Ingreso,3,13,t
+122,510301,Ingresos por Servicios,Ingreso,4,46,t
+123,510302,Reconexiones del servicio,Ingreso,4,46,t
+124,510303,Recargos por mora,Ingreso,4,46,t
+47,5104,Otros ingresos operativos,Ingreso,3,13,t
+125,510401,Otros ingresos relacionados con el servicio,Ingreso,4,47,t
+14,52,Ingresos no operativos,Ingreso,2,5,t
+48,5201,Ingresos financieros,Ingreso,3,14,t
+126,520101,Intereses bancarios,Ingreso,4,48,t

@@ -14,6 +14,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call([
+            CuentaContableSeeder::class,
+        ]);
+
         // ASAGUA no crea usuarios ficticios durante el seeding.
     }
 }
